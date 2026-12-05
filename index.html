@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="序・姓名排盤" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#f5efe4" />
+  <title>序・姓名歲運排盤</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --paper-bg: #f5efe4;
+      --card-bg: #fffdf9;
+      --sub-bg: #efe6d5;
+      --ink-dark: #2c241d;
+      --ink-muted: #726556;
+      --border-tan: #d5c6ae;
+      --accent-crimson: #9e2a22;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      background-color: var(--paper-bg);
+      color: var(--ink-dark);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image: radial-gradient(#dfd4c0 0.7px, transparent 0.7px);
+      background-size: 16px 16px;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    .ios-install-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fffaf0 0%, #f6ead4 100%);
+      border: 1px solid #d5b87c;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5a4218;
+      line-height: 1.4;
+    }
+
+    .ios-install-tip.hidden {
+      display: none;
+    }
+
+    .font-serif-tc {
+      font-family: "Songti TC", "PMingLiU", "Noto Serif TC", serif;
+    }
+
+    .container {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* 頂部工具列 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .seal-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-crimson);
+      color: #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(158, 42, 34, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--ink-dark);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      border: 1px solid var(--border-tan);
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.1s;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.95);
+    }
+
+    .btn-dark {
+      background: var(--ink-dark);
+      color: #fffdf9;
+      border-color: var(--ink-dark);
+    }
+
+    /* 輸入卡片 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-tan);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(44, 36, 29, 0.04);
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #5a4e41;
+    }
+
+    .title-bar {
+      width: 5px;
+      height: 14px;
+      border-radius: 4px;
+      background: var(--accent-crimson);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-tan);
+      background: #f3ece0;
+      color: #5a4e41;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .btn-save-as {
+      background: #fff8e6;
+      color: #8a5600;
+      border-color: #d9b25f;
+    }
+
+    .editing-record-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: #fff7e6;
+      border: 1.2px solid #ddb55e;
+      font-size: 11px;
+      font-weight: 800;
+      color: #6b4300;
+    }
+
+    .editing-record-bar.hidden {
+      display: none;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .char-input {
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 6px 2px;
+      border-radius: 12px;
+      background: #faf6ee;
+      border: 1.5px solid var(--border-tan);
+      color: var(--ink-dark);
+      outline: none;
+    }
+
+    .char-input:focus {
+      border-color: var(--accent-crimson);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .inline-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #faf6ee;
+      border: 1.5px solid var(--border-tan);
+    }
+
+    .inline-box label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5a4e41;
+      white-space: nowrap;
+    }
+
+    .inline-box input {
+      background: transparent;
+      border: none;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      text-align: right;
+      width: 100%;
+      outline: none;
+    }
+
+    .auto-flow-pill {
+      width: 100%;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent-crimson);
+    }
+
+    /* 蘊格學習提示列與快捷按鈕 */
+    .yun-helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: #f7f1e6;
+      border: 1px dashed #cbbba0;
+    }
+
+    .yun-status-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b533b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .yun-quick-chips {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #d5c6ae;
+      background: #fffdf9;
+      color: #5a4e41;
+      cursor: pointer;
+    }
+
+    .chip-btn:active {
+      background: #efe6d5;
+    }
+
+    /* 康熙筆畫區 */
+    .stroke-section {
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-tan);
+    }
+
+    .stroke-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .stroke-header-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-crimson);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stroke-card {
+      background: #f4ede0;
+      border: 1px solid #e3d7c3;
+      border-radius: 12px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .stroke-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .badge-src {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+
+    .src-kangxi { background: #dcfce7; color: #166534; }
+    .src-memory { background: #dbeafe; color: #1e40af; }
+    .src-manual { background: #e7e5e4; color: #44403c; }
+    .src-empty  { background: #f5f5f4; color: #a8a29e; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fffdf9;
+      border: 1px solid #cbbba0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent-crimson);
+      min-width: 22px;
+    }
+
+    /* 五行色系 */
+    .el-木 { background-color: #e7f3e8 !important; color: #236b28 !important; border: 1.5px solid #88c48d !important; }
+    .el-火 { background-color: #fbe9e7 !important; color: #b71c1c !important; border: 1.5px solid #e59892 !important; }
+    .el-土 { background-color: #f3ece4 !important; color: #6d4c3d !important; border: 1.5px solid #c2a896 !important; }
+    .el-金 { background-color: #fcf4dc !important; color: #9a6b00 !important; border: 1.5px solid #dfc16d !important; }
+    .el-水 { background-color: #e6f0fa !important; color: #135296 !important; border: 1.5px solid #8cb7e3 !important; }
+
+    /* 主排盤區 */
+    .board {
+      background: var(--card-bg);
+      border: 2px solid #3b3127;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(44, 36, 29, 0.08);
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-tan);
+    }
+
+    .birth-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .age-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .age-title {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .age-pill {
+      padding: 3px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .base-year-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #f3ece0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #dfd2bc;
+      cursor: pointer;
+    }
+
+    /* 三欄主網格 */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .slot-item {
+      text-align: center;
+      padding: 6px 3px 5px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      position: relative;
+      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* 現行大運高亮樣式 */
+    .fortune-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff9eb 0%, #f9ebd0 100%);
+      border: 1.5px solid #d4a33b;
+      box-shadow: 0 2px 6px rgba(180, 128, 22, 0.12);
+    }
+
+    .fortune-banner-main {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #5c3a00;
+    }
+
+    .fortune-star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #9e2a22 0%, #c0392b 100%);
+      color: #fff6dc;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 1px 3px rgba(158, 42, 34, 0.28);
+    }
+
+    .fortune-banner-next {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7a5514;
+    }
+
+    .fortune-banner-next.soon {
+      color: #9e2a22;
+    }
+
+    .slot-item.active-fortune {
+      background: linear-gradient(180deg, #fffaf0 0%, #fdf1d4 100%);
+      border: 2px solid #cfa035;
+      box-shadow: 0 0 0 2px rgba(207, 160, 53, 0.22), 0 4px 10px rgba(180, 128, 22, 0.16);
+    }
+
+    .zong-card {
+      position: relative;
+      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .zong-card.active-fortune {
+      background: linear-gradient(135deg, #fffaf0 0%, #fdf1d4 100%);
+      border: 2px solid #cfa035;
+      box-shadow: 0 0 0 2px rgba(207, 160, 53, 0.24), 0 4px 10px rgba(180, 128, 22, 0.16);
+    }
+
+    .active-fortune-badge {
+      display: none;
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #9e2a22 0%, #b83227 100%);
+      color: #ffe9a8;
+      border: 1px solid #e0b54a;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(158, 42, 34, 0.28);
+      z-index: 5;
+      letter-spacing: 0.3px;
+    }
+
+    .active-fortune .active-fortune-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .age-range-token {
+      display: inline-block;
+      padding: 0 3px;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+
+    .age-range-token.active-range {
+      background: #9e2a22;
+      color: #fff8e6 !important;
+      font-weight: 900;
+      box-shadow: 0 1px 2px rgba(158, 42, 34, 0.25);
+    }
+
+    .slot-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5a4e41;
+      margin-bottom: 4px;
+    }
+
+    .slot-sub-range {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+
+    .slot-inline-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .slot-inline-ranges {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.15;
+      text-align: left;
+    }
+
+    .el-box {
+      width: 92%;
+      margin: 0 auto;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .el-box-col {
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .el-char {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .el-num {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nayin-sub {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .slot-underline {
+      width: 84%;
+      height: 1.5px;
+      background-color: #8c7b65;
+      margin: 6px auto 0;
+      opacity: 0.65;
+    }
+
+    /* 中央直排姓名軸 */
+    .center-axis {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .top-range-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .char-grid-box {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border: 1.5px dashed #b9a78c;
+      border-radius: 12px;
+      background-color: #faf6ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: inset 0 1px 3px rgba(44, 36, 29, 0.04);
+    }
+
+    .char-grid-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .char-grid-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1px dashed #e2d6c3;
+      pointer-events: none;
+    }
+
+    .char-grid-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 1px dashed #e2d6c3;
+      pointer-events: none;
+    }
+
+    .char-idx {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #9c8c76;
+    }
+
+    .char-main {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      z-index: 2;
+      line-height: 1;
+    }
+
+    .char-stroke {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    /* 底部等高同版行：蘊 與 總 */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 8px;
+      align-items: stretch;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-tan);
+    }
+
+    .yun-card {
+      border: 1.5px solid var(--border-tan);
+      border-radius: 12px;
+      padding: 8px;
+      background: #faf6ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .yun-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #5a4e41;
+    }
+
+    .yun-learned-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    .yun-learned-tag.hidden {
+      display: none;
+    }
+
+    .yun-pill {
+      width: 100%;
+      padding: 6px 4px;
+      border-radius: 9px;
+      background: #fffdf9;
+      border: 1.5px solid #cbbba0;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin: 4px 0;
+    }
+
+    .zong-card {
+      border: 1.5px solid #3b3127;
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: #faf6ee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .zong-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zong-ranges {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .zong-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .zong-pill {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .zong-el {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .zong-num {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* 直式延伸區塊 */
+    .vertical-ext-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vertical-bottom-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .year-vtable {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #faf6ee;
+      border: 1.5px solid #3b3127;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .year-vtable th,
+    .year-vtable td {
+      border: 1.2px solid #8c7b65;
+      padding: 5px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .year-vtable thead th {
+      background: #f2e8d7;
+      font-size: 12px;
+      font-weight: 900;
+      color: #3b3127;
+      padding: 6px 4px;
+    }
+
+    .year-vtable .sub-col-head {
+      background: #f7f1e5;
+      font-size: 12px;
+      font-weight: 900;
+      color: #5a4e41;
+      padding: 4px 2px;
+    }
+
+    .v-year-inline-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .v-col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .v-slot5-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 2px;
+      border-radius: 7px;
+      background: #fffdf9;
+      border: 1.2px dashed #b9a78c;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9c8c76;
+      text-align: center;
+      text-align-last: center;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      transition: all 0.12s;
+    }
+
+    .v-slot5-select:focus {
+      border-color: var(--accent-crimson);
+    }
+
+    .v-slot5-select.has-el {
+      border-style: solid;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .v-slot4-yun {
+      width: 100%;
+      height: 30px;
+      padding: 2px 2px;
+      border-radius: 7px;
+      background: #fffdf9;
+      border: 1.5px solid #3b3127;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .v-slot-nayin-sync {
+      width: 100%;
+      height: 30px;
+      padding: 2px 4px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .board-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-tan);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      gap: 4px;
+    }
+
+    /* 抽屜與彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-sheet {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 22px 22px 0 0;
+      border: 1px solid var(--border-tan);
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 20px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5d9c5;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-tan);
+      background: #f4ede0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #5a4e41;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      padding-top: 10px;
+      flex: 1;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #faf6ee;
+      border: 1px solid #dfd2bc;
+      margin-bottom: 8px;
+    }
+
+    .list-item.is-editing {
+      background: #fff9ec;
+      border: 1.5px solid #cfa035;
+      box-shadow: 0 2px 6px rgba(180, 128, 22, 0.12);
+    }
+
+    .editing-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .btn-del {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 自訂防誤刪確認／選擇彈窗（相容 Android WebView） */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 19, 14, 0.56);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-backdrop.hidden {
+      display: none;
+    }
+
+    .confirm-dialog {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card-bg);
+      border: 1.5px solid #cbbba0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .confirm-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 8px;
+    }
+
+    .confirm-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #5a4e41;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .confirm-actions.row-2 {
+      flex-direction: row;
+    }
+
+    .confirm-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-tan);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.97);
+    }
+
+    .confirm-btn-danger {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #991b1b;
+    }
+
+    .confirm-btn-primary {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .confirm-btn-secondary {
+      background: #fff7e6;
+      color: #8a5600;
+      border-color: #d9b25f;
+    }
+
+    .confirm-btn-cancel {
+      background: #f3ece0;
+      color: #5a4e41;
+      border-color: var(--border-tan);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-dark);
+      color: #fffdf9;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- iPhone Safari 安裝至主畫面提示條（僅在 iOS 瀏覽器模式顯示，安裝後自動隱藏） -->
+    <div id="iosInstallTip" class="ios-install-tip hidden">
+      <span>📱 iPhone 安裝成 App：點下方「分享」→「加入主畫面」，即可全螢幕離線使用</span>
+      <button type="button" class="chip-btn" onclick="dismissIosInstallTip()">知道了</button>
+    </div>
+
+    <!-- 1. 頂部工具列 -->
+    <header class="header">
+      <div class="brand">
+        <div class="seal-icon" style="padding:0; overflow:hidden; background:#0b131e; border:1.5px solid #cfa855;">
+          <img src="./icon-192.png" alt="姓名排盤" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        </div>
+        <div>
+          <h1 class="brand-title">序・姓名歲運排盤</h1>
+          <p class="brand-sub">循序有常・康熙字典與五格納音</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-pill" onclick="openDrawer('records')">
+          <span>🗂️</span>
+          <span id="recordCountBtn">命例(0)</span>
+        </button>
+        <button type="button" class="btn-pill" onclick="openDrawer('yunMemory')">
+          <span>🧠</span>
+          <span id="yunMemoryCountBtn">蘊記憶(1)</span>
+        </button>
+        <button type="button" id="toggleInputBtn" class="btn-pill btn-dark" onclick="toggleInputPanel()">
+          收合
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 可收合輸入區 -->
+    <section id="inputPanel" class="card">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="title-bar"></span>
+          <span>基本資料與手動參數輸入</span>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-sm" onclick="clearInputs()">清空</button>
+          <button type="button" id="saveAsNewBtn" class="btn-sm btn-save-as" style="display:none;" onclick="saveAsNewRecord()">+ 另存新</button>
+          <button type="button" id="saveRecordBtn" class="btn-sm btn-primary" onclick="handleSaveButtonClick()">+ 儲存命例</button>
+        </div>
+      </div>
+
+      <!-- 編輯既有命例狀態提示列 -->
+      <div id="editingRecordBar" class="editing-record-bar hidden">
+        <span id="editingRecordText">✏️ 編輯中命例</span>
+        <button type="button" class="chip-btn" onclick="detachActiveRecord()">退出編輯</button>
+      </div>
+
+      <!-- 姓名三字 + 出生民國年 -->
+      <div class="grid-4">
+        <div class="field-col">
+          <label class="field-label" for="char1">① 姓氏</label>
+          <input id="char1" type="text" maxlength="1" value="謝" oninput="handleNameInput()" class="char-input font-serif-tc" />
+        </div>
+        <div class="field-col">
+          <label class="field-label" for="char2">② 名①</label>
+          <input id="char2" type="text" maxlength="1" value="慕" oninput="handleNameInput()" class="char-input font-serif-tc" />
+        </div>
+        <div class="field-col">
+          <label class="field-label" for="char3">③ 名②</label>
+          <input id="char3" type="text" maxlength="1" value="恆" oninput="handleNameInput()" class="char-input font-serif-tc" />
+        </div>
+        <div class="field-col">
+          <label class="field-label" for="rocYearInput">⑩ 民國年</label>
+          <input id="rocYearInput" type="number" inputmode="numeric" value="67" oninput="recalculateChart()" class="char-input" style="font-size:18px;" />
+        </div>
+      </div>
+
+      <!-- ⑫ 流年（依系統民國年自動帶出納音五行） + ⑬ 蘊 -->
+      <div class="grid-2">
+        <div class="inline-box" style="background:#f4ede0;" title="依系統當今／基準民國年自動帶出納音五行">
+          <label>⑫ 流年：</label>
+          <span id="autoFlowDisplay" class="auto-flow-pill">115丙午・水</span>
+        </div>
+        <div class="inline-box">
+          <label for="yunTextInput">⑬ 蘊：</label>
+          <input id="yunTextInput" type="text" value="火／土" oninput="handleYunInput()" placeholder="如 火／土" />
+        </div>
+      </div>
+
+      <!-- 尾字自動學習「蘊」狀態提示與快捷選單 -->
+      <div class="yun-helper-bar">
+        <div id="yunMemoryStatus" class="yun-status-text">
+          ✨ 已依尾字「恆」自動帶出蘊格
+        </div>
+        <div class="yun-quick-chips">
+          <button type="button" class="chip-btn" onclick="applyQuickYun('火／土')">火／土</button>
+          <button type="button" class="chip-btn" onclick="applyQuickYun('木／火')">木／火</button>
+          <button type="button" class="chip-btn" onclick="applyQuickYun('土／金')">土／金</button>
+          <button type="button" class="chip-btn" onclick="applyQuickYun('金／水')">金／水</button>
+          <button type="button" class="chip-btn" onclick="applyQuickYun('水／木')">水／木</button>
+        </div>
+      </div>
+
+      <!-- 《康熙字典》筆畫查詢與自動記憶微調列 -->
+      <div class="stroke-section">
+        <div class="stroke-header" style="flex-wrap:wrap; gap:4px;">
+          <span id="dictStatusTitle" class="stroke-header-title">📖 康熙字典全本（內建 68,874 字）</span>
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+            <button type="button" id="upgradeFullBtn" class="btn-sm" style="font-size:10px; padding:2px 6px; background:#dcfce7; color:#166534; border-color:#86efac;" onclick="upgradeFullKangxi47035()" title="一鍵從 Unicode 官方同步 47,035 字全本康熙字典並永久儲存">
+              🔄 線上同步更新字庫
+            </button>
+
+            <button type="button" class="btn-sm" style="font-size:10px; padding:2px 6px; background:#fffdf9;" onclick="lookupKangxiOnline()" title="開啟康熙字典網上版核對生僻字筆畫">
+              🔍 查康熙網
+            </button>
+            <button type="button" id="resetMemoryBtn" class="btn-sm" style="display:none; font-size:10px; padding:2px 6px;" onclick="requestResetAllCustomMemory()">
+              重置記憶
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stroke-card">
+            <div class="stroke-top">
+              <strong id="strokeCharLabel1" class="font-serif-tc" style="font-size:14px;">謝</strong>
+              <span id="strokeBadge1" class="badge-src src-kangxi">康熙</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="adjustStroke(1, -1)">−</button>
+              <span id="strokeVal1" class="step-val">17</span>
+              <button type="button" class="step-btn" onclick="adjustStroke(1, 1)">+</button>
+            </div>
+          </div>
+
+          <div class="stroke-card">
+            <div class="stroke-top">
+              <strong id="strokeCharLabel2" class="font-serif-tc" style="font-size:14px;">慕</strong>
+              <span id="strokeBadge2" class="badge-src src-kangxi">康熙</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="adjustStroke(2, -1)">−</button>
+              <span id="strokeVal2" class="step-val">15</span>
+              <button type="button" class="step-btn" onclick="adjustStroke(2, 1)">+</button>
+            </div>
+          </div>
+
+          <div class="stroke-card">
+            <div class="stroke-top">
+              <strong id="strokeCharLabel3" class="font-serif-tc" style="font-size:14px;">恆</strong>
+              <span id="strokeBadge3" class="badge-src src-kangxi">康熙</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="adjustStroke(3, -1)">−</button>
+              <span id="strokeVal3" class="step-val">10</span>
+              <button type="button" class="step-btn" onclick="adjustStroke(3, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 主排盤區 -->
+    <main class="board">
+      <!-- 頂端橫列：左側出生年、中央歲+五行膠囊、右側基準年 -->
+      <div class="board-top">
+        <div id="boardBirthText" class="birth-label">民國 67 年生</div>
+
+        <div class="age-wrap">
+          <span class="age-title">歲</span>
+          <span id="boardAgePill" class="age-pill el-水">49歲・水</span>
+        </div>
+
+        <button type="button" class="base-year-btn" onclick="changeBaseYear()" title="點擊切換基準民國年（自動換算納音五行）">
+          基準:<span id="baseYearText">115</span>年
+        </button>
+      </div>
+
+      <!-- 現行大運與轉運倒數提示列 -->
+      <div id="activeFortuneBanner" class="fortune-banner">
+        <div class="fortune-banner-main">
+          <span class="fortune-star-pill">★ 現行運</span>
+          <span id="activeFortuneMainText">總格・木 (42)｜42-53歲</span>
+        </div>
+        <div id="activeFortuneNextText" class="fortune-banner-next">距下運「地格」尚餘 6 年（54歲）</div>
+      </div>
+
+      <!-- 主盤三欄結構 -->
+      <div class="board-grid">
+        <!-- 左欄：由上而下 -> 納、流年、外格 -->
+        <div class="col-stack">
+          <!-- 1. 納 -->
+          <div class="slot-item">
+            <div class="slot-label">
+              納 <span id="boardGanzhi" style="color:var(--accent-crimson); font-weight:900;">戊午</span>
+            </div>
+            <div id="boardNayinBox" class="el-box el-box-col el-火">
+              <span id="boardNayinEl" class="el-char">火</span>
+              <span id="boardNayinName" class="nayin-sub">天上火</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+
+          <!-- 2. 流年（依今年納音五行自動帶出） -->
+          <div class="slot-item">
+            <div class="slot-label">流年</div>
+            <div id="boardFlowBox" class="el-box el-box-col el-水">
+              <span id="boardFlowEl" class="el-char">水</span>
+              <span id="boardFlowNayin" class="nayin-sub">丙午・天河水</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+
+          <!-- 3. 外格 -->
+          <div id="palaceSlotWai" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
+            <div class="slot-inline-head">
+              <span style="font-size:12px; font-weight:800; color:#5a4e41;">外 <span style="font-size:10px; color:var(--ink-muted);">格</span></span>
+              <span class="slot-inline-ranges"><span id="range_wai_32_41" class="age-range-token">32-41</span><br/><span id="range_wai_71_80" class="age-range-token">71-80</span></span>
+            </div>
+            <div id="boardWaiBox" class="el-box el-木">
+              <span id="boardWaiEl" class="el-char">木</span>
+              <span id="boardWaiNum" class="el-num">(11)</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+        </div>
+
+        <!-- 中欄：純淨直排姓名核心軸 -->
+        <div class="center-axis">
+          <div class="char-grid-box">
+            <span class="char-idx">①</span>
+            <span id="boardChar1" class="char-main font-serif-tc">謝</span>
+            <span id="boardCharStroke1" class="char-stroke">17畫</span>
+          </div>
+
+          <div class="char-grid-box">
+            <span class="char-idx">②</span>
+            <span id="boardChar2" class="char-main font-serif-tc">慕</span>
+            <span id="boardCharStroke2" class="char-stroke">15畫</span>
+          </div>
+
+          <div class="char-grid-box">
+            <span class="char-idx">③</span>
+            <span id="boardChar3" class="char-main font-serif-tc">恆</span>
+            <span id="boardCharStroke3" class="char-stroke">10畫</span>
+          </div>
+        </div>
+
+        <!-- 右欄：由上而下 -> 天、人、地 -->
+        <div class="col-stack">
+          <!-- 1. 天 -->
+          <div id="palaceSlotTian" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
+            <div class="slot-label">天 <span id="range_tian_00_07" class="age-range-token" style="font-size:10px; color:var(--ink-muted);">00-07</span></div>
+            <div id="boardTianBox" class="el-box el-金">
+              <span id="boardTianEl" class="el-char">金</span>
+              <span id="boardTianNum" class="el-num">(18)</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+
+          <!-- 2. 人 -->
+          <div id="palaceSlotRen" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
+            <div class="slot-inline-head">
+              <span style="font-size:14px; font-weight:900;">人</span>
+              <span class="slot-inline-ranges"><span id="range_ren_08_12" class="age-range-token">08-12</span><br/><span id="range_ren_19_31" class="age-range-token">19-31</span><br/><span id="range_ren_61_70" class="age-range-token">61-70</span></span>
+            </div>
+            <div id="boardRenBox" class="el-box el-木">
+              <span id="boardRenEl" class="el-char">木</span>
+              <span id="boardRenNum" class="el-num">(32)</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+
+          <!-- 3. 地 -->
+          <div id="palaceSlotDi" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
+            <div class="slot-inline-head">
+              <span style="font-size:14px; font-weight:900;">地</span>
+              <span class="slot-inline-ranges"><span id="range_di_13_18" class="age-range-token">13-18</span><br/><span id="range_di_54_60" class="age-range-token">54-60</span><br/><span id="range_di_91_100" class="age-range-token">91-100</span></span>
+            </div>
+            <div id="boardDiBox" class="el-box el-土">
+              <span id="boardDiEl" class="el-char">土</span>
+              <span id="boardDiNum" class="el-num">(25)</span>
+            </div>
+            <div class="slot-underline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部等高同版行：左側「蘊」與右側「總（姓+名①+名②）」 -->
+      <div class="bottom-row">
+        <!-- 左側：蘊 -->
+        <div class="yun-card">
+          <div class="yun-header">
+            <span>蘊</span>
+            <span id="boardYunLearnedTag" class="yun-learned-tag">記憶</span>
+          </div>
+          <div class="yun-pill">
+            <span id="boardYunText">火／土</span>
+          </div>
+          <div class="slot-underline" style="width:92%; margin-top:2px;"></div>
+        </div>
+
+        <!-- 右側：總（三字筆畫總和） -->
+        <div id="palaceSlotZong" class="zong-card">
+          <span class="active-fortune-badge">★ 現行運</span>
+          <div class="zong-left">
+            <div class="zong-ranges"><span id="range_zong_42_53" class="age-range-token">42-53</span><br/><span id="range_zong_81_90" class="age-range-token">81-90</span></div>
+            <div class="zong-title font-serif-tc">總</div>
+          </div>
+
+          <div id="boardZongBox" class="zong-pill el-木">
+            <span id="boardZongEl" class="zong-el">木</span>
+            <span id="boardZongNum" class="zong-num">(42)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 直式雙層延伸區塊 -->
+      <div class="vertical-ext-wrap">
+        <!-- 上半部：今年（直式兩欄：左意念、右作為） -->
+        <table class="year-vtable">
+          <colgroup>
+            <col style="width: 50%;" />
+            <col style="width: 50%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="2">
+                <span id="thisYearBox" class="v-year-inline-pill el-水">
+                  <span id="thisYearRoc">115年</span>：<span id="thisYearEl">水</span>
+                </span>
+              </th>
+            </tr>
+            <tr>
+              <th class="sub-col-head">意念</th>
+              <th class="sub-col-head">作為</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="v-col-stack">
+                  <div id="slotIdea1This" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
+                    <span id="slotIdea1ThisEl">火</span>
+                  </div>
+                  <div id="vColIdeaThis" class="v-col-stack"></div>
+                </div>
+              </td>
+              <td>
+                <div class="v-col-stack">
+                  <div id="vColActionThis" class="v-col-stack"></div>
+                  <div class="v-slot4-yun" title="與蘊格內容即時同步">
+                    <span id="slot4ThisYun">火／土</span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 下半部：去年 與 明年 左右並排兩座直式表格 -->
+        <div class="vertical-bottom-pair">
+          <!-- 左側直式表格：去年 -->
+          <table class="year-vtable">
+            <colgroup>
+              <col style="width: 50%;" />
+              <col style="width: 50%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">
+                  <div id="lastYearBox" class="v-year-inline-pill el-火">
+                    <span id="lastYearRoc">114年</span>：<span id="lastYearEl">火</span>
+                  </div>
+                </th>
+              </tr>
+              <tr>
+                <th class="sub-col-head">意念</th>
+                <th class="sub-col-head">作為</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="v-col-stack">
+                    <div id="slotIdea1Last" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
+                      <span id="slotIdea1LastEl">火</span>
+                    </div>
+                    <div id="vColIdeaLast" class="v-col-stack"></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="v-col-stack">
+                    <div id="vColActionLast" class="v-col-stack"></div>
+                    <div class="v-slot4-yun" title="與蘊格內容即時同步">
+                      <span id="slot4LastYun">火／土</span>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 右側直式表格：明年 -->
+          <table class="year-vtable">
+            <colgroup>
+              <col style="width: 50%;" />
+              <col style="width: 50%;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">
+                  <div id="nextYearBox" class="v-year-inline-pill el-水">
+                    <span id="nextYearRoc">116年</span>：<span id="nextYearEl">水</span>
+                  </div>
+                </th>
+              </tr>
+              <tr>
+                <th class="sub-col-head">意念</th>
+                <th class="sub-col-head">作為</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="v-col-stack">
+                    <div id="slotIdea1Next" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
+                      <span id="slotIdea1NextEl">火</span>
+                    </div>
+                    <div id="vColIdeaNext" class="v-col-stack"></div>
+                  </div>
+                </td>
+                <td>
+                  <div class="v-col-stack">
+                    <div id="vColActionNext" class="v-col-stack"></div>
+                    <div class="v-slot4-yun" title="與蘊格內容即時同步">
+                      <span id="slot4NextYun">火／土</span>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 底部算式核對列 -->
+      <div class="board-footer">
+        <span id="formulaSummaryText">算式核對：姓17＋名①15＋名②10＝總42</span>
+        <span>尾數：12木 34火 56土 78金 90水</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- 命例與「蘊格學習記憶」抽屜 Modal -->
+  <div id="recordsDrawer" class="modal-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="font-size:15px;">本機離線資料庫</strong>
+        <button type="button" class="btn-sm" onclick="closeDrawer()">✕ 關閉</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="tabRecordsBtn" class="tab-btn active" onclick="switchDrawerTab('records')">
+          🗂️ 已儲存命例
+        </button>
+        <button type="button" id="tabYunMemoryBtn" class="tab-btn" onclick="switchDrawerTab('yunMemory')">
+          🧠 尾字「蘊」記憶庫
+        </button>
+      </div>
+
+      
+      <div id="backupActionBar" style="display:flex; gap:6px; margin-top:8px;">
+        <button type="button" class="btn-sm" style="flex:1; background:#fef3c7; color:#92400e; border-color:#fcd34d; font-weight:800;" onclick="exportBackupJson()">
+          📤 匯出備份檔
+        </button>
+        <button type="button" class="btn-sm" style="flex:1; background:#dcfce7; color:#166534; border-color:#86efac; font-weight:800;" onclick="triggerImportBackupJson()">
+          📥 匯入還原備份
+        </button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportBackupFile(event)" />
+      </div>
+
+      
+      <div style="margin-top:8px; padding:9px 10px; border-radius:10px; background:#f7f1e6; border:1px solid #d5c6ae; display:flex; flex-direction:column; gap:5px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <span style="font-size:12px; font-weight:800; color:#3b3127;">☁️ 試算表單向自動備份</span>
+          <button type="button" class="chip-btn" onclick="triggerCloudBackup(true, true)">立即備份</button>
+        </div>
+        <div style="font-size:10.5px; color:#5a4e41; line-height:1.45;">
+          連網時僅自動單向上傳「尾字蘊」與「字體筆畫訂正記憶」至試算表備份；不從雲端拉取同步，已儲存命例僅保留於本機。
+        </div>
+        <div id="cloudSyncStatusText" style="font-size:10px; font-weight:700; color:#726556;">
+          單向備份狀態：待命中（連網後自動上傳尾字蘊與筆畫訂正）
+        </div>
+      </div>
+      <div id="drawerBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 自訂防誤刪確認／選擇彈窗 -->
+  <div id="confirmModal" class="confirm-backdrop hidden" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div id="confirmModalTitle" class="confirm-title">確認操作</div>
+      <div id="confirmModalDesc" class="confirm-desc"></div>
+      <div id="confirmModalActions" class="confirm-actions"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toastMsg" class="toast">提示訊息</div>
+
+  <script>
+
+    // iOS / Android 離線 PWA 模式已啟用
+
+    // =========================================================================
+    // 1. 離線 PWA Service Worker 註冊與 iPhone 加入主畫面引導
+    // =========================================================================
+    (function setupOfflinePWA() {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // 非 HTTPS 或不支援 Service Worker 的環境略過
+          });
+        });
+      }
+    })();
+
+    const STORAGE_KEY_IOS_TIP_DISMISSED = "xu_ios_install_tip_dismissed_v1";
+    function initIosInstallTip() {
+      const tipEl = document.getElementById("iosInstallTip");
+      if (!tipEl) return;
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const dismissed = localStorage.getItem(STORAGE_KEY_IOS_TIP_DISMISSED) === "true";
+      if (isIos && !isStandalone && !dismissed) {
+        tipEl.classList.remove("hidden");
+      }
+    }
+
+    function dismissIosInstallTip() {
+      localStorage.setItem(STORAGE_KEY_IOS_TIP_DISMISSED, "true");
+      const tipEl = document.getElementById("iosInstallTip");
+      if (tipEl) tipEl.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 2. 擴充版《康熙字典》繁體姓氏與命名常用漢字筆畫資料庫（嚴格依偏旁還原計算）
+    // =========================================================================
+    const KANGXI_GROUPS = {
+      1: "一丨丶丿乀乁乙乚乛亅𠃉𠃊𠃋𠃌𠃍𠃎𠃑𠄌𡿨",
+      2: "㐅丁丂七丄丅丆丩丷乃乄乜九了二亠人亻儿入八冂冖冫几凵刀刁刂力勹匕匚匸十卜卩厂厶又巜𠀀𠀁𠀂𠁡𠁢𠂆𠂇𠂈𠂉𠂊𠃏𠃐𠄍𠄎𠄏𠄐𠄞𠄟𠄠𠆢𠘧𠘨𠙴𠚣𠤎𠤬",
+      3: "㐃㐄㐇㐈㐉㔾㔿䶹万丈三上下丌与丏个丫丮丱丸丼乂久乆乇么义乊乞也习乡亇亍于亏亐亡亼亽亾亿仂仈仚仜仝仡仨仩仱仴仵价伀伂伄伅伈伒伓伔优伝伬兀兦冇冘冱凡凢凣刃刄刉刌刐刓劜劦勺勼匜匟匢卂千卄卌卍卪卫厊厹叉口吇囗囟囡土圠圢圣圪圮圴士夂夃夊夕夗大夨夬夯夼女奷奻奼奾奿妀妅子孑孒孓孖宀宄寸小尐尒尕尢尣尥尸尻屮山屳屴屺屻屼屾巛川巟工己已巳巾巿帄干幵幺广庀庂庄廴异弋弓弚彐彑彡彳彴忉忏忔忕戉才扐扙扚扜扞扠扡扢扤扥扦旡旮旯朳朸朹机朻朼朾朿殳毌气氕氘氶氻氿汃汆汊汋汌汏汒汔汜灱爿牞犮犰犴犵玊玎甪癿禸穵网肊艸阞𠀃𠀄𠀅𠀆𠁼𠁽𠂋𠂌𠂍𠂎𠃒𠃓𠃔𠄑𠆣𠆤𠆥𠓛𠔀𠔼𠖬𠙵𠚤𠠲𠧒𠫓𠫔𠫕𠫖𡕒𡤼𡭔𡯁𡯂𡰣𡳾𡿦𢌬𢍺𢎗𢎘𢖩",
+      4: "㐊㐋㐧㓀㓁㓅㔫㔹㕕㕚㕛㝉㞢㠪㢧㸦不丐丑丒专丗丬中丯丰丳丹为之乌乢乣乤乥书予云互亓五井亖亢亣什仁仃仄仅仆仇仉今介仌仍从仏仐仑仒仓伭伳伻伾伿佁佉佌佒体佖佡佢佤佧佪佫佮佴佷佸佹佽侀侁侂侄侅侇侉侐侒侔侕侗侘侚侜侞允兂元內公六兮兯冃冄内円冈冏冗冞冹冾凤凶刅分切刈刜刞刡刱刲刳刵剆劝办劮劼勻勽勾勿匀匁匂匉匊匋化匹区匼卅卆升午卝卞卡卣卬卲厃厄厅历厎厏厒厔厷厸及友双反収吘吙吜吤吥吨吪吰吷吽呁呅呇呏呔呠呡呣呤呥呦呧呫呬呯呴呺呾呿咁咂咇咈咍咑咘囥囧囮囷囹圡坁坅坉坋坌坒坢坨坫坭坯坰坱坲坳坴坵坶坻坽垀壬夆夌天太夫夭奀奅妎妏妐妗妘妠妡妢妦妧妱妲妴妵妶妺妼妽姀姁姃姇姈姌姎姏姖孔孢孥宎宒宓宕少尤尨尪尹尺屄屇屯屲岆岈岉岊岋岍岏岒岓岕岤岮巠巴帀币帊帎幻庈庉庋庌庍廾廿开弅弌弔引弖弝彶彸心忄忐忑忒忡忣忤忨忭忮忯忳忴忷忺忻怀戈戶户戸戺手扌扎扰扱扲扴扷扺扻扽抁抃抇抈抌抎抏抔支攴攵攷文斗斤方无日旰旲旳旴旵曰月木朩杅杇杈杋杌杍杕杙杚杝欠止歹毋毐比毛氏氙氚水氵氺汥汦汧汩汫汭汯汱汳汸汻沄沇沋沎沏沕沚沜火灬灴灺爪爫父爻片牙牛牜牣犬犭犺犽犿狁狃狅狆王玒玓玔玕玗甹町疔疕皁礽耂耴肀肐肒肕肙肜艼艽艿芀芃芄芅芊芎芏芐芑芓虍襾豸邔邗邘邙邛邞邟邠邡邥邧阠阢阣阤阨阭阯阰𠀇𠀈𠀉𠀊𠀋𠀌𠁣𠁾𠁿𠂏𠂐𠂑𠂒𠂓𠃕𠃖𠃗𠃘𠃙𠃚𠃛𠃜𠃝𠄒𠄓𠄔𠄡𠅁𠆦𠆧𠆨𠑶𠓜𠓝𠓞𠔁𠔂𠔃𠔄𠔽𠔾𠔿𠕀𠕳𠕴𠖭𠘩𠘪𠘫𠘬𠘭𠘮𠘯𠘰𠙶𠙷𠙸𠚥𠚦𠚧𠚨𠚩𠚪𠚫𠚬𠠳𠠴𠠵𠣌𠤏𠤭𠥭𠥻𠥼𠥿𠨍𠨎𠨏𠨐𠨬𠫗𠫘𠬚𠬛𠬜𠬝𠬞𠬟𠬠𠮙𠮚𠮛𠮜𠮝𠮞𡆠𡆡𡆢𡈼𡈽𡈾𡗒𡗓𡗔𡚦𡤽𡦹𡬝𡭕𡭖𡯃𡴭𡴮𡴯𡿧𢀑𢀒𢀓𢀔𢀕𢀳𢆯𢆰𢆱𢌭𢍻𢍼𢎙𢎚𢎛𢎜𢎝𢎞𢎟𢎠𢎡𢒼𢒽𣁬𣂑𣎳𣎴𣥂𣦵𣦶𣫬𣬛𣱱𤓯𤓰𤕪𤣥𧘇",
+      5: "㐀㐌㐍㐎㐏㐰㐱㐲㐳㐴㐵㐶㐷㒰㒱㓚㓛㓜㔓㕣㕤㕥㘝㘞㘦㚈㚎㚢㝊㝋㝳㞋㞤㞥㞦㞧㠯㠲㠳㣔㣺㪳㲸且丕世丘丙业丛东丝丟主乍乎乏乐乧亗仔仕他仗付仙仛仞仟仠仢代令以仦仧仪仫们仭侲侳侹侺侻俀俁俅俇俉俋俍俓俔俖俙俛俜俬兄兰冉冊冋册写冚冬冭冮冯凥処凧凷凸凹出击刊刋刍剄剉功加务劢勀勂匃匄包匆匇北匛匝匞匽卉半卟占卢卭卮卯卼厇厈厉厖厗厘厙厺去厼叏叐发古句另叧叨叩只叫召叭叮可台叱史右叴叵叶号司叹叺叻叼叽叾呰呲咠咡咢咥咭咮咰咶咷咺咼咾哃哅哆哏哖哞囘囙囚四囜圤圥圦圧垌垏垔垕垗垘垙垚垛垝垞垟垤垥垵壭壴处复外夘央夰失夲夳头奓奴奵奶姛姝姞姡姤姮姱姲姶姷姺姼姽娀孕宁宂它对尓尔尼屵屶屷岝岟岠岢岣岥岦岧岨岪岬岭岯岰岵岶左巧巨市布帅帔帗帙平幼庁広弁弍弗弘弢弣弤弨归彔彽彾徂必忆忞忥怉怊怋怌怍怐怑怓怗怙怚怜怞怢怦怬怭怮怲怳怴戊戋戔戹戽扑扒打扔抩抪抭抮抯抰抳抴抶抸抻抾拊拑攽斥斨斻旦旧旼旽昃昄昅昈昋昍昐昑昒曱曶朊未末本札朮术朰杬杴杶杸杹杺杻杽极枃构枅枆枌枍枎枑枒枔枘枙枟欥正歺歾殀母毞氐民氝氷永氹氾汀汁沀沊沓沝沭沰沴沶沷沺泀泂泃泆泇泍泏泐泑泒泔泙泝泞泧泩泫泬泭泮泲泹洰灭炂炃炄炅炆炑炓炔炖炘炚牪犯狉狋狌狑狒狔狖狘狚狜玄玉玝玠玡玢玤玦玬玭瓜瓝瓦瓨甘生用甩田由甲申甴电甾甿畀疋疌疒疘癶白皮皯皿目盰盱盳盵矛矢石矷矸矹矺矻矼示礻礿祂禾秅穴穸穻立竻籵糽耵肏肣肭肮肵肸舠芘芚芛芞芠芡芢芤芧芨芩芫芴芵芶芺芼苀苂苃茍虭虮虯虰豖邯邰邲邳邴阹阺阼阽陃𠀍𠀎𠀏𠀐𠀑𠀒𠀓𠀔𠀕𠀖𠀗𠁤𠁥𠂀𠂁𠂔𠂕𠂖𠂗𠂘𠂙𠂚𠂛𠂜𠂝𠂞𠂟𠂠𠂡𠃞𠃟𠃠𠃡𠃢𠃣𠅂𠆩𠆪𠆫𠆬𠆭𠆮𠆯𠆰𠆱𠆲𠆳𠑷𠑸𠓟𠔅𠔆𠕁𠕂𠕃𠕄𠕅𠕆𠕇𠕈𠕉𠕊𠕵𠕶𠕷𠕸𠖮𠖯𠖰𠘱𠘲𠘳𠘴𠙹𠙺𠙻𠙼𠙽𠚭𠚮𠚯𠚰𠚱𠚲𠚳𠚴𠚶𠚻𠠶𠠷𠠸𠣍𠣎𠣏𠣐𠤐𠥽𠥾𠦀𠦁𠧓𠨑𠨭𠨮𠨯𠨰𠨱𠨲𠨳𠫙𠫚𠫛𠫜𠫝𠬡𠬢𠬣𠬤𠬥𠬦𠬧𠬨𠮟𠮠𠮡𠮢𠮣𠮤𠮥𠮦𠮧𠮨𠮩𠮪𡆣𡆤𡆥𡆦𡈿𡉀𡉁𡉂𡉃𡉄𡉅𡉆𡉇𡔛𡕓𡕔𡖄𡖅𡖆𡗕𡗖𡗗𡗘𡗙𡗚𡗛𡗜𡚧𡚨𡚩𡚪𡚫𡚬𡚭𡤾𡤿𡥀𡥁𡥂𡦺𡦻𡦼𡭗𡭘𡯄𡯅𡯆𡯇𡯈𡯉𡯊𡰤𡰥𡰦𡰧𡰨𡰴𡳿𡴰𡴱𡴲𡴳𡴴𡴵𡴶𡴷𡴸𡴹𡴺𡴻𡴼𡴽𢀖𢀗𢀘𢀙𢀴𢁒𢁓𢁔𢆉𢆲𢆳𢆴𢆵𢌗𢌮𢌯𢎢𢎣𢎤𢎥𢎦𢎧𢎨𢎩𢎪𢒀𢒁𢒂𢒾𢒿𢖪𢦌𢦍𢨤𢨥𢩥𢩦𢩧𣄻𣄼𣄽𣍝𣎵𣎶𣎷𣥃𣥄𣦷𣱲𣱳𣱴𤆂𤓱𤕜𤕫𤕬𤖨𤘔𤜚𤣩𤮺𤯓𤰒𤴓𤴔𥘅𥝌𥤢𦍍𦓐𦘒𨈐𩰊𩰋𪜠𪞶𪩲",
+      6: "㐁㐂㐆㐐㐑㐒㐓㐔㐕㐪㐫㐸㐹㐺㐻㐼㐽㐾㐿㑀㒫㒲㓆㓇㓙㓝㓞㔔㔕㔖㔺㔻㕂㕃㕄㕜㕦㕧㕨㘟㚏㚐㚑㚣㚤㚥㚦㚧㚨㜽㝌㝍㝼㞌㞍㞨㞩㞪㞫㞬㞭㞮㞯㠩㠴㠵㠶㡯㡰㡱㢟㢨㢩㢪㢫㣉㣕㣻㧃㧄㧅㪲㫃㫐㫑㬰㭁㱏㱙㲌㲹㲺㲻㲼㶡㶢㸨䂖䇂䍏䒑丞丠両丢乑乒乓乔乨乩乪乫乬乭乮乯买争亘亙亚交亥亦产仮仯仰仲仳件仸仹仺任仼份仾仿企伃伆伇伉伊伋伌伍伎伏伐休伕伖众伙会伛伜伞伟传伡伢伣伤伥伦伧伨伩伪伫充兆兇先光兊全共兲关兴再冎军农冰冲决冴凨凩凪凫凼刎刏刑划刔刕刖列刘则刚创劣劤劥劧动匈匠匡卋华协卐印危压厌厍厽厾叒叿吀吁吂吃各吅吆合吉吊吋同名后吏吐向吒吓吔吕吖吗囝回因团団在圩圫圬圭圯地圱圲圳圵圶圷圸圹场壮夅夙多夛夵夶夷夸夹夺夻奸她奺好妁如妃妄妆妇妈姠姩姭姳姴姵姾字存孙宅宆宇守安宨寺寻导尖尗尘尦尧尽屌屰屸屹屽屿岀岁岂岃峆峇峈峉峊峋峌峎峏峐峓峔峖峗峘峚峛峞峟峸州巩巪巹帆帇师帠帡帢帣帤年并庅庆庛庢庣庤庥庰廵弇弎式弐弙弛弜弮当彖彵徆忇忈忊忖忙怤怷怹恀恂恄恅恇恉恌恓恔恘恛恞恟恦恮恲戌戍戎戏扂扃払扖托扛扣拏拫拰拵拶拸拹拺拻挀挃挋挌挍挎挏挓挔挕攰收敁敃斪斿旨早旪旫旬旭昜昝昡昢昦昫昮昲昳昵昹昺曲曳有朏朐朱朲朴朵朶朷朽杀杁杂权枮枲枳枵枷枹枺枻柀柁柂柃柅柆柈柉柊柋柌柍柎柘柛柜柟柣柤柦柧柪柫柭柮柰柲柶柷柸柺柼次欢欨此死殂殄殶毎毕毖毘毠氒氖気氠氡氼氽汄汅汇汈汉汍汎汐汕汗汙汛污泚洀洁洃洄洇洈洉洊洏洐洑洒洘洙洚洝洟洠洢洨洬洭洳洴洷洺洼洿浀浂灮灯灰灲灳炇炟炡炩炰炱炴炵炷炾爷牁牉牊牝牟牬牮牰牳狊狟狣狤狦狨狪狫玅玌玍玴玵玶玸玹玾玿珂珃珅珆珇珈珋珌珫瓬瓮甮甶畇畈疧疪癹百盄盷盺盻眃眄眅眈眊矧矨砃砅砆砉砎砏砐砑砒砓礼祄祅祊祋祌种秎秏秕秖穾窀竑竹笀笁米籸籹籺籿粀粁糸糹紁紃紈缶罒罓罘羊羍羑羽羾老考耇而耎耏耒耔耳耷聿肉肋肌胂胅胇胈胉胊胍胏胐胑胕胗胘胙胜胠胣胦臣自至臼臿舌舛舟舡艮色艹芔苕苖苙苠苡苤苨苪苫苬苰苲苳苴苵苶苹苺苻苾茀茇茌茺虫血行衣衤西覀𠀘𠀙𠀚𠀛𠀜𠀝𠀞𠀟𠀠𠀩𠁦𠂂𠂢𠂣𠂤𠂥𠂦𠂧𠂨𠂩𠂪𠂫𠂬𠂭𠂮𠃤𠃥𠃦𠃧𠃨𠄕𠄢𠄣𠄤𠄥𠄦𠄧𠅃𠅄𠅅𠅆𠅇𠆴𠆵𠆶𠆷𠆸𠆹𠆺𠆻𠆼𠆽𠆾𠆿𠇀𠇁𠇂𠇃𠇄𠇅𠇆𠇇𠇈𠇉𠇊𠇋𠇌𠇍𠇎𠇏𠇐𠇑𠇒𠇓𠇔𠇕𠑹𠑺𠑻𠑼𠓠𠓡𠓢𠓣𠔈𠔉𠕋𠕌𠕍𠕎𠕏𠕹𠕺𠕻𠕼𠕽𠕾𠕿𠖱𠖲𠖳𠖴𠖵𠖶𠘵𠘶𠘷𠘸𠘹𠘺𠘻𠙾𠙿𠚀𠚁𠚂𠚃𠚄𠚅𠚵𠚷𠚸𠚹𠚺𠚼𠚽𠚾𠚿𠛀𠛁𠛂𠛃𠛄𠛅𠛆𠛇𠛈𠛉𠛊𠛋𠛌𠛍𠠹𠠺𠠻𠠼𠠽𠠾𠠿𠡀𠡁𠣑𠣒𠣓𠤮𠤯𠤰𠤱𠤲𠥮𠥯𠦂𠦃𠦄𠦅𠦆𠦇𠦈𠦉𠦊𠦋𠦌𠦍𠦎𠦏𠦐𠧔𠧕𠧖𠧗𠧘𠨒𠨓𠨔𠨕𠨖𠨗𠨴𠨵𠨶𠨷𠨸𠨹𠨺𠨻𠨼𠨽𠨾𠨿𠫞𠫟𠫠𠫡𠫢𠫣𠫤𠫥𠬩𠬪𠬫𠬬𠬭𠬮𠬯𠬰𠮫𠮬𠮭𠮮𠮯𠮰𠮱𠮲𠮳𠮴𠮵𠮶𠮷𠮸𠮹𠮺𠮻𠮼𠮽𠮾𠮿𠯀𠯁𠯂𠯃𠯄𠯅𠯆𠯇𠯈𠯉𠯊𡆧𡆨𡆩𡆪𡆫𡆬𡆭𡆮𡆯𡆰𡆱𡆲𡆳𡉈𡉉𡉊𡉋𡉌𡉍𡉎𡉏𡉐𡉑𡉒𡉓𡉔𡉕𡉖𡉗𡔜𡕕𡕖𡕞𡕟𡖇𡖈𡖉𡗝𡗞𡗟𡗠𡗡𡗢𡗣𡗤𡚮𡚯𡚰𡚱𡚲𡚳𡚴𡚵𡚶𡚷𡚸𡚹𡚺𡚻𡥃𡥄𡥅𡦽𡦾𡦿𡧀𡧁𡧂𡧃𡧄𡧅𡧆𡧇𡧈𡧉𡧊𡬞𡭙𡭚𡭛𡭜𡯋𡯌𡯍𡯎𡰩𡰪𡰫𡰬𡰭𡰮𡰯𡰰𡰱𡰲𡰳𡴀𡴁𡴂𡴃𡴄𡴅𡴾𡴿𡵀𡵁𡵂𡵃𡵄𡵅𡵆𡵇𡵈𡵉𡵊𡵋𡵌𡵍𡵎𡵏𡵐𡵑𡵒𡿩𡿪𡿫𡿬𡿭𢀚𢀛𢀵𢀶𢁕𢁖𢁗𢁘𢁙𢁚𢁛𢁜𢁝𢁞𢁟𢁠𢁡𢁢𢁣𢁤𢆶𢇗𢇘𢇙𢇚𢇛𢇜𢇝𢇞𢇟𢇠𢇡𢇢𢌘𢌙𢌚𢌰𢌱𢌲𢍽𢍾𢎫𢎬𢎭𢎮𢎯𢎰𢎱𢎲𢎳𢎴𢎵𢎶𢑏𢑐𢑑𢑒𢒃𢒄𢒅𢒆𢓀𢓁𢓂𢓃𢖫𢖬𢖭𢖮𢖯𢖰𢖱𢦎𢦏𢦐𢦑𢨦𢨧𢨨𢨩𢩨𢩩𢩪𢩫𢩬𢺵𣁁𣂒𣃗𣄭𣄾𣄿𣅀𣅁𣅂𣅃𣅅𣍞𣎸𣎹𣎺𣎻𣎼𣎽𣎾𣎿𣏀𣢀𣥅𣥆𣦸𣦹𣦺𣦻𣦼𣦽𣦾𣫭𣬜𣬝𣬞𣬟𣬠𣱕𣱖𣱵𣱶𣱷𣱸𣱹𣱺𣱻𣱼𣱽𣱾𣱿𤆃𤆄𤆅𤆆𤆇𤆈𤆉𤆊𤆋𤆌𤕭𤘕𤘖𤘗𤜛𤜜𤜝𤜞𤜟𤜠𤯔𤰃𤰓𤰔𤴕𤴥𤼽𤼾𥃤𥃥𥍝𥐕𥐖𥘆𥜻𥝍𥝎𥝏𥫗𦈢𦉪𦉫𦉭𦉰𦍋𦍌𦓤𦣞𦣹𦤳𦤴𦥑𦥒𦥓𧥛𧥜𧰧𧰨𨈑",
+      7: "㐖㐗㐘㐬㑁㑂㑃㑄㑅㑆㑇㑈㒳㒴㒵㒶㒷㓈㓟㓠㔗㔘㔯㔰㔷㕀㕅㕆㕇㕝㕩㕪㕫㕬㕭㕮㕯㕰㕱㕲㕳㕴㕵㕶㘧㘨㘩㘪㘫㘬㘭㘮㘯㘰㚒㚓㚩㚪㚫㚬㚭㚮㚯㛠㜾㜿㝎㝏㝐㝑㝴㝽㞎㞣㞰㞱㞲㞳㞴㞵㞶㞷㞸㠷㠸㠹㠺㠻㠼㡲㡳㢤㢬㢭㣊㣖㣗㣼㣽㣾㣿㤀㦮㦯㦾㧆㧇㧈㩿㪀㪯㫒㫓㫔㫕㫖㫗㭂㭃㭄㭅㭆㰝㰞㱐㱑㱼㲽㲾㲿㶣㶤㶥㸩㸪㺨㺩㺪㺫㼗㽕㽖㽗㽱㽲㿝䀎䀏䂗䃼䄦䄧䆑䎲䖝丣两严串丽乕乱乲亊亜亨亩亪伮伯估伱伲伴伵伶伷伸伹伺似伽佀佂佃佄佅但佇佈佊佋位低住佐佑佔何佗佘余佚佛作佝佞佟你佣佥佦佨俴俵俶俷倅倇倎倓倗倛倜倞倠倢倧倯倰倱倳倵倷克兌免兎兏児兑党兵冓冔冝况冶冷冸冺冻凄凅凈凊凎凬初刟删刢刣判別刦刧刨利刪别刬刭剒剕剚剞剟剡剢助努劫劬劭劯劰励劲労勍匎匣匤匥医卤即却卵厐厑厞县叓吚君吝吞吟吠吡吢吣否吧吩含听吭吮启吱吲吳吴吵吶吸吹吺吻吼吾吿呀呂呃呄呆呈呉告呋呌呍呎呐呑呒呓呕呖呗员呙呚呛呜哠哢哤哧哫哱哳哷哸哻哿唃唄唅唈唊唋唎唑唒唗唚唦囤囦囨囩囪囫囬园囯困囱囲図围囵圁圂圻圼圽圾圿址坂坃坄坆均坈坊坍坎坏坐坑坓坔坕坖块坘坙坚坛坜坝坞坟坠垶垸垹垺垼垽垿埁埆埇埌埐埒埕堲壯声壱売壳夋夎夽夾夿奁奂奊妉妊妋妌妍妑妒妓妔妕妖妙妚妛妜妝妞妟妣妤妥妨妩妪妫娊娏娕娖娗娙娞娭娮娳孚孛孜孝孞孬宊宋完宍宏宐宑宧宬宭寽対寿尃尩尫尬尾尿局屁层屃屔屖岄岅岇岌岎岐岑岔岖岗岘岙岚岛岜峬峮峱峷峹峿崀巡巫巵帉帋希帍帏帐帨帩庇床庎序庐庑庒库应庘庨庪庬庮延廷弃弄弞弟张弰弳形彣彤彧彷役彺彻忋忌忍忎忓志忘忚忛応忪忱忸恁恚恝恧悀悁悃悇悈悎悒悕悗悛悜悝悢成我戒戓戙戻戼扆扏扗扝执扨扩扪扫扬扭扮扯扳扼抄抆抉抖拲挐挩挬挭挳挴挶挸挹挼捀捁捃捄捅捇捈捊捋捑捔捖捗捘捙捚揤攸改攺攻攼敆敊斈斘旂旃旄旆旱时旷旸晇晊晑更曵朒朓杄杆杉杊李杏材村杒杓杔杖杗杘杛杜杞束杠条杢杣杤来杦杧杨杩栒栔栖栚栜栝栟栠栥栦栨栫栭栮栯栱栲栳栴栵栺栻桄桉桋桍桎桏欤欬欭欯欱欴步歭歼殈每毜毝毢毣毤毦毧毨氥求汑汓汖汘汚汝汞江池汢汣汤汨汰汲汴汷沆沌沍沒沔沖沘洍洖洯浘浞浟浠浡浢浣浤浧浨浭浯浰浵浶浺浻浼浽浾浿涀涃涄涆涋涍涐涑涒涗涘淯灵灶灷灸灹灻灼災灾灿炀烅烆烇烋烍烎烑烒烓烔烗烚烜烝烞烠烡烢牂牠牡牢牤牶牷牸犱犲犳状犷犸狂狄狳狴狶狺狻狾猀猁玏玐玑玖玼珒珓珔珖珙珛珜珣珥珧珩瓧甫甬男甸甼疓疖疗皀皂皃盀盁盯矣矴矵矶禿秀私秂秃究穷竌竍糺系缹罕肂肓肖肘肚肛肝臫良艺芋芍芒苭虬虳虴虷虼衁衎衧衩衪見角觓言訁訄訇谷豆豕貝赤走赱赲足身車辛辰辵辶邑邢邽邾邿郅郇郈郋郕郱酉釆里釓釔阡陊陎陏陑陓陔體更𠀡𠀢𠀣𠀤𠀥𠀦𠀧𠀨𠀪𠀫𠁧𠁨𠂯𠂰𠂱𠃩𠃪𠃫𠃬𠄖𠄗𠄘𠄨𠄩𠄪𠅈𠅉𠅊𠅋𠇖𠇗𠇘𠇙𠇚𠇛𠇜𠇝𠇞𠇟𠇠𠇡𠇢𠇣𠇤𠇥𠇦𠇧𠇨𠇩𠇪𠇫𠇬𠇭𠇮𠇯𠇰𠇱𠇲𠇳𠇴𠇵𠇶𠇷𠇸𠇹𠇺𠇻𠇼𠇽𠇾𠇿𠈀𠈁𠈂𠑽𠑾𠑿𠒀𠒁𠒂𠓤𠓥𠓦𠓧𠓨𠔇𠔊𠔋𠔌𠔍𠔎𠔏𠕐𠕑𠕒𠕓𠕔𠕕𠖀𠖁𠖂𠖃𠖷𠖸𠖹𠖺𠖻𠖼𠖽𠖾𠖿𠗁𠘼𠘽𠘾𠘿𠙀𠙁𠙂𠙃𠙄𠙅𠚆𠚇𠚈𠚉𠚊𠛎𠛏𠛐𠛑𠛒𠛓𠛔𠛕𠛖𠛗𠛘𠛙𠛚𠛛𠛜𠛝𠛞𠛟𠛠𠛡𠛢𠛣𠛤𠛥𠛦𠡂𠡃𠡄𠡅𠡆𠡇𠡈𠡉𠡊𠡋𠡌𠡍𠡎𠡏𠡐𠣔𠣕𠣖𠣗𠤑𠤒𠤓𠤔𠤕𠤳𠤴𠤵𠤶𠤷𠥰𠥱𠥲𠦑𠦒𠦓𠦔𠦕𠦖𠦗𠧙𠧚𠧛𠧜𠧝𠨘𠩀𠩁𠩂𠩃𠩄𠩅𠩆𠩇𠩈𠩉𠫦𠫧𠫨𠬱𠬲𠬳𠬴𠬵𠬶𠬷𠬸𠯋𠯌𠯍𠯎𠯏𠯐𠯑𠯒𠯓𠯔𠯕𠯖𠯗𠯘𠯙𠯚𠯛𠯜𠯝𠯞𠯟𠯠𠯡𠯢𠯣𠯤𠯥𠯦𠯧𠯨𠯩𠯪𠯫𠯬𠯭𠯮𠯯𠯰𠯱𠯲𠯳𠯴𠯵𠯶𠯷𠯸𠯹𠯺𠯻𠯼𠯽𠯾𠯿𠰀𠰁𠰂𠰃𠰄𠰅𠰆𠰇𡆴𡆵𡆶𡆷𡆸𡆹𡆺𡆻𡆼𡆽𡆾𡆿𡇀𡇁𡇂𡇃𡇄𡇅𡇆𡇇𡉘𡉙𡉚𡉛𡉜𡉝𡉞𡉟𡉠𡉡𡉢𡉣𡉤𡉥𡉦𡉧𡉨𡉩𡉪𡉫𡉬𡉭𡉮𡉯𡉰𡉱𡉲𡉳𡉴𡉵𡉶𡉷𡉸𡉹𡉺𡉻𡉼𡉽𡉾𡉿𡊀𡊁𡊂𡊃𡔝𡔞𡕗𡕘𡕙𡕠𡕡𡖊𡖋𡖌𡗥𡗦𡗧𡗨𡗩𡗪𡗫𡗬𡗭𡗮𡗯𡗰𡗱𡗲𡗳𡗴𡗵𡗶𡚼𡚽𡚾𡚿𡛀𡛁𡛂𡛃𡛄𡛅𡛆𡛇𡛈𡛉𡛊𡛋𡛌𡛍𡛎𡛏𡛐𡛑𡛒𡛓𡛔𡛕𡛖𡛗𡛘𡥆𡥇𡥈𡥉𡥊𡥋𡥌𡥍𡧋𡧌𡧍𡧎𡧏𡧐𡧑𡧒𡧓𡧔𡧕𡭝𡭞𡭟𡭠𡭡𡭢𡭣𡭤𡯏𡯐𡯑𡯒𡯓𡯔𡯕𡯖𡯗𡯘𡯙𡰵𡰶𡰷𡰸𡰹𡰺𡰻𡰼𡰽𡴆𡴇𡴈𡴉𡴊𡵓𡵔𡵕𡵖𡵗𡵘𡵙𡵚𡵛𡵜𡵝𡵞𡵟𡵠𡵡𡵢𡵣𡵤𡵥𡵦𡵧𡵨𡵩𡵪𡵫𡵬𡵭𡵮𡵯𡵰𡵱𡵲𡵳𡵴𡵵𡵶𡵷𡵸𡵹𡵺𡵻𡵼𡵽𡵾𡵿𡶀𡶁𡶂𡿮𡿯𡿰𢀜𢀝𢀞𢁥𢁦𢁧𢁨𢁩𢁪𢁫𢁬𢁭𢁮𢁯𢁰𢁱𢁲𢁳𢁴𢁵𢁶𢁷𢁸𢁹𢁺𢆊𢆋𢆌𢆷𢆸𢆹𢆺𢇣𢇤𢇥𢇦𢇧𢇨𢇩𢇪𢇫𢇬𢇭𢇮𢇯𢇰𢇱𢌜𢌳𢌵𢌶𢌷𢌸𢌹𢌺𢍿𢎀𢎁𢎂𢎃𢎷𢎸𢎹𢎺𢎻𢎼𢎽𢎾𢎿𢏀𢏁𢏂𢏃𢏄𢏅𢑓𢒇𢒈𢓄𢓅𢓆𢓇𢓈𢓉𢓊𢓋𢓌𢓍𢓎𢓏𢓐𢓑𢖲𢖳𢖴𢖵𢖶𢖷𢖸𢖹𢖺𢖻𢖼𢖽𢖾𢖿𢗀𢗁𢗂𢗃𢗄𢗅𢗆𢗇𢗈𢦒𢦓𢦔𢦕𢦖𢦗𢦘𢦙𢨪𢨫𢨬𢨭𢨮𢩭𢩮𢩯𢩰𢩱𢩲𢩳𢩴𢩵𢩶𢩷𢩸𢩹𢩺𢩻𢩼𢩽𢩾𢩿𢪀𢪁𢪂𢺶𢻫𢻬𢻭𢻮𢻯𢻰𢻱𢻲𣁂𣁭𣂓𣃘𣃙𣄮𣄯𣅄𣅆𣅇𣅈𣅉𣅊𣅋𣅌𣅍𣅎𣅏𣅐𣅑𣅒𣅓𣅔𣅕𣅖𣅗𣅘𣅙𣌡𣌢𣍟𣍠𣍡𣍢𣍣𣏁𣏂𣏃𣏄𣏅𣏆𣏇𣏈𣏉𣏊𣏋𣏌𣏍𣏎𣏏𣏐𣏑𣏒𣏓𣢁𣢂𣢃𣢄𣢅𣢆𣢇𣢈𣥇𣥈𣥊𣥋𣥌𣦿𣧀𣧁𣧂𣧃𣧄𣧅𣧆𣧇𣧈𣫮𣬂𣬃𣬡𣬢𣬣𣬤𣬥𣬦𣬧𣬨𣱗𣱘𣲀𣲁𣲂𣲃𣲄𣲅𣲆𣲇𣲈𣲉𣲊𣲋𣲌𣲍𤆍𤆎𤆏𤆐𤆑𤆒𤆓𤆔𤆕𤆖𤆗𤆘𤆙𤆚𤆛𤆜𤓲𤓳𤓴𤓵𤕎𤕏𤕮𤖩𤖪𤖫𤘅𤘘𤘙𤘚𤘛𤜡𤜢𤜣𤜤𤜥𤜦𤜧𤜨𤜩𤜪𤜫𤜬𤜭𤜮𤣪𤣫𤣬𤬦𤬧𤰄𤰕𤰖𤰗𤰘𤰙𤰚𤰛𤰜𤴦𤴧𤴨𤴩𤴪𤴫𤴬𤴭𤴮𤼥𤼦𤼿𤽀𤽁𤿆𤿇𥀿𥁀𥃦𥃧𥃨𥃩𥃪𥃫𥃬𥃭𥃮𥃯𥃰𥃱𥎦𥎧𥐗𥐘𥐙𥐚𥐛𥐜𥘇𥘈𥘉𥘊𥘋𥘌𥝐𥝑𥝒𥝓𥤣𥤤𥤥𥤦𥩕𥩖𥫘𥸥𥸦𦉯𦏳𦔮𦣝𦣺𦣻𦣼𦥔𦧆𦨇𦫳𦫴𦫵𧈝𧈞𧟠𧟡𧟢𧢲𧮫𧺆𧾷𨈏𨐋𨑃𨑄𨙨𪨊",
+      8: "㐙㐚㐛㐨㐩㐭㑉㑊㑋㑌㑍㑎㑏㑐㑑㑒㑓㑔㑕㑖㒬㒺㓉㓊㓋㓌㓍㓡㓢㓣㓤㓥㓦㔙㔚㔛㔬㔽㕁㕈㕉㕞㕷㕸㕹㕺㕻㕼㕽㕾㕿㘠㘡㘱㘲㘳㘴㘵㚉㚔㚕㚖㚗㚘㚙㚰㚱㚲㚳㚴㚵㚶㚷㚸㚹㚺㚻㚼㚽㚾㚿㛀㛁㝀㝒㝵㝾㝿㞏㞐㞑㞹㞺㞻㞼㞽㞾㞿㟀㟁㟂㟃㠰㠽㠾㠿㡀㡴㡵㡶㡷㡸㡹㡺㡻㢠㢮㢯㢰㢱㣇㣋㣌㣍㣘㣙㤁㤂㤃㤄㤅㤆㤇㤈㤉㤊㤋㦰㦱㦲㦿㧀㧉㧊㧋㧌㧍㧎㧏㧐㧑㩺㪁㪂㪴㫄㫘㫙㫚㬳㭇㭈㭉㭊㭋㭌㭍㭎㭏㭐㰟㰠㰡㰢㱚㱛㱜㱝㱽㲍㲎㲏㲐㲑㲴㳀㳁㳂㳃㳄㳅㳆㳇㳈㳉㳊㶦㶧㶨㶩㶪㸒㸓㸚㸝㸞㸫㸬㸭㸮㸯㹜㹝㹞㹟㹠㺬㺭㺮㺯㼘㼙㽳㽴㽵㽶㿪㿻䀐䀑䀒䀓䀔䂆䂘䂙䄨䄩䄪䄫䄬䄭䆒䇃䇄䊵䏌䏍䑠䒒䒓䒔䖈䘚䘛䜳䶺䶻並丧乖乳乴乵乶乷乸乿事些亝亞享京佩佬佭佯佰佱佲佳併佶佺佻佼佾使侃來侈侊例侌侍侎侏侑侓侖侙供依侟侠価侢侣侤侥侦侧侨侩侪侫侬侭侮侯侵侶便係促俄俊俎俏俐俑俗俘俚保俞俟俠信倕偀偁偅偆偈偊偋偍偑偓偗偛偝偞偟偠偡偢偣偤偩偪偫偮偰偲偳側偵僥兒兓兔兕兖兩其具典冐冽冿净凐凭凮凯函刮刯到刴制刷券刹刺刻刼刽刾刿剀剁剂剫剬剭剮劳劵劶劷劸効劺劻劽劾势勓勖匌匦匭卑卒卓協单卖卥卦卧卶卷卸卹卺厓厕厜叀叁参叔叕取受变呝呞呟呢周呩呪呭呮呱味呵呶呷呸呹呻呼命咀咃咄咅咆咉咊咋和咎咏咐咒咓咔咕咖咗咙咚咛咜咝唌唪唭唰唲唴唵唶唹唻唼啀啅啈啋啍啎啐啑啒啢啥啵啶囶囸固囻囼国图圇圊坡坣坤坥坦坧坩坪坬坮坷坸坹坺坼坾坿垁垃垄垅垆垇垈垉垊埏埜埡埢埣埥埧埩埬埭埮埱埲埳埴埶埸埻埼埽堀堁堇堈堋堌堎堐堔备夜夝奃奄奆奇奈奉奋奌奍奔妬妭妮妯妰妳妷妸妹妻妾妿姂姄姅姆姉姊始姍姐姑姒姓委姕姗孟孠孡季孤学孧宔宖宗官宙定宛宜宝实実宠审尀尙尚尭居屆屈屉届岞岡岩岫岱岲岳岴岷岸岹岺岻岼岽岾岿峀峁峂峃峄峅巶帑帒帓帕帖帘帚帛帜幷幸底庖店庙庚府庝庞废廸廹弆弡弥弦弧弩弪录彼彿往征徃径忝忟忠忢忦忧忩快忬忰忲念忶忹忼忽忾忿态怂怃怄怅怆怏怔怕怖怛怩怪怫怯怵戕或戗戾房所扟扵扶批找承技抂抅把抋抍抐抑抒抓投抗折抙抚抛抜抝択抟抠抡抢抣护报抨披抬抿拂拄拇拈拌拎拐拖拗拘拙拚放政斉斦斧斩斺於旹旺旻旾旿昀昁昂昆昇昉昊昌明昏易昔昕昖昗昘昙朋朌服杪杫杭杮杯杰東杲杳杵杷杼松板枀枂枇枈枉枊枋枏析枓枕枖林枚枛果枝枞枠枡枢枣枤枥枦枧枨枩枪枫枬枭欣欦欧武歧歨歩歽歿殁殴毑毒毟氓氛氜汪汬汮汵汶汹決汼汽汾汿沁沂沃沅沈沉沐沑沗沙沛沞沟沠没沢沣沤沥沦沧沨沩沪沫沬沮沱沸油沼沽泄泅泖泜泠泡泱炁炈炉炊炋炌炍炎炏炐炒炕炗炙炛炜炝炞爬爭爸牀版牥牦牧牨物牫犹犻犼犾狀狇狈狎狐狗狙玘玙玚玛玟玥玨珗珘珚珝珨瓞瓟瓩瓴瓵甙甡画甽畁畂畃畄畅畛畟疙疚疛疜疝疞疟疠疰疶疺疻疿痀痁痄癷的皊盂盉盲直眐眑眒眓眕眙眚眛眝眢眣眧矤知矽矾矿砀码砡砢砣砨砩砪砫砬砮砯砱砳砵社祀祁祃祏祑祒祓祔祛祜秄秆秇秈秉秊秜秝秞秠秪秫秬秭秮穹空窅窆窇窉窊窋窌竎竏竘竺笄笅笈笉笊笎笏笐笒笓籴籶粄粅粈粊粌粍粑糼糾糿紌紎紏紑紒紓紖紘紝紞紟缷罔罛罜罝罞罠罡羋羌羒羖翀翂翃者耓耖耹耾肍肎股肢肥肩肪肫肯肱育肴肺胲胵胹胺胻脀脁臤臥臽臾舁舍舎舏舥舯艰艻艾芁节芟芣芥芭芰芾茈茖茙茛茞茠茢茤茥茦茧茩茪茬茭茯茳茷茼茿荁荂荄荅荇荈荋荌荍荎荑荓荖虎虏虒虓虱虲蚅蚆蚇蚋蚍蚎蚐蚑蚔蚕蚖蚗蚘蚙蚚蚝蚞蚡蚢蚥蚧蚨衃衄补表衭衯衱衲衴衵衶衼衾衿袀袃訒豇豗豻貣貤赶赸趵趶趷軋軑軓辷适邶郖郗郘郙郚郛郜郟郠郣郤郥酎酏酐采金釒釕釚釢長镸門阜阝阪阬阱陀陂陜陟隶隹隼雨靑青非飣髟鬯𠀬𠀭𠀮𠀯𠀰𠀱𠀲𠀳𠀴𠁩𠁪𠁫𠁬𠂲𠂳𠂵𠂶𠃭𠃮𠃯𠃰𠃱𠄙𠄫𠄬𠄭𠄮𠄯𠅌𠅍𠅎𠅏𠅐𠅑𠅒𠈃𠈄𠈅𠈆𠈇𠈈𠈉𠈊𠈋𠈌𠈍𠈎𠈏𠈐𠈑𠈒𠈓𠈔𠈕𠈖𠈗𠈘𠈙𠈚𠈛𠈜𠈝𠈞𠈟𠈠𠈡𠈢𠈣𠈤𠈥𠈦𠈧𠈨𠈩𠈪𠈫𠈬𠒃𠒄𠒅𠒆𠒇𠒈𠒉𠒊𠒋𠓩𠔐𠔑𠕖𠕗𠕘𠕙𠕚𠖄𠖅𠖆𠗀𠗂𠗃𠗄𠗅𠗆𠗇𠙆𠙇𠙈𠙉𠙊𠙋𠙌𠙍𠙎𠚋𠚌𠚍𠛧𠛨𠛩𠛪𠛫𠛬𠛭𠛮𠛯𠛰𠛱𠛲𠛳𠛴𠛵𠛶𠛷𠛸𠛹𠛺𠛻𠛼𠛽𠛾𠛿𠜀𠜁𠜂𠜃𠜄𠜅𠜆𠜇𠜈𠜉𠜊𠜋𠜌𠜍𠜎𠜏𠡑𠡒𠡓𠡔𠡕𠡖𠡗𠡘𠡙𠡚𠡛𠡜𠡝𠣘𠣙𠣚𠣛𠣜𠣝𠤖𠤸𠤹𠤺𠤻𠥳𠦘𠦙𠦚𠦛𠦜𠦝𠦞𠦟𠦠𠦡𠦢𠧞𠧟𠧠𠧡𠧢𠧣𠧤𠧥𠧦𠧧𠧨𠩊𠩋𠩌𠩍𠩎𠩏𠩐𠩑𠩒𠩓𠩔𠩕𠩖𠫩𠫪𠫫𠫬𠫭𠫮𠫯𠬹𠬺𠬻𠬼𠬽𠬾𠰈𠰉𠰊𠰋𠰌𠰍𠰎𠰏𠰐𠰑𠰒𠰓𠰔𠰕𠰖𠰗𠰘𠰙𠰚𠰛𠰜𠰝𠰞𠰟𠰠𠰡𠰢𠰣𠰤𠰥𠰦𠰧𠰨𠰩𠰪𠰫𠰬𠰭𠰮𠰯𠰰𠰱𠰲𠰳𠰴𠰵𠰶𠰷𠰸𠰹𠰺𠰻𠰼𠰽𠰾𠰿𠱀𠱁𠱂𠱃𠱄𠱅𠱆𠱇𠱈𠱉𠱊𠱋𠱌𠱍𠱎𠱏𡇈𡇉𡇊𡇋𡇌𡇍𡇎𡇏𡇐𡇑𡊄𡊅𡊆𡊇𡊈𡊉𡊊𡊋𡊌𡊍𡊎𡊏𡊐𡊑𡊒𡊓𡊔𡊕𡊖𡊗𡊘𡊙𡊚𡊛𡊜𡊝𡊞𡊟𡊠𡊡𡊢𡊣𡊤𡊥𡊦𡊧𡊨𡊩𡊪𡊫𡊬𡊭𡊮𡊯𡊰𡊱𡊲𡊳𡊴𡊵𡊶𡔟𡕢𡕣𡕤𡕥𡖍𡖎𡖏𡗷𡗸𡗹𡗺𡗻𡗼𡗽𡗾𡗿𡘀𡘁𡘂𡘃𡘄𡘅𡘆𡘇𡘈𡘉𡘊𡘋𡘌𡛙𡛚𡛛𡛜𡛝𡛞𡛟𡛠𡛡𡛢𡛣𡛤𡛥𡛦𡛧𡛨𡛩𡛪𡛫𡛬𡛭𡛮𡛯𡛰𡛱𡛲𡛳𡛴𡛵𡛶𡛷𡛸𡛹𡛺𡛻𡛼𡛽𡛾𡛿𡜀𡜁𡥎𡥏𡥐𡥑𡥒𡥓𡥔𡥕𡥖𡥗𡥘𡥙𡥚𡧖𡧗𡧘𡧙𡧚𡧛𡧜𡧝𡧞𡧟𡧠𡧡𡧢𡧣𡧤𡧥𡧦𡧧𡧨𡬟𡬠𡬡𡬢𡬣𡬤𡬥𡬦𡭥𡭦𡭧𡭨𡭩𡯚𡯛𡯜𡯝𡯞𡯟𡯠𡯡𡰾𡰿𡱀𡱁𡱂𡱃𡱄𡱅𡱆𡱇𡱈𡱉𡱊𡱋𡴋𡴌𡴍𡶃𡶄𡶅𡶆𡶇𡶈𡶉𡶊𡶋𡶌𡶍𡶎𡶏𡶐𡶑𡶒𡶓𡶔𡶕𡶖𡶗𡶘𡶙𡶚𡶛𡶜𡶝𡶞𡶟𡶠𡶡𡶢𡶣𡶤𡶥𡶦𡶧𡶨𡶩𡶪𡿱𡿲𡿳𡿴𡿵𡿶𢀟𢀷𢀸𢁻𢁼𢁽𢁾𢁿𢂀𢂁𢂂𢂃𢂄𢂅𢂆𢂇𢂈𢂉𢂊𢂋𢂌𢂍𢂎𢂏𢆍𢆎𢆏𢆐𢆻𢆼𢆽𢆾𢇲𢇳𢇴𢇵𢇶𢇷𢇸𢇹𢇺𢇻𢇼𢇽𢇾𢇿𢈀𢈁𢈂𢈃𢈄𢈅𢈆𢌛𢌝𢌞𢌻𢌽𢌾𢌿𢍀𢍁𢎄𢎅𢏆𢏇𢏈𢏉𢏊𢏋𢏌𢏍𢏎𢏏𢏐𢏑𢏒𢏓𢑔𢑕𢑖𢒉𢒊𢒋𢒌𢒍𢓒𢓓𢓔𢓕𢓖𢓗𢓘𢓙𢓚𢓛𢗉𢗊𢗋𢗌𢗍𢗎𢗏𢗐𢗑𢗒𢗓𢗔𢗕𢗖𢗗𢗘𢗙𢗚𢗛𢗜𢗝𢗞𢗟𢗠𢗡𢗢𢗣𢗤𢗥𢗦𢗧𢗨𢗩𢗪𢗫𢗬𢗭𢗮𢗯𢗰𢗱𢗲𢗳𢗴𢗵𢗶𢗷𢗸𢗹𢗺𢗻𢗼𢗽𢗾𢦚𢦛𢦜𢦝𢦞𢦟𢦠𢦡𢦢𢦣𢦤𢦥𢨯𢨰𢨱𢨲𢨳𢨴𢨵𢪃𢪄𢪅𢪆𢪇𢪈𢪉𢪊𢪋𢪌𢪍𢪎𢪏𢪐𢪑𢪒𢪓𢪔𢪕𢪖𢪗𢪘𢪙𢪚𢪛𢪜𢪝𢪞𢪟𢪠𢪡𢪢𢪣𢪤𢪥𢪦𢪧𢪨𢪩𢪪𢪫𢪬𢪭𢪮𢪯𢪰𢪱𢪲𢪳𢺷𢺸𢺹𢺺𢺻𢺼𢺽𢻳𢻴𢻵𢻶𢻷𢻸𢻹𢻺𢻻𢻼𢻽𢻾𢻿𢼀𢼁𢼂𢼃𢼄𢼅𢼆𢼇𢼈𣁃𣁄𣁅𣁮𣁯𣁰𣂔𣂕𣂖𣂗𣂘𣃚𣃛𣃜𣅚𣅛𣅜𣅝𣅞𣅟𣅠𣅡𣅢𣅣𣅤𣅥𣅦𣅧𣅨𣅩𣅪𣅫𣅬𣅭𣅮𣅯𣅰𣅱𣅲𣅳𣅴𣅵𣅶𣌣𣌤𣌥𣌦𣍤𣏔𣏕𣏖𣏗𣏘𣏙𣏚𣏛𣏜𣏝𣏞𣏟𣏠𣏡𣏢𣏣𣏤𣏥𣏦𣏧𣏨𣏩𣏪𣏫𣏬𣏭𣏮𣏯𣏰𣏱𣏲𣏳𣏴𣏵𣏶𣏷𣏸𣏹𣏺𣏻𣏼𣏽𣏾𣏿𣐀𣐁𣐂𣐃𣐄𣐅𣐆𣐇𣢉𣢊𣢋𣢌𣢍𣢎𣢏𣢐𣢑𣢒𣢓𣢔𣢕𣢖𣥉𣥍𣥎𣥏𣥐𣥑𣥒𣥓𣥔𣥕𣥖𣥗𣥘𣥙𣥚𣥛𣥜𣥝𣥞𣥟𣥠𣥡𣥥𣧉𣧊𣧋𣧌𣧍𣧎𣧏𣧐𣧑𣧒𣧓𣧔𣧕𣧖𣧗𣧘𣧙𣧚𣧛𣧜𣪂𣪃𣪄𣫯𣫰𣫱𣫲𣬄𣬅𣬆𣬇𣬩𣬪𣬫𣬬𣬭𣬮𣬯𣬰𣬱𣬲𣬳𣬴𣬵𣬶𣬷𣱅𣱆𣱙𣱚𣱛𣲎𣲏𣲐𣲑𣲒𣲓𣲔𣲕𣲖𣲗𣲘𣲙𣲚𣲛𣲜𣲝𣲞𣲟𣲠𣲡𣲢𣲣𣲤𣲥𣲦𣲧𣲨𣲩𣲪𣲫𣲬𣲭𣲮𣲯𣲰𣲱𤆝𤆞𤆟𤆠𤆡𤆢𤆣𤆤𤆥𤆦𤆧𤆨𤆩𤆪𤆫𤆬𤆭𤆮𤆯𤆰𤆱𤆲𤆳𤆴𤆵𤆶𤆷𤆸𤆹𤆺𤆻𤓶𤓷𤓸𤓹𤓺𤓻𤓼𤕐𤕑𤕝𤕯𤕰𤕱𤖬𤖭𤖮𤖯𤖰𤘆𤘜𤘝𤘞𤘟𤘠𤘡𤘢𤘣𤘤𤘥𤘦𤘧𤘨𤘩𤘪𤘫𤘬𤘭𤘮𤘯𤘰𤘱𤘲𤘳𤘴𤘵𤘶𤘷𤜯𤜰𤜱𤜲𤜳𤜴𤜵𤜶𤜷𤜸𤜹𤜺𤜻𤜼𤜽𤜾𤜿𤝀𤝁𤝂𤝃𤝄𤝅𤝆𤝇𤝈𤝉𤝊𤝋𤝌𤝍𤝎𤝮𤣭𤣮𤣯𤣰𤣱𤣲𤣳𤣴𤣵𤣶𤣷𤣸𤫪𤬨𤬩𤬪𤬫𤮻𤮼𤮽𤮾𤮿𤯀𤯕𤯖𤯗𤰅𤰆𤰝𤰞𤰟𤰠𤰡𤰢𤰣𤰤𤰥𤰦𤰧𤰨𤴖𤴯𤴰𤴱𤴲𤴳𤴴𤴵𤴶𤽂𤽃𤽄𤽅𤽆𤽇𤿈𤿉𤿊𤿋𤿌𤿍𥁁𥁂𥁃𥁄𥁅𥃲𥃳𥃴𥃵𥃶𥃷𥃸𥃹𥃺𥃻𥃼𥃽𥃾𥃿𥄀𥄁𥄂𥍞𥎨𥐝𥐞𥐟𥐠𥐡𥐢𥐣𥐤𥐥𥐦𥐧𥐨𥘍𥘎𥘏𥘐𥘑𥘒𥘓𥘔𥝔𥝕𥝖𥝗𥝘𥝙𥝚𥝛𥝜𥝝𥝞𥝟𥝠𥝡𥝢𥤧𥤨𥤩𥤪𥤫𥤬𥤭𥤮𥤯𥤰𥤱𥤲𥤳𥩗𥩘𥫙𥫚𥫛𥫜𥸧𥸨𥸩𥸪𥾅𥾆𥾇𥾈𥾉𥾊𥾋𦉬𦉮𦉱𦉲𦉳𦉴𦉵𦉶𦍎𦍏𦍐𦏲𦒱𦒲𦓎𦓏𦓑𦓥𦓦𦓧𦔯𦔰𦔱𦔲𦔳𦔴𦔵𦔶𦘓𦘩𦘪𦘫𦘬𦘭𦘮𦘯𦘰𦘱𦘲𦘳𦙗𦣽𦤵𦥕𦥖𦥙𦨈𦨉𦨊𦨋𦨌𦨍𦫶𦫷𦫸𦫹𦫺𦫻𦫼𦫽𦫾𦫿𦬀𧆛𧈟𧈠𧈡𧈢𧈣𧈤𧈥𧈦𧈧𧖧𧖨𧖩𧗝𧗞𧗟𧗠𧘈𧘉𧘊𧘋𧘌𧟣𧠆𧠇𧢳𧥝𧥞𧥟𧰦𧲠𧹘𧺇𧾸𧾹𨐌𨱗𨱘𨳇𨳈𨸏𪯲𫂱𫝓𫞯𫟉𫡳𫷃𬼾",
+      9: "㐜㐝㐞㐟㐠㑗㑘㑙㑚㑛㑜㑝㑞㑟㑠㑡㑢㒸㓂㓎㓏㓧㓨㓩㓪㓫㔜㕊㕟㖀㖁㖂㖃㖄㖅㖆㖇㖈㖉㖊㖋㖌㖍㖎㘢㘶㘷㘸㘹㘺㘻㘼㘽㘾㚅㚆㚇㚚㚛㛂㛃㛄㛅㛆㛇㛈㛉㛊㛋㛌㝁㝓㝔㝕㝖㞀㞁㞒㞓㞔㞕㞖㟄㟅㟆㡁㡂㡃㡄㡅㡆㡼㡽㡾㡿㢀㢁㢂㢥㢲㢳㢴㢵㢶㢷㣚㣛㣜㣝㣞㣟㣠㣡㤌㤍㤎㤏㤐㤑㤒㤓㤔㤕㤖㤗㤘㤙㦳㧁㧂㧒㧓㧔㧕㧖㧗㧘㧙㧚㧛㧜㧝㧞㧟㧠㪃㪄㪅㪆㪵㪼㪽㫆㫈㫛㫜㫝㫞㫟㫠㫡㫢㫣㫤㭑㭒㭓㭔㭕㭖㭗㰣㰤㰥㰦㰧㰨㱒㱓㱔㱞㱟㱠㲋㲒㳋㳌㳍㳎㳏㳐㳑㳒㳓㳔㳕㶫㶬㶭㶮㶯㶰㶱㶲㸖㸛㸰㸱㸲㸳㸴㹡㹢㹣㹤㹥㹦㹧㹨㹩㹪㺰㺱㺲㺳㺴㺵㺶㼉㼊㼚㼛㽘㽙㽚㽷㽸㽹㽺㽻㽼㿞㿫㿬㿼㿽䀕䀖䀗䀘䀙䀚䀛䀜䀝䀞䂇䂚䂛䂜䂝䂞䃽䃾䃿䄀䄮䄯䄰䄱䄲䄳䄴䄵䆓䆔䆕䆖䇅䇆䇖䉺䊶䊷䊸䊹䍂䍐䍑䎛䎟䎠䎢䏎䏏䑒䑡䑢䑣䒊䒕䒖䒗䒘䒙䖉䖞䖟䖠䘏䘜䘝䘞䙲䚮䚯䚰䜪䟓䟔䡂䡃䡄䢳䣥䣦临举乗乹乺乻乼亟亭亮亯亰亱亲侰侱侴侷侸侼侽侾俆俈俌俒俕俢俣俤俥俦俧俨俩俪俫俭俯俱俸俺倍倒倔倘候倚借倡倦倩倪倫倬倭兗兘兙兪兹养冑冒冟冠冼凁凂凃凾剃剅則剈削剋剌前剎剏剐剑勁勃勄勅勆勇勈勉勊勋匍匧匨匩南単卻卽厚厛叙叚叛叜叝咞咟咣咤咦咧咨咩咪咫咬咯咱咲咳咴咵咸咹咻咽咿哀品哂哄哇哈哉哊哋哌响哎哐哑哒哓哔哕哗哘哙哚哛哜哝哟囿圀垂型垍垎垐垑垒垓垖垜垠垡垢垣垦垧垨垩垪垫垬垭垮垯垰垱垲垳垴城埰堄堍壵夈変奎奏奐契奒奕奖奜姘姙姚姜姟姢姣姥姦姧姨姪姫姯姰姸姹姻姿威娂娃娄娅娆娇娈娵娸娹娾婂婃婄婇婈婌婍婐婑婒婓婖婗婘婛婜婝婞婟婠婤婥婧婩婬婭婰媎孨孩孪孮孲客宣室宥宦宩宪宫寀寁封専将尛尜尝尮尯屋屍屎屏屙峍峑峒峕峙峜峝峠峡峢峣峤峥峦峧崋崌崍崏崒崚崝崞崟崠崣崥崦崨崮崰巬巭巷巸巺巻帝帞帟帥带帧帴帾幽庠庡度庱庲庳庴庹建廻廼弈弫弬弭弯弶弸彥彦待徇很徉徊律後徍徔徖徛徟怇怈怎怒怘思怟怠怡怣急性怨怰怱怶怸怺总怼怽怾怿恃恍恢恤恨恪恫恬悆悊悐悰悱悷悺悾悿惀惃惈惊惍惏惓惔惙惛惝惤战扁扸抦抧抱抲抵抷抹抺押抽拀拁拃担拆拉拋拍拒拓拔拕招拜拝拞拟拠拡拢拣拤拥拦拧拨择括拭拮拯拱拴拷拼拽拾持挂指按挖挲挻捥捭据捯捰捵捸捼捽掁掂掅掇掊掍掎掐掑掗掜掝掞掟掤掫掭掮掯掽攱敀敂敄故敓斫施斾旀旍既昚昛昞星映昣昤春昧昨昩昪昬昭是昰昱昴昶昷昸昻昼昽显昿晙晛晜晡晢晥曷朎朘枯枰枱枴架枸枼枽枾枿柄柇柏某柑柒染柔柕柖柗柙柚柝柞柠柡柢查柨柩柬柯柱柳柵柹査柽柾柿栀栁栂栃栄栅栆标栈栉栊栋栌栍栎栏栐树桫桭桮桯桱桲桴桵桷桸桹桻桼桽桾梀梇梉梊梋梌梏梐梑梒梖梛梜梠梣梤梩梪梫梬梮梲楖欩欪欳欶欷欸歪歫殃殅殆殇殌殍殎殏殑段毗毡氞氟氢氪沯沲河沵治沾沿況泈泉泊泋泌泎泓法泗泘泛泟波泣泤泥泦注泪泯泰泳泴泵泶泷泸泺泻泼泽泾洌洎洧洫洮洱洶洸洹涫涬涳涴涷涺涻涽涾淀淂淈淉淊淍淏淐淓淔淕淖淗淛淜淝淟淠淢淣淥淩淭淰淲淴淶淽渀湴炠炢炣炤炥炦炧炨炪炫炬炭炮炯炲炳炶炸点炻炼炽炿烀烁烂烃烰烳烴烶烷烸烺烼烿焀焂焄焆焋焌焍焎焐焓焗爮爯爰爼牭牯牱牲牴牵牻牼牾牿狍狏狓狕狛狝狞狠狡狩狿猇猈猊猏猑猗猘猝猞玈玜玞玣玧玩玪玫玮环现玱珴珵珶珸珺珼珽珿琀琁琄琇琈琋琌瓪瓫瓭瓯瓰瓱瓲甚甠甭畆畉畊畋界畍畎畏畐畑畒畓畣畤疡疢疣疤疥疦疨疩疫疬疭疮疯痋痌痎痏痐痑痒癸発皅皆皇皈皉皏盃盅盆盇盈盓盶相盹盼盽盾盿眀省眂眆眇眉看県眍眥眭眯眱眲眳眴眵眹眻眽矜矦砂砄砇砈砊砋砌砍研砕砖砗砘砙砚砛砜砦硅硈硉硊硌硍硐硒祆祇祈祉祍祎祡祣祤祧祩祪祫禹禺离秋秌秐科秒秓秔秗秶秷秸秺穼穽穿突窂窃窏窐窔竐竒竓竔竕竖竗竼竽竾竿笂笃笘笝笢笤笥笪笫笭笯笰笱笲笳笴笵笸筇籷类籼籽籾粂紀紂約紅紆紇紉缸罖罗美羏羐羿耄耍耐耑耶肑肔肗肞肟肠胃胄背胎胖胚胛胝胞胤胥致舢舣舤芆芇芈芉芌芕芖芗苑苒苓苔苛苜苞苣苧苯茁茆茉虐虵虶虸虹虺虻虽虾虿蚀蚁蚂蚃衂衍衦衫衬要覌覙视觔訂訃訅訆計貞貟負赳赴赵趴軌軍辸边辺辻込辽辿迂迄迅迆迉邒邓郁郃酊酋重閁閂陋陌面靣革韋韭音頁風飛食飠首香𠀵𠀶𠀷𠀸𠀹𠀺𠀻𠁭𠁮𠁯𠂴𠂷𠂸𠃲𠃳𠃴𠃵𠃶𠃷𠄰𠄱𠄲𠄳𠄴𠅓𠅔𠅕𠈭𠈮𠈯𠈰𠈱𠈲𠈳𠈴𠈵𠈶𠈷𠈸𠈹𠈺𠈻𠈼𠈽𠈾𠈿𠉀𠉁𠉂𠉃𠉄𠉅𠉆𠉇𠉈𠉉𠉊𠉋𠉌𠉍𠉎𠉏𠉐𠉑𠉒𠉓𠉔𠉕𠉖𠉗𠉘𠉙𠉚𠉛𠉜𠉝𠉞𠉟𠉠𠉡𠉢𠋑𠒌𠒍𠒎𠒏𠓪𠓫𠓬𠔒𠔓𠔔𠔕𠔖𠔗𠔘𠕛𠕜𠖇𠖈𠖉𠖊𠖋𠗈𠗉𠗊𠗋𠗌𠗍𠗎𠗏𠗐𠗑𠗒𠗓𠗔𠗕𠗖𠗗𠙏𠙐𠙑𠚎𠚏𠚐𠚑𠜐𠜑𠜒𠜓𠜔𠜕𠜖𠜗𠜘𠜙𠜚𠜛𠜜𠜝𠜞𠜟𠜠𠜡𠜢𠜣𠜤𠜥𠜦𠜧𠜨𠜩𠜪𠜫𠜬𠜭𠜮𠜯𠜰𠡞𠡟𠡠𠡡𠡢𠡣𠡤𠡥𠡦𠡧𠡨𠡩𠡪𠡺𠣞𠣟𠣠𠣡𠣢𠣣𠤗𠤘𠤙𠤚𠤛𠤜𠤝𠤼𠤽𠤾𠤿𠥀𠥁𠥂𠥃𠥄𠥅𠥆𠥇𠥈𠥴𠥵𠧩𠧪𠧫𠧬𠧭𠧮𠧯𠧰𠧱𠧲𠨙𠨚𠨛𠨜𠨝𠩗𠩘𠩙𠩚𠩛𠩜𠩝𠩞𠩟𠩠𠩡𠩢𠩣𠩤𠩥𠩦𠫰𠫱𠫲𠫳𠫴𠫵𠫶𠫷𠫸𠬿𠭀𠭁𠭂𠭃𠭄𠭅𠭆𠭇𠭈𠭉𠱐𠱑𠱒𠱓𠱔𠱕𠱖𠱗𠱘𠱙𠱚𠱛𠱜𠱝𠱞𠱟𠱠𠱡𠱢𠱣𠱤𠱥𠱦𠱧𠱨𠱩𠱪𠱫𠱬𠱭𠱮𠱯𠱰𠱱𠱲𠱳𠱴𠱵𠱶𠱷𠱸𠱹𠱺𠱻𠱼𠱽𠱾𠱿𠲀𠲁𠲂𠲃𠲄𠲅𠲆𠲇𠲈𠲉𠲊𠲋𠲌𠲍𠲎𠲏𠲐𠲑𠲒𠲓𠲔𠲕𠲖𠲗𠲘𠲙𠲚𠲛𠲜𠲝𠲞𠲟𠲠𠲡𠲢𠲣𠲤𠲥𠲦𠲧𠲨𠲩𠲪𠲫𡇒𡇓𡇔𡇕𡇖𡇗𡇘𡇙𡇚𡇛𡇜𡇝𡇞𡇟𡊷𡊸𡊹𡊺𡊻𡊼𡊽𡊾𡊿𡋀𡋁𡋂𡋃𡋄𡋅𡋆𡋇𡋈𡋉𡋊𡋋𡋌𡋍𡋎𡋏𡋐𡋑𡋒𡋓𡋔𡋕𡋖𡋗𡋘𡋙𡋚𡋛𡋝𡋞𡋟𡋠𡋡𡋢𡋣𡋤𡋥𡋦𡋧𡋨𡋩𡋪𡋫𡋬𡔠𡔡𡔢𡖐𡖑𡘍𡘎𡘏𡘐𡘑𡘒𡘓𡘔𡘕𡘖𡘗𡘘𡘙𡘚𡘛𡘜𡜂𡜃𡜄𡜅𡜆𡜇𡜈𡜉𡜊𡜋𡜌𡜍𡜎𡜏𡜐𡜑𡜒𡜓𡜔𡜕𡜖𡜗𡜘𡜙𡜚𡜛𡜜𡜝𡜞𡜟𡜠𡜡𡜢𡜣𡜤𡜥𡜦𡜧𡜨𡜩𡜪𡜫𡜬𡜭𡥛𡥜𡥝𡥞𡥟𡥠𡥡𡥢𡥣𡥤𡥥𡥦𡥧𡧩𡧪𡧫𡧬𡧭𡧮𡧯𡧰𡧱𡧲𡧳𡧴𡧵𡧶𡧷𡧸𡧹𡧺𡧻𡧼𡧽𡧾𡧿𡬧𡬨𡬩𡬪𡬫𡬬𡭪𡭫𡭬𡭭𡭮𡭯𡭰𡭱𡭲𡭳𡯢𡯣𡯤𡯥𡯦𡯧𡱌𡱍𡱎𡱏𡱐𡱑𡱒𡱓𡱔𡱕𡱖𡱗𡱘𡱙𡱚𡱛𡱜𡱝𡱞𡱟𡱠𡱡𡴎𡴏𡴐𡴑𡴒𡴓𡴔𡶫𡶬𡶭𡶮𡶯𡶰𡶱𡶲𡶳𡶴𡶵𡶶𡶷𡶸𡶹𡶺𡶻𡶼𡶽𡶾𡶿𡷀𡷁𡷂𡷃𡷄𡷅𡷆𡷇𡷈𡷉𡷊𡷋𡷌𡷍𡷎𡷏𡷐𡷑𡷒𡷓𡷔𡿷𡿸𡿹𡿺𡿻𢀠𢀹𢀺𢀻𢂐𢂑𢂒𢂓𢂔𢂕𢂖𢂗𢂘𢂙𢂚𢂛𢂜𢂝𢂞𢂟𢂠𢂡𢂢𢂣𢂤𢂥𢂦𢂧𢂨𢂩𢂪𢂫𢂬𢂭𢂮𢂯𢂰𢆑𢆒𢆓𢆔𢆕𢆿𢇀𢇂𢈇𢈈𢈉𢈊𢈋𢈌𢈍𢈎𢈏𢈐𢈑𢈒𢈓𢈔𢈕𢈖𢈗𢈘𢌟𢌴𢌼𢍂𢍃𢍄𢍅𢍆𢍇𢍈𢍉𢍊𢍋𢍌𢎆𢎇𢎈𢎉𢎊𢏔𢏕𢏖𢏗𢏘𢏙𢏚𢏛𢏜𢏝𢏞𢏟𢏠𢏡𢏢𢏣𢑗𢑘𢑙𢑚𢒎𢓜𢓝𢓞𢓟𢓠𢓡𢓢𢓣𢓤𢓥𢓦𢓧𢓨𢓩𢗿𢘀𢘁𢘂𢘃𢘄𢘅𢘆𢘇𢘈𢘉𢘊𢘋𢘌𢘍𢘎𢘏𢘐𢘑𢘒𢘓𢘔𢘕𢘖𢘗𢘘𢘙𢘚𢘛𢘜𢘝𢘞𢘟𢘠𢘡𢘢𢘣𢘤𢘥𢘦𢘧𢘨𢘩𢘪𢘫𢘬𢘭𢘮𢘯𢘰𢘱𢘲𢘳𢦦𢦧𢦨𢦩𢦪𢦫𢦬𢦭𢦮𢦯𢦰𢦱𢦲𢦳𢦴𢦵𢦶𢨶𢨷𢨸𢨹𢨺𢨻𢨼𢨽𢨾𢨿𢩀𢩁𢩂𢩃𢩄𢪴𢪵𢪶𢪷𢪸𢪹𢪺𢪻𢪼𢪽𢪾𢪿𢫀𢫁𢫂𢫃𢫄𢫅𢫆𢫇𢫈𢫉𢫊𢫋𢫌𢫍𢫎𢫏𢫐𢫑𢫒𢫓𢫔𢫕𢫖𢫗𢫘𢫙𢫚𢫛𢫜𢫝𢫞𢫟𢫠𢫡𢫢𢫣𢺾𢺿𢻀𢼉𢼊𢼋𢼌𢼍𢼎𢼏𢼐𢼑𢼒𢼓𢼔𢼕𢼖𢼗𢼘𢼙𢼚𣁆𣁇𣁈𣁉𣁱𣁲𣂙𣂚𣃝𣃞𣃟𣃠𣃡𣃢𣃣𣃤𣃥𣄰𣅷𣅸𣅹𣅺𣅻𣅼𣅽𣅾𣅿𣆀𣆁𣆂𣆃𣆄𣆅𣆆𣆇𣆈𣆉𣆊𣆋𣆌𣆍𣆎𣆏𣆐𣆑𣌧𣌨𣌩𣌪𣌫𣌬𣍥𣍦𣍧𣍩𣍪𣍫𣍬𣐈𣐉𣐊𣐋𣐌𣐍𣐎𣐏𣐐𣐑𣐒𣐓𣐔𣐕𣐖𣐗𣐘𣐙𣐚𣐛𣐜𣐝𣐞𣐟𣐠𣐡𣐢𣐣𣐤𣐥𣐦𣐧𣐨𣐩𣐪𣐫𣐬𣐭𣐮𣐯𣐰𣐱𣐲𣐳𣐴𣢗𣢘𣢙𣢚𣢛𣢜𣢝𣢞𣢟𣢠𣢡𣢢𣢣𣢤𣢥𣢦𣥢𣥣𣥤𣧝𣧞𣧟𣧠𣧡𣧢𣧣𣧤𣧥𣧦𣧧𣧨𣧩𣧪𣧫𣧬𣧭𣧮𣧯𣧰𣧱𣪅𣪆𣪇𣫳𣬸𣬹𣬺𣬻𣬼𣬽𣬾𣬿𣭀𣭁𣭂𣭃𣭄𣭅𣭆𣭇𣭈𣭉𣭊𣭋𣭌𣭍𣭎𣭏𣭐𣭑𣭒𣭓𣭔𣭕𣭖𣭗𣭘𣭙𣭚𣭛𣱇𣱈𣱉𣱊𣱜𣱝𣱞𣱟𣱠𣲲𣲳𣲴𣲵𣲶𣲷𣲸𣲹𣲺𣲻𣲼𣲽𣲾𣲿𣳀𣳁𣳂𣳃𣳄𣳅𣳆𣳇𣳈𣳉𣳊𣳋𣳌𣳍𣳎𣳏𣳐𣳑𣳒𣳓𣳔𣳕𣳖𣳗𣳘𣳙𣳚𣳛𣳜𣳝𣳞𣳟𣳠𣳡𣳢𣳣𣶒𤆼𤆽𤆾𤆿𤇀𤇁𤇂𤇃𤇄𤇅𤇆𤇇𤇈𤇉𤇊𤇋𤇌𤇍𤇎𤇏𤇐𤇑𤇒𤇓𤇔𤇕𤇖𤇗𤇘𤇙𤇚𤇛𤇜𤇝𤇞𤇟𤇠𤇡𤇢𤇣𤇤𤇥𤇦𤇧𤇨𤇩𤇪𤇫𤇬𤇭𤇮𤓽𤓾𤓿𤔀𤔁𤔂𤔃𤔄𤔅𤔆𤔇𤔈𤔉𤔊𤔋𤕒𤕞𤕟𤕲𤕳𤕴𤕵𤖱𤖲𤖳𤖴𤖵𤖶𤖷𤖸𤖹𤘇𤘸𤘹𤘺𤘻𤘼𤘽𤘾𤘿𤙀𤙁𤙂𤙃𤙄𤙅𤙆𤙇𤙈𤙉𤙊𤙋𤙌𤙍𤙎𤙏𤙐𤝏𤝐𤝑𤝒𤝓𤝔𤝕𤝖𤝗𤝘𤝙𤝚𤝛𤝜𤝝𤝞𤝟𤝠𤝡𤝢𤝣𤝤𤝥𤝦𤝧𤝨𤝩𤝪𤝫𤝬𤝭𤣦𤣹𤣺𤣻𤣼𤣽𤣾𤣿𤤀𤤁𤤂𤤃𤤄𤤅𤤆𤤇𤤈𤤉𤤊𤤋𤤌𤤍𤤎𤫫𤫬𤫭𤫮𤫯𤬬𤬭𤬮𤬯𤬰𤬱𤬲𤯁𤯂𤯃𤯄𤯘𤯙𤯚𤯛𤯜𤯝𤯞𤰩𤰪𤰫𤰬𤰭𤰮𤰯𤰰𤰱𤰲𤰳𤰴𤰵𤰶𤰷𤰸𤰹𤰺𤰻𤰼𤰽𤰾𤰿𤱀𤱁𤱂𤱃𤱄𤱅𤱆𤱇𤱈𤱉𤱊𤱋𤴘𤴷𤴸𤴹𤴺𤴻𤴼𤴽𤴾𤴿𤵀𤵁𤵂𤵃𤵄𤵅𤵆𤵇𤵈𤵉𤵊𤵋𤵌𤵍𤵎𤵏𤵐𤵑𤵒𤵓𤵔𤵕𤵖𤼧𤼨𤽈𤽉𤽊𤽋𤽌𤽍𤽎𤽏𤽐𤽑𤽒𤽓𤽔𤽕𤽖𤽗𤿎𤿏𤿐𤿑𤿒𤿓𤿔𥁆𥁇𥁈𥁉𥁊𥁋𥁌𥁍𥄃𥄄𥄅𥄆𥄇𥄈𥄉𥄊𥄋𥄌𥄍𥄎𥄏𥄐𥄑𥄒𥄓𥄔𥄕𥄖𥄗𥄘𥄙𥄚𥄛𥄜𥄝𥄞𥄟𥄠𥄡𥄢𥄣𥄤𥄥𥄦𥄧𥄨𥄩𥄪𥄫𥄬𥄭𥄮𥄯𥄰𥍟𥍠𥎩𥎪𥎫𥎬𥎭𥎮𥎯𥐩𥐪𥐫𥐬𥐭𥐮𥐯𥐰𥐱𥐲𥐳𥐴𥐵𥐶𥐷𥐸𥐹𥐺𥐻𥐼𥐽𥐾𥐿𥑀𥑁𥑂𥑃𥑄𥑅𥘕𥘖𥘗𥘘𥘙𥘚𥘛𥘜𥘝𥘞𥘟𥘠𥘡𥘢𥘣𥘤𥘥𥘦𥘧𥘨𥘩𥘪𥜼𥝣𥝤𥝥𥝦𥝧𥝨𥝩𥝪𥝫𥝬𥝭𥝮𥝯𥝰𥝱𥝲𥝳𥝴𥝵𥝶𥝷𥝸𥝹𥝺𥝻𥝼𥝽𥤴𥤵𥤶𥤷𥤸𥤹𥤺𥤻𥤼𥤽𥤾𥤿𥥀𥥁𥥂𥥃𥥄𥥅𥥆𥩙𥩛𥩜𥩝𥩞𥩟𥫝𥫞𥫟𥫠𥫡𥫢𥫣𥫤𥫥𥫦𥫧𥫨𥫩𥫪𥫫𥫬𥫭𥫮𥸫𥸬𥸭𥸮𥸯𥸰𥸱𥸲𥾌𥾍𥾎𥾏𥾐𥾑𥾒𥾓𥾔𥾕𥾖𥾗𥾘𦈣𦈤𦈥𦉷𦉸𦉹𦉺𦉻𦉼𦉽𦉾𦉿𦊀𦍑𦍒𦍓𦍔𦍕𦍖𦏴𦏵𦏶𦏷𦏸𦏹𦏺𦏻𦏼𦏽𦏾𦏿𦐀𦐁𦒳𦒴𦒵𦓨𦓩𦓪𦔷𦔸𦔹𦔺𦔻𦘔𦘴𦘵𦘶𦘷𦘸𦘹𦘺𦘻𦘼𦘽𦘾𦣟𦣾𦣿𦤀𦤶𦤷𦤸𦥗𦥘𦥚𦥛𦥜𦧇𦨎𦨏𦨐𦨑𦨒𦨓𦨔𦫋𦫓𦬁𦬂𦬃𦬄𦬅𦬆𦬇𦬈𦬉𦬊𦬋𦬌𦬍𦬎𦬏𦬐𦬑𦬒𧆜𧆝𧆞𧈨𧈩𧈪𧈫𧈬𧈭𧈮𧈯𧈰𧈱𧈲𧈳𧈴𧈵𧈶𧈷𧈸𧈹𧈺𧖪𧗡𧗢𧗣𧗤𧗥𧘍𧘎𧘏𧘐𧘑𧘒𧘓𧘔𧘕𧘖𧘗𧘘𧘙𧘚𧘛𧘜𧟤𧟥𧟦𧠈𧢴𧢵𧢶𧥠𧯚𧰩𧲡𧴤𧴥𧴦𧴧𧴨𧴩𧹙𧹚𧺈𧺉𧺊𧺋𧺌𧺍𧺎𧾺𧾻𧾼𧾽𧾾𧾿𧿀𨈒𨊠𨊡𨊢𨊣𨊤𨊥𨊦𨑍𨑎𨑏𨑐𨙩𨙪𨳉𩁶𩑋𩙱𩙿𩚀𩚁𩚃𩠐𪱝𪺹𪻐𪽫𪾢𫃜𫞂𬇌𬜒",
+      10: "㑣㑥㑦㑧㑨㑩㑪㑫㑬㑭㒭㓐㓑㓒㓬㓭㓮㓯㓰㔝㔞㔟㕋㕌㕍㕖㖏㖐㖑㖒㖓㖔㖕㖖㖗㖘㖙㖚㖛㖜㖝㖞㘣㘿㙀㙁㙂㙃㙄㙅㙆㛍㛎㛏㛐㛑㛒㛓㛔㛕㛖㛗㛘㛙㛚㛛㛜㛝㛞㛟㛡㛢㛣㛤㝂㝃㝗㝘㝙㝚㝶㝸㞂㞗㟇㟈㟉㟊㟋㟌㟍㟎㟏㟐㟑㟒㟓㟔㟕㟖㠫㠬㡇㡈㢃㢄㢅㢆㢇㢸㢹㣢㣣㤚㤛㤜㤝㤞㤟㤠㤡㤢㤣㤤㤥㤦㤧㤨㤩㤪㤫㤬㤭㤺㦴㦵㦶㧡㧢㧣㧤㧥㧦㧧㧨㧩㧪㧫㧬㧭㧮㧯㧰㧱㩻㩼㪇㪈㪉㪰㪶㪾㪿㫅㫇㫉㫥㫦㫧㫨㫩㫪㫫㫬㫭㫮㬴㬵㭘㭙㭚㭛㭜㭝㭞㭟㭠㭡㭢㭣㭤㭥㭦㭧㰩㰪㰫㰬㰭㰷㱡㱾㱿㲓㲳㳖㳗㳘㳙㳚㳛㳜㳝㳞㳟㳠㳡㳢㳣㶳㶴㶵㶶㶷㶸㸗㸟㸠㸡㸧㸵㸶㸷㸸㹫㹬㹭㹮㹯㹰㺷㺸㺹㺺㺻㺼㺽㺾㼋㼌㼜㼝㼞㼟㼠㽍㽛㽜㽽㽾㽿㾀㾁㾂㾃㾄㾅㾆㾇㾈㾉㿟㿭㿮㿾㿿䀀䀟䀠䀡䀢䀣䀤䀥䀦䂏䂐䂟䂠䂡䂢䂣䂤䂥䂦䂧䂨䄁䄂䄃䄶䄷䄸䄹䆗䆘䆙䇇䇈䇉䇊䇗䇘䇙䇚䇛䇜䇝䉻䉼䊺䊻䊼䊽䊾䊿䋀䋁䋂䋃䋄䋅䋆䋇䍃䍒䍓䍔䍧䍨䍩䍾䍿䎡䎳䎴䏐䏑䏒䏓䏔䏕䏖䏗䏘䏙䏚䏛䏜䏝䑔䑙䑚䑤䑥䒚䒛䒜䒝䒞䒟䒠䒡䒢䒣䒤䒥䖊䖋䖌䖍䖡䖢䖣䘐䘕䘟䘠䘡䙳䙷䙸䚱䚲䜫䝅䞑䞖䞗䞘䟕䟖䡅䢊䢋䢴䣧䣨䤛䦹䦺䧱丵乘乽亳修俰俲俳俹俻俼俽俾俿倀倁倂倃倄倆倈倉倊個倌倐們倖倝倣値倥倨倮倲倴倶倸倹债值倽倾倿偨傂傃傇傋傌傎傒傔傕傛傜傝傞傣兛兟兺兼冡冢冣冤冥冦冧准凇凉凋凌凍凔剓剔剖剗剘剙剛剜剝剠剣剤剥剦剧勌勎勏勐勑匑匒匪匫卿厝原厤厧叞叟員哣哥哦哨哩哪哬哭哮哯哰哲哴哵哶哹哺哼哽哾唀唁唂唆唇唉唍唏唐唓唔唕唖唘唙唛唜唝唞唟唠唡唢唣唤唥唧唷啷啽啿喁喈喌喎喏喑喒喓喕喡喢喣喤喥喦喨喭喵噅圃圄圅圆圌垷垻垾埀埂埃埄埅埈埉埊埋埍埑埓埔埖埗埘埙埚埛埵堉堙堛堜堞堣堥堧堨堩堬堭堮堳堶堷堸堹堻堿塈壶夏夞套奘奙奚奡姬娉娋娌娍娎娐娑娒娓娔娘娚娛娜娝娟娠娡娢娣娤娥娦娧娨娩娪娫娯娰娱娲娴娷娽婸婺婻婼婽媃媄媊媋媌媏媓媔媕媗媜媝媞媟媢媥媦媩媬媮媯孫孭宮宯宰宱宲害宴宵家宷宸容宺宻宼宽宾寊寋寍寎寑寔寪射尅尌尰屐屑屒屓展屗屘峨峩峪峫峭峯峰峲峳峴峵島峺峻峼峽峾崁崂崃崄崅崱崲崳崵崷崸崹崺崼崽崿嵁嵂嵃嵉嵋嵎嵑嵒嵕嵙嵫差巼帪師帬席帮帯帰帱座庩庫庭庯廽弉弱弲彨徎徏徐徑徒従徕恆恈恊恋恎恏恐恑恒恕恖恗恙恜恠恡恣恥恩恭息恰恱恳恴恵恶恷恸恹恺恻恼恽悄悌悍悔悖悚扄扅扇拪拿挄挅挆挈挊挒挗挘挙挚挛挜挝挞挟挠挡挢挣挤挥挦挧挨挪挫挾捂捆捉捌捍捎捏敇效敉敋敌斊斋料斚旁旅旊晀晁時晃晄晅晆晈晉晋晌晍晎晏晐晒晓晔晕晖書曺朔朕朗柴栓栕栗栘栙栛栞校栢栣栤栧栩株栬栰栶样核根格栽栾栿桀桁桂桃桅框桇案桊桌桐桑桒桓桔桕桖桗桘桙桚桛桜桝桞桟桠桡桢档桤桥桦桧桨桩桪梳欫欮欰歬殉殊残殷毙毥毩毪氣氤氦氧氨氩泿洂洅洆洋洓洔洕洗洛洜洞洡洣洤津洦洩洪洲洵活洽派流浃浄浅浆浇浈浉浊测浌浍济浏浐浑浒浓浔浕浙浚浥浦浬浹涅涇涊烄烈烉烊烌烏烐烕烖烘烙烛烟烣烤烥烦烧烨烩烪烫烬热烮爱爹特牺狢狥狧独狭狮狯狰狱狲狷狸狹狼狽玆玲玳玷玺玻玽珀珁珄珉珊珍珎珏珐珑珞珪珮瓳畔畕畖畗畘留畚畜畝畞畠疍疱疲疳疴疷疸疹疼疽疾痂痃病痆症痈痉皋皌皍皰皱益盋盌盍盎盏盐监眎眏眔眖眗眘眜眞真眠眡眤眦眨眩眪眫眬眿矝矩砝砞砟砠砤砥砧砭砰砲破砶砷砸砹砺砻砼砽砾砿础硁祐祕祖祗祘祙祚祝神祟祠祢秘秙秚秛租秡秢秣秤秥秦秧秨秩积称窄窈窍窎站竚竛竜竝竞笆笇笋笌笍笑笔笕笚笣粃粆粇粉粋粎粏粐粔粖粣紊紋納紐純紕紗紙級紛紜素紡索紣紤紥紦紧紨紩紬紵紶紸紺紻紽紾紿絁絅絇絊缺缼罙罚罟罣羓羔羕羗羘羙羛羜羝翁翄翅翆翇翉翊翋翍翏翐翑耆耕耗耘耙耛耞耟耸耺耻耼耽耿聀聁聂聃聇聈肁肃肤肦肧肨肬肰肳肶肷肹肻肼肽肾肿胀胁胭胯胰胱胳胴胸胼能脂脅脆脈脊脕脘脙脛脝脞脟脡脢脥脧脬脭臬臭舀舐舑舦舧舨舩航舫般舭舮舰舱舲舳舴舸舺艳艴芙芜芝芦芪芬芮芯花芲芳芷芸芹芻芽苁苄苅苆苇苈苉苊苋苌苍苎苏茨茫茱茲茴茶茸茹茾荀荃草荊荏荐荒荔荳荴荵荶荺荽荾荿莁莃莇莈莋莌莍莏莐莔莕莗莙莚莛莝莣莤莥莦莨莩莪莮莯莰虑虔虖虙蚄蚉蚊蚌蚏蚒蚓蚛蚜蚟蚠蚣蚤蚦蚩蚪蚬蚰蚳蚴蚷蚸蚹蚺蚻蚼蚽蚾蚿蛁蛂蛃蛅蛈蛌衏衒衮衰衳衷衸衹衺衻衽袁袂袄袅袆袇袉袌袎袑袓袕袗袘袙袚袛袟袡袢袤袧袨袪袬覂覍覎觕觖觙訉訊訋訌訍討訏訐訑訓訔訕訖託記訙訚訞訧訬訰谸谹谻豈豜豝豹豺豽財貢貥起赹赻赽趸趹趼趿跁跂躬軎軏軐軒軔軕軗軘軜軝軞軠軡辱达迀迁迃过迈迊迋迌迍迏迒迓迕迖迗迚邕邖邚邜邝郔郝郡郢郩郪郫郬郯郰郲郳郴酌配酑酒酓酕酖酘酚釖釗釘釙釛釜針釞釟釠釡釤釨釪釫釬釮釱釳釴釷釸釹镺閃閄閅閆閈队陘陛陝陞陡陫陭陯陱陼隺隻隽难隿靪頄飢飥馗馬骨高髙鬥鬲鬼鿬豈﨏𠀼𠀽𠀾𠀿𠁀𠁰𠁱𠂃𠂹𠂺𠂻𠂼𠂽𠂾𠃸𠃹𠃺𠃻𠄵𠄶𠄷𠄸𠅖𠅗𠅘𠅙𠅚𠅛𠅜𠅝𠉣𠉤𠉥𠉦𠉧𠉨𠉩𠉪𠉫𠉬𠉭𠉮𠉯𠉰𠉱𠉲𠉳𠉴𠉵𠉶𠉷𠉸𠉹𠉺𠉻𠉼𠉽𠉾𠉿𠊀𠊁𠊂𠊃𠊄𠊅𠊆𠊇𠊈𠊉𠊊𠊋𠊌𠊍𠊎𠊏𠊐𠊑𠊒𠊓𠊔𠊕𠊖𠊗𠊘𠊙𠊚𠊛𠊜𠊝𠊞𠊟𠊠𠊡𠊢𠊣𠊤𠊥𠊦𠋟𠒐𠒑𠒒𠒓𠒔𠒕𠒖𠓭𠓮𠓯𠓰𠔙𠔚𠔛𠕝𠕞𠕟𠖌𠖍𠖎𠖏𠖐𠖑𠖒𠗘𠗙𠗚𠗛𠗜𠗝𠗞𠗟𠗠𠗡𠗢𠗣𠗤𠙒𠙓𠙔𠙕𠙖𠙗𠚒𠚓𠜱𠜲𠜳𠜴𠜵𠜶𠜷𠜸𠜹𠜺𠜻𠜼𠜽𠜾𠜿𠝀𠝁𠝂𠝃𠝄𠝅𠝆𠝇𠝈𠝉𠝊𠝋𠝌𠝍𠝎𠝏𠝐𠝑𠝒𠝓𠝔𠝕𠝖𠝗𠝘𠝙𠝚𠝛𠝜𠝶𠡫𠡬𠡭𠡮𠡯𠡰𠡱𠡲𠡳𠡴𠡵𠡶𠡷𠡸𠡹𠣤𠣥𠣦𠣧𠣨𠣩𠣪𠣫𠣬𠣭𠤞𠤟𠤠𠤡𠤢𠥉𠥊𠥋𠥌𠥍𠥶𠦣𠦤𠦥𠦦𠦧𠦨𠦩𠧳𠧴𠧵𠧶𠧷𠧹𠨞𠩧𠩨𠩩𠩪𠩫𠩬𠩭𠩮𠩯𠩰𠩱𠩲𠩳𠩴𠩵𠩶𠩷𠫹𠫺𠫻𠫼𠭊𠭋𠭌𠭍𠭎𠭏𠭐𠭑𠭒𠭓𠭔𠲬𠲭𠲮𠲯𠲰𠲱𠲲𠲳𠲴𠲵𠲶𠲷𠲸𠲹𠲺𠲻𠲼𠲽𠲾𠲿𠳀𠳁𠳂𠳃𠳄𠳅𠳆𠳇𠳈𠳉𠳊𠳋𠳌𠳍𠳎𠳏𠳐𠳑𠳒𠳓𠳔𠳕𠳖𠳗𠳘𠳙𠳚𠳛𠳜𠳝𠳞𠳟𠳠𠳡𠳢𠳣𠳤𠳦𠳧𠳨𠳩𠳪𠳫𠳬𠳭𠳮𠳯𠳰𠳱𠳲𠳳𠳴𠳵𠳶𠳷𠳸𠳹𠳺𠳻𠳼𠳽𠳾𠳿𠴀𠴁𠴂𠴃𠴄𠴅𠴆𠴇𠴈𠴉𠴊𠴋𠴌𠴍𠴎𠴏𠴐𠴑𠴒𠴓𠴔𠴕𠴖𠴗𠴘𠴙𠴚𠴛𠴜𠴝𠴞𠴟𠴠𠴡𠴢𠴣𠴤𠴥𡇠𡇡𡇢𡇣𡇤𡇥𡇦𡇧𡇨𡇩𡇪𡇫𡇬𡇭𡇮𡇯𡋭𡋮𡋯𡋰𡋱𡋲𡋳𡋴𡋵𡋶𡋷𡋸𡋹𡋺𡋻𡋼𡋽𡋾𡋿𡌀𡌁𡌂𡌃𡌄𡌅𡌆𡌇𡌈𡌉𡌊𡌋𡌌𡌍𡌎𡌏𡌐𡌑𡌒𡌓𡌔𡌕𡌖𡌗𡌘𡌙𡌚𡌛𡌜𡌝𡌞𡌟𡌠𡌡𡌢𡌣𡌤𡌥𡔣𡔤𡔥𡔦𡔧𡔨𡔩𡕚𡕦𡖒𡖓𡖔𡖕𡖖𡖗𡖘𡖙𡖚𡖛𡖜𡘝𡘞𡘟𡘠𡘡𡘢𡘣𡘤𡘥𡘦𡘧𡘨𡘩𡘪𡘫𡘬𡘭𡘮𡘯𡘰𡘱𡘲𡘳𡜮𡜯𡜰𡜱𡜲𡜳𡜴𡜵𡜶𡜷𡜸𡜹𡜺𡜻𡜼𡜽𡜾𡜿𡝀𡝁𡝂𡝃𡝄𡝅𡝆𡝇𡝈𡝉𡝊𡝋𡝌𡝍𡝎𡝏𡝐𡝑𡝒𡝓𡝔𡝕𡝖𡝗𡝘𡝙𡝚𡝛𡝜𡝝𡥨𡥩𡥪𡥫𡥬𡥭𡨀𡨁𡨂𡨃𡨄𡨅𡨆𡨇𡨈𡨉𡨊𡨋𡨌𡨍𡨎𡨏𡨐𡨑𡨒𡨓𡨔𡨕𡨖𡨗𡨘𡨙𡨚𡨛𡨜𡨝𡨞𡨟𡨠𡨡𡬭𡭴𡭵𡭶𡭷𡭸𡭹𡭺𡭻𡭼𡯨𡯩𡯪𡯫𡯬𡯭𡯮𡯯𡯰𡯱𡯲𡱢𡱣𡱤𡱥𡱦𡱧𡱨𡱩𡱪𡱫𡱬𡱭𡱮𡱯𡱰𡱱𡱲𡱳𡱴𡱵𡱶𡱷𡱸𡱹𡴕𡴖𡴗𡴘𡴙𡴚𡷕𡷖𡷗𡷘𡷙𡷚𡷛𡷜𡷝𡷞𡷟𡷠𡷡𡷢𡷣𡷤𡷥𡷦𡷧𡷨𡷩𡷪𡷫𡷬𡷭𡷮𡷯𡷰𡷱𡷲𡷳𡷴𡷵𡷶𡷷𡷸𡷹𡷺𡷻𡷼𡷽𡷾𡷿𡸀𡸁𡸂𡸃𡸄𡸅𡸆𡸇𡸈𡸉𡸊𡸋𡸌𡸍𡸎𡸏𡸐𡿼𡿽𢀡𢀢𢀼𢀽𢀾𢀿𢂱𢂲𢂳𢂴𢂵𢂶𢂷𢂸𢂹𢂺𢂻𢂼𢂽𢂾𢂿𢃀𢃁𢃂𢃃𢃄𢃅𢃆𢃇𢃈𢃉𢃊𢃋𢃌𢆖𢆗𢆘𢆙𢇁𢇃𢇄𢇅𢇆𢈙𢈚𢈛𢈜𢈝𢈞𢈟𢈠𢈡𢈢𢈣𢈤𢈥𢈦𢈧𢈨𢈩𢈪𢈫𢈬𢈭𢈮𢈯𢈰𢈱𢈲𢌠𢌡𢌢𢌣𢌤𢌥𢍍𢍎𢍏𢍐𢍑𢍒𢍓𢎋𢎌𢏤𢏥𢏦𢏧𢏨𢏩𢏪𢏫𢏬𢏭𢑛𢑜𢑝𢒏𢒐𢒑𢒒𢒓𢓪𢓫𢓬𢓭𢓮𢓯𢓰𢓱𢓲𢓳𢓴𢓵𢓶𢓷𢓸𢓹𢓺𢓻𢓼𢓽𢓾𢓿𢔀𢘴𢘵𢘶𢘷𢘸𢘹𢘺𢘻𢘼𢘽𢘾𢘿𢙀𢙁𢙂𢙃𢙄𢙅𢙆𢙇𢙈𢙉𢙊𢙋𢙌𢙍𢙎𢙏𢙐𢙑𢙒𢙓𢙔𢙕𢙖𢙗𢙘𢙙𢙚𢙛𢙜𢙝𢙞𢙟𢙠𢙡𢙢𢙣𢙤𢙥𢙦𢙧𢙨𢙩𢙪𢙫𢙬𢙭𢙮𢙯𢙰𢦷𢦸𢦹𢦺𢦻𢦼𢦽𢦾𢩅𢩆𢩇𢩈𢩉𢩊𢩋𢩌𢫤𢫥𢫦𢫧𢫨𢫩𢫪𢫫𢫬𢫭𢫮𢫯𢫰𢫱𢫲𢫳𢫴𢫵𢫶𢫷𢫸𢫹𢫺𢫻𢫼𢫽𢫾𢫿𢬀𢬁𢬂𢬃𢬄𢬅𢬆𢬇𢬈𢬉𢬊𢬋𢬌𢬍𢬎𢬏𢬐𢬑𢬒𢬓𢬔𢬕𢬖𢬗𢬘𢬙𢬚𢬛𢬜𢬝𢬞𢬟𢬠𢬡𢬢𢬣𢬤𢬥𢬦𢬧𢬨𢬩𢬪𢬫𢬬𢬭𢬮𢻁𢻂𢻃𢻄𢻅𢻆𢻇𢻈𢻉𢼛𢼜𢼝𢼞𢼟𢼠𢼡𢼢𢼣𢼤𢼥𢼦𢼧𢼨𢼩𢼪𢼫𢼬𢼭𢼮𢼯𢼰𢼱𢼲𢼳𢼴𢼵𢼶𢼷𢼸𣁊𣁋𣁌𣁍𣁳𣁴𣁵𣁶𣂛𣂜𣂝𣃦𣃧𣃨𣃩𣃪𣃫𣃬𣃭𣃮𣃯𣃰𣃱𣃲𣄱𣄲𣄳𣆒𣆓𣆔𣆕𣆖𣆗𣆘𣆙𣆚𣆛𣆜𣆝𣆞𣆟𣆠𣆡𣆢𣆣𣆤𣆥𣆦𣆧𣆨𣆩𣆪𣆫𣆬𣆭𣆮𣆯𣆰𣆱𣈰𣌭𣌮𣌯𣌰𣌱𣌲𣌳𣌴𣌵𣌶𣍭𣍮𣐵𣐶𣐷𣐸𣐹𣐺𣐻𣐼𣐽𣐾𣐿𣑀𣑁𣑂𣑃𣑄𣑅𣑆𣑇𣑈𣑉𣑊𣑋𣑌𣑍𣑎𣑏𣑐𣑑𣑒𣑓𣑔𣑕𣑖𣑗𣑘𣑙𣑚𣑛𣑜𣑝𣑞𣑟𣑠𣑡𣑢𣑣𣑤𣑥𣑦𣑧𣑨𣑩𣑪𣑫𣑬𣑭𣑮𣑯𣑰𣑱𣑲𣑳𣑴𣑵𣑶𣑷𣑸𣑹𣑺𣑻𣑼𣑽𣑾𣢧𣢨𣢩𣢪𣢫𣢬𣢭𣢮𣢯𣢰𣢱𣢲𣢳𣢴𣢵𣢶𣢷𣢸𣢹𣥦𣥧𣥨𣥩𣥪𣥫𣥬𣥭𣥮𣥯𣥰𣥱𣥲𣧲𣧳𣧴𣧵𣧶𣧷𣧸𣧹𣧺𣧻𣧼𣧽𣧾𣧿𣨀𣨁𣨂𣨃𣨄𣪈𣪉𣪊𣫴𣬈𣬉𣬊𣭜𣭝𣭞𣭟𣭠𣭡𣭢𣭣𣭤𣭥𣭦𣭧𣭨𣭩𣭪𣭫𣭬𣭭𣭮𣭯𣭰𣱡𣳤𣳥𣳦𣳧𣳨𣳩𣳪𣳫𣳬𣳭𣳮𣳯𣳰𣳱𣳲𣳳𣳴𣳵𣳶𣳷𣳸𣳹𣳺𣳻𣳼𣳽𣳾𣳿𣴀𣴁𣴂𣴃𣴄𣴅𣴆𣴇𣴈𣴉𣴊𣴋𣴌𣴍𣴎𣴏𣴐𣴑𣴒𣴓𣴔𣴕𣴖𣴗𣴘𣴙𣴚𣴛𣴜𣴝𤇯𤇰𤇱𤇲𤇳𤇴𤇵𤇶𤇷𤇸𤇹𤇺𤇻𤇼𤇽𤇾𤇿𤈀𤈁𤈂𤈃𤈄𤈅𤈆𤈇𤈈𤈉𤈊𤈋𤈌𤈍𤈎𤈏𤈐𤈑𤈒𤈓𤈔𤈕𤈖𤈗𤈘𤈙𤈚𤈛𤈜𤈝𤈞𤈟𤈠𤈡𤈢𤈣𤈤𤔌𤔍𤔎𤔏𤕓𤕔𤕠𤕡𤕶𤕷𤕸𤕹𤕺𤖺𤖻𤖼𤖽𤖾𤖿𤘈𤘉𤙑𤙒𤙓𤙔𤙕𤙖𤙗𤙘𤙙𤙚𤝯𤝰𤝱𤝲𤝳𤝴𤝶𤝷𤝸𤝹𤝺𤝻𤝼𤝽𤝾𤝿𤞀𤞁𤞂𤞃𤞄𤞅𤞆𤞇𤞈𤞉𤞊𤞋𤞌𤞍𤞎𤞏𤞐𤞑𤞒𤞓𤞔𤞕𤞖𤞗𤞘𤞣𤤏𤤐𤤑𤤒𤤓𤤔𤤕𤤖𤤗𤤘𤤙𤤚𤤛𤤜𤤝𤤞𤤟𤤠𤤡𤤢𤤣𤤤𤤥𤤦𤤧𤤨𤤩𤤪𤤫𤤬𤤭𤤮𤤯𤤰𤤱𤤲𤤳𤤴𤫰𤫱𤫲𤫳𤫴𤬳𤬴𤬵𤬶𤬷𤬸𤬹𤬺𤬻𤬼𤬽𤯅𤯟𤰇𤱌𤱍𤱎𤱏𤱐𤱑𤱒𤱓𤱔𤱕𤱖𤱗𤱘𤱙𤱚𤱛𤱜𤱝𤱞𤱟𤱠𤱡𤱢𤱣𤱤𤴗𤵗𤵘𤵙𤵚𤵛𤵜𤵝𤵞𤵟𤵠𤵡𤵢𤵣𤵤𤵥𤵦𤵧𤵨𤵩𤵪𤵫𤵬𤵭𤵮𤵯𤵰𤵱𤵲𤵳𤵴𤵵𤵶𤼩𤼪𤼫𤽘𤽙𤽚𤽛𤽜𤽝𤽞𤽟𤽠𤽡𤽢𤽣𤽤𤿕𤿖𤿗𤿘𤿙𤿚𤿛𤿜𤿝𤿞𥁎𥁏𥁐𥁑𥁒𥁓𥁔𥁕𥁖𥁗𥁘𥁙𥁚𥁛𥁜𥁝𥁫𥄱𥄲𥄳𥄴𥄵𥄶𥄷𥄸𥄹𥄺𥄻𥄼𥄽𥄾𥄿𥅀𥅁𥅂𥅃𥅄𥅅𥅆𥅇𥅈𥅉𥅊𥅋𥅌𥅍𥅎𥅏𥅐𥅑𥅒𥅓𥅔𥅕𥅖𥅗𥅘𥅙𥍡𥍢𥍣𥍤𥍥𥍦𥎰𥎱𥎲𥎳𥎴𥎵𥎶𥎷𥎸𥑆𥑇𥑈𥑉𥑊𥑋𥑌𥑍𥑎𥑏𥑐𥑑𥑒𥑓𥑔𥑕𥑖𥑗𥑘𥑙𥑚𥑛𥑜𥑝𥑞𥑟𥑠𥑡𥑢𥑣𥑤𥑥𥑦𥑧𥑨𥑩𥑪𥑫𥑬𥑭𥑮𥑯𥑰𥑱𥑲𥘫𥘬𥘭𥘮𥘯𥘰𥘱𥘲𥘳𥘴𥘵𥘶𥘷𥘸𥘹𥘺𥘻𥘼𥘽𥘾𥘿𥙀𥙁𥙂𥙃𥙄𥙅𥙆𥙇𥙈𥙉𥙊𥙋𥙌𥙍𥝾𥝿𥞀𥞁𥞂𥞃𥞄𥞅𥞆𥞇𥞈𥞉𥞊𥞋𥞌𥞍𥞎𥞏𥞐𥞑𥞒𥞓𥞔𥞕𥞖𥞗𥥇𥥈𥥉𥥊𥥋𥥌𥥍𥥎𥥏𥥐𥥑𥥒𥥓𥥔𥥕𥥖𥥗𥥘𥥙𥥚𥥛𥥜𥥝𥥞𥥟𥩚𥩠𥩡𥩢𥩣𥩤𥩥𥩦𥩧𥩨𥩩𥩪𥩫𥩬𥩭𥩮𥩯𥩰𥫯𥫰𥫱𥫲𥫳𥫴𥫵𥫶𥫷𥫸𥫹𥫺𥫻𥫼𥫽𥫾𥫿𥬀𥬁𥬂𥬃𥬄𥬅𥬆𥬇𥬈𥬉𥬊𥬋𥸳𥸴𥸵𥸶𥸷𥸸𥸹𥸺𥸻𥸼𥸽𥸾𥸿𥹀𥾙𥾚𥾛𥾜𥾝𥾞𥾟𥾠𥾡𥾢𥾣𥾤𥾥𥾦𥾧𥾨𥾩𥾪𥾫𥾬𥾭𥾮𥾯𥾰𥾱𥾲𥾳𥾴𥾵𥾶𥾷𥾸𥾹𥾺𥾻𥾼𥾽𥾾𥾿𥿀𥿁𥿂𦈦𦈧𦈨𦊁𦊂𦊃𦊄𦊅𦊆𦊇𦊈𦊉𦊊𦊋𦊌𦊍𦊤𦍗𦍘𦍙𦍚𦍛𦍜𦍝𦍞𦍟𦍠𦍡𦍢𦍣𦍤𦍮𦐂𦐃𦐄𦐅𦐆𦐇𦐈𦐉𦐊𦐋𦐌𦐍𦐎𦐏𦐐𦐑𦐒𦐓𦐔𦒶𦒷𦒸𦒹𦓒𦓫𦔼𦔽𦔾𦔿𦕀𦕁𦕂𦕃𦕄𦕅𦕆𦕇𦕈𦕉𦕊𦕋𦕌𦕍𦕎𦕏𦘿𦙀𦙁𦙂𦙃𦙄𦙅𦙆𦙇𦙈𦙉𦙊𦙋𦙌𦙍𦙎𦙏𦙐𦙑𦙒𦙓𦙔𦙕𦙖𦙘𦙙𦙚𦙛𦙜𦙝𦙞𦙟𦙠𦙡𦙢𦙣𦙤𦙥𦙦𦙧𦙨𦙩𦚹𦣠𦣡𦣢𦣣𦤁𦤂𦤃𦤄𦤅𦤆𦤇𦤈𦤉𦤊𦤋𦤹𦤺𦥝𦥞𦥟𦥠𦥡𦥢𦥣𦥤𦥧𦧈𦧉𦧊𦧋𦧌𦧍𦧎𦧏𦧐𦨕𦨖𦨗𦨘𦨙𦨚𦨛𦨜𦨝𦨞𦨟𦨠𦬓𦬔𦬕𦬖𦬗𦬘𦬙𦬚𦬛𦬜𦬝𦬞𦬟𦬠𦬡𦬢𦬣𦬤𦬥𦬦𦬧𦬨𦬩𦬪𦬫𦬬𦬭𦬮𦬯𦬰𦬱𦬲𦬳𦬴𦬵𦬶𧆟𧆠𧆡𧆢𧈻𧈼𧈽𧈾𧈿𧉀𧉁𧉂𧉃𧉄𧉅𧉆𧉇𧉈𧉉𧉊𧉋𧉌𧉍𧉎𧉏𧉐𧉑𧉒𧉓𧉔𧉕𧉖𧉗𧉘𧉙𧉚𧉛𧉜𧉝𧖫𧖬𧖭𧖮𧖯𧗦𧗧𧗨𧗩𧘝𧘞𧘟𧘠𧘡𧘢𧘣𧘤𧘥𧘦𧘧𧘨𧘩𧘪𧘫𧘬𧘭𧘮𧘯𧘰𧘱𧘲𧘳𧘴𧘵𧘶𧘷𧘸𧘹𧘺𧘻𧘼𧟧𧟨𧟩𧠉𧠊𧠋𧠌𧠍𧢷𧢸𧢹𧢺𧥡𧥢𧥣𧥤𧥥𧥦𧥧𧥨𧥩𧥪𧥫𧥬𧥭𧮬𧮭𧮮𧯛𧯜𧯝𧰪𧰫𧰬𧰭𧲢𧲣𧴪𧴫𧴬𧴭𧴮𧴯𧴰𧴱𧴲𧺏𧺐𧺑𧺒𧺓𧺔𧺕𧺖𧺗𧺘𧺙𧺚𧺛𧺜𧿁𧿂𧿃𧿄𧿅𧿆𧿇𧿈𧿉𧿊𧿋𧿌𧿍𧿎𧿏𧿐𧿑𨈓𨈔𨈕𨈖𨈗𨊧𨊨𨊩𨊪𨊫𨊬𨊭𨊮𨊯𨊰𨊱𨊲𨐍𨐎𨑑𨑒𨑓𨑔𨑕𨑖𨑗𨑘𨑙𨑚𨑛𨑜𨑝𨑞𨑟𨑠𨑡𨙫𨙬𨙭𨙮𨙯𨙰𨙱𨙲𨙳𨙴𨙵𨟰𨟱𨟲𨟳𨤏𨤣𨤤𨤽𨤾𨤿𨥀𨥁𨱙𨳊𨳋𨳌𨳍𨳎𨳏𨸐𨸑𨸒𨸓𨸔𨸕𨹴𨾅𨾆𨾇𩁷𩁸𩇦𩇧𩇨𩚂𩠺𪠬𪡈𪰙𪲋𫁡𫞬𫵮𬆔𬆕",
+      11: "㐡㐢㐣㑤㑮㑯㑰㑱㑲㒮㒻㒼㓓㓘㓱㓲㓳㓴㓵㓶㔠㔨㔭㔱㕗㕘㖟㖠㖡㖢㖣㖤㖥㖦㖧㖨㖩㖪㖫㖬㖭㖮㖯㖰㖱㖲㖳㖴㖵㙇㙈㙉㙊㙋㙌㙍㚜㚝㚞㛥㛦㛧㛨㛩㛪㛫㛬㛭㝛㝜㝝㝞㝟㝠㝡㞃㞄㞅㞆㞘㞙㟗㟘㟙㟚㟛㟜㟝㟞㟟㟠㟡㟢㟣㟤㟥㠱㡉㡊㡋㡌㡍㡎㢈㢉㢊㢋㢌㢺㢻㢼㣎㣤㣥㣦㣧㣨㣩㤮㤯㤰㤱㤲㤳㤴㤵㤶㤷㤸㤹㤻㤼㤽㦷㧲㧳㧴㧵㧶㧷㧸㩽㪊㪋㪌㪍㪎㪷㫊㫋㫌㫯㫰㫱㫲㫳㫴㬶㬷㭨㭩㭪㭫㭬㭭㭮㭯㭰㭱㭲㭳㭴㭵㭷㰮㰯㰰㰱㱢㱣㲀㲔㲕㲖㲗㲘㲙㲚㲵㳤㳥㳦㳧㳨㳩㳪㳫㳬㳭㳮㳯㳰㳱㳲㳳㶹㶺㶻㶼㶽㶾㶿㷀㷁㸔㸘㸹㸺㸻㸼㸽㸾㸿㹀㹱㹲㹳㹴㹵㹶㹷㹸㺿㻀㻁㻂㻃㻄㻅㻆㻇㻈㼍㼎㼡㼢㼣㼤㼥㼦㽝㽞㾊㾋㾌㾍㾎㾏㾐㾑㾒㿠㿡㿯㿰䀁䀂䀧䀨䀩䀪䀫䀬䀭䀮䂈䂑䂒䂩䂪䂫䂬䂭䂮䂯䄄䄅䄆䄺䄻䄼䄽䄾䄿䅀䅁䅂䅃䅄䅅䅆䅇䅈䅉䅊䆚䆛䆜䆝䆞䆟䆠䇋䇞䇟䇠䇡䇢䇣䇤䇥䇦䉽䉾䉿䊀䋈䋉䋊䋋䋌䋍䋎䋏䋐䋑䋒䋓䋔䍄䍅䍆䍇䍈䍉䍕䍖䍗䍪䍫䍬䍭䎀䎁䎂䎃䎄䎅䎆䎣䎵䎶䏞䏟䏠䏡䏢䏣䏤䏥䑐䑕䑛䑦䑧䑨䑩䒋䒦䒧䒨䒩䒪䒫䒬䒭䒮䒯䖎䖏䖤䖥䖦䖧䖨䖩䖪䖫䖬䘑䘢䘣䘤䘥䘦䘧䙴䙹䙺䙻䚗䚳䚴䚵䚶䚷䚸䚹䚺䚻䚼䚽䚾䚿䛀䛁䛂䛃䜴䝆䝇䝈䝖䝗䝘䝙䝧䝨䞙䞚䞛䞜䟗䟘䟙䟚䟛䟜䟝䟞䡆䡇䡈䡉䡊䡋䡌䡍䡎䢌䢍䢎䢏䢵䢶䢷䣩䣪䣫䣬䣭䤚䤜䦇䦌䦍䦻䧲䧳䨋䨽䨾䫸䬢䯆乾亀倏倻偂偃偄假偉偌偎偏偐偒偔偕偖偘偙做停健偦偧偬偭偯偱偶偷偸偹偺偻偼偽偾偿兜兝兞兽冕冨减凑凰剨剪副剰剱剶勒勔動勗勘務勚匏匐匘匙匬匮匾匿區卙卨卾厠厡厢厣厩參叄唨唩唫唬售唯唱唳唸唺唽唿啁啂啃啄商啇啉啊啌問啓啔啕啖啗啘啚啛啜啝啞啟啠啡啣啤啦啧啨啩啪啬啭啮啯啰啱啲啳啴啸啹圈圉國圏埝埞域埠埤埦埨埫埯執培基埾埿堂堃堅堆堊堏堑堒堓堵塗壷壸够夠奛奝奞奟奢娬娶娺娻娼娿婀婁婅婆婉婊婋婎婏婔婕婙婚婡婢婣婦婨婪婫婮婯婱婲婳婴婵婶孯孰宿寂寃寄寅密寇寈寉將專尉屚屛屜屝屠崆崇崈崉崊崎崐崑崓崔崕崖崗崘崙崛崜崡崢崤崧崩崪崫崬崭崯崶嵀嵅巢巣帲帳帵帶帷常帹帺帻帼幁幄庵庶康庸庺庻庼庾弴張強弹彗彘彩彪彫彬得徘徙徜徝從徠御徢徣徥徦徫恾恿悂悅悉悋悏悑悓悘悙悞悟悠悡患悤悥悦悧您悩悪悫悬悭悮悯悴悵悸悹悻悼悽惁惄情惆惇惉惋惌惎惕惘惚惜惟惢惦惲惵惸惼惾惿愃愄愅愊愋愐愓愔愖愘愝戚戛戜戝扈扊拳挑挮振挰挱挵挷挺挽挿捒捓捕捛捜捝捞损捠捡换捣捤捧捨捩捫捱捲捷捺捻掀掃掄授掉掏排掔掖掘掙掛掠採探接控推掩措掬掰掱掾揂揃揄揇揈揊揋揌揎揓揕揗揘揙揜揝揟揠揥揨揯揰揲揳揵揶摡撝攲敍敎敏敐救敒敔敕敖敗敘教敚敛敜敝敤敥敧敨敪斌斍斎斏斛斜斝斞斬断斮旇旈旉旋旌旎族旐旒旣晗晘晚晝晞晟晠晣晤晦晧晨晩晪晬晱晲晹晻晼暀曹曻曼曽朁朑朖朙朚望桬桰桳桶桺桿梁梂梃梄梅梆梈梍梎梓梔梕梗梘梙梚條梞梟梡梢梥梦梧梨梭梯械梱梴梵梶梷梸梹梺梻梼梽梾梿检棁棂棄棆棇棈棌棎棐棑棓棔棖棜棝棞棡棤棦棨棩棪棫棬棯棱棳棴棶棷棸棼棽椄椆椇椈椊椋椌椏椐椑椓椔椕椗椥椪楰欲欵欹欻欼欿殐殒殓殔殕殗殙殸殹殺殻殽毫毬毭毮毰毲毳氫氰浖浗浛浜浝浩浪浫浮浱浲浳浴海浸涁涂消涉涌涎涏涓涔涕涖涚涛涜涝涞涟涠涡涢涣涤涥润涧涨涩涪涮涯液涸涿淄淅淆淌淙淚淞淦淨淪淬淺淼渃渚渜渟渢渧渨渫渮渰渱渳渵渶渹渻渼渽渿湀湁湅湆湇湉湋湑湒湓湕湚湜湝湞湠湡湢湤湥湦湨湫湱湳湷湸湹溈烯烱烲烵烹烻烽烾焁焃焅焇焈焉焊焏焑焒焕焖焘焛焞焟焠焢焣焥焨焮焯焱焲焺爽牋牚牽犁犅犆犈犉犋狵猂猃猋猌猒猓猖猙猛猜猢猣猦猧猭猰猱猲猳猵率珕珟珠珡珢珤珦珬班珯珰珱珲琅琊琍琖琚琝琠琡琣琤琩琫琭琰琱琲瓠瓶瓷瓸瓻甛甜產産甯畡畢略畦畧畨畩畬畯異疏疵痊痍痓痔痕痖痗痚痝痟痡痤痦痧皎皐皑皒皕皲盒盔盕盖盗盘盚眮眰眶眷眸眺眼眾睁睄睅睆睇睊睋睌睍睎矞矪矫矬硂硃硄硆硇硋硎硏硑硓硔硕硖硗硘硙硚硛硜硞硠硢硤硥硨硩硪硫硭确硰硱祥票祬祭祮祯祰祲祳祴秱秲秳秴秵秹移秼秽秾稂稃稄稆稊稌窑窒窓窕窙竟章竡竤竦笖笗笙笛笜笞笟笠笡符笧笨笩第笮笶笷笹笺笻笼笽笾筀筄筅筈筊筌筎筘粒粓粕粗粘粙粚粛粜粝粞粡粢粨紪紫紭紮累細紱紲紳紴紷紹紼絀終絃組絆絈絉絋経絎絏絑絒絓絔絖絘絜絟絣絧絩絪絫絭絯缻缽缾缿罢罥罦羚羞羟羠羢翈翌翎習耈耉耚耜耝聄聅聆聉聊聋职聍胆胋胒胓胟胡胢胧胨胩胪胫胬脉脖脚脣脤脩脫脯脰舂舵舶舷船舻芿苐苗苘苚苝苟苢若苦苩苮英苷苸苼苽苿茂范茄茅茊茋茎茏茐茑茓茔茕荸荻荼莆莖莘莞莠莢莧莽處虗虘虚蚫蚭蚮蚯蚱蚲蚵蚶蛀蛄蛆蛇蛉蛊蛋蛍蛎蛏衅衐衑術衔袈袊袋袍袏袐袒袔袖袜袝袞袠袣袥袦袩被袭袮袰規覐覑覒覓覔觗觘訛訜訝訟訠訡訢訣訤訥訦訨訩訪訫設訮訯許訲訳谺豉豘豙豚豛豼貦貧貨販貪貫責貭貮赥赦赧赺赼赾赿趺趻趽趾跀跃跄躭躮躯軖軙軚軛軟転軣迎运近返还这进远违连迟迠迡迢迣迤迥迦迧迨迩迪迫迬迭迯迱迲那邤邦邨邩邪邫邬酔酗酙酛酜酝酞釈野釣釥釦釧釩釭釯釰釲釵釶釺釻釼镹閇閉閊陬陴雀雩雪雫頂頃飡飤魚鳥鹵鹿麥麻﨡﨤𠁁𠁂𠁃𠁄𠁅𠁳𠂿𠃀𠃁𠃂𠃼𠃽𠃾𠃿𠄀𠄁𠄂𠄚𠄹𠄺𠅞𠅟𠅠𠅡𠅢𠅣𠅤𠅥𠅦𠅧𠊧𠊨𠊩𠊪𠊫𠊬𠊭𠊮𠊯𠊰𠊱𠊲𠊳𠊴𠊵𠊶𠊷𠊸𠊹𠊺𠊻𠊼𠊽𠊾𠊿𠋀𠋁𠋂𠋃𠋄𠋅𠋆𠋇𠋈𠋉𠋊𠋋𠋌𠋍𠋎𠋏𠋐𠋒𠋓𠋔𠋕𠋖𠋗𠋘𠋙𠋚𠋛𠋜𠋝𠋞𠋠𠋡𠋢𠋣𠋤𠋥𠋦𠋧𠋨𠋩𠋪𠋫𠋬𠌪𠒗𠒘𠒙𠒚𠒛𠒜𠒝𠓱𠔜𠔝𠕠𠕡𠕢𠖓𠗥𠗦𠗧𠗨𠗩𠗪𠗫𠗬𠗭𠗮𠗯𠗰𠙘𠙙𠙚𠙛𠙜𠙝𠙞𠚔𠚕𠚖𠚗𠝝𠝞𠝟𠝠𠝡𠝢𠝣𠝤𠝥𠝦𠝧𠝨𠝩𠝪𠝫𠝬𠝭𠝮𠝯𠝰𠝱𠝲𠝳𠝴𠝵𠝷𠝸𠝹𠝺𠝻𠝼𠝽𠝾𠡻𠡼𠡽𠡾𠡿𠢀𠢁𠢂𠢃𠢄𠣮𠣯𠣰𠣱𠣲𠣳𠣴𠥎𠥏𠦪𠦫𠦬𠦭𠦮𠦯𠧸𠧺𠧻𠧼𠧽𠧾𠧿𠩸𠩹𠩺𠩻𠩼𠩽𠩾𠪀𠪁𠪂𠪃𠪄𠪅𠪆𠫽𠫾𠭕𠭖𠭗𠭘𠭙𠭚𠭛𠭜𠭝𠭞𠭟𠭠𠭡𠭢𠭣𠭤𠳥𠴦𠴧𠴨𠴩𠴪𠴫𠴬𠴭𠴮𠴯𠴰𠴱𠴲𠴳𠴴𠴵𠴶𠴷𠴸𠴹𠴺𠴻𠴼𠴽𠴾𠴿𠵀𠵁𠵂𠵃𠵄𠵅𠵆𠵇𠵈𠵉𠵊𠵋𠵌𠵍𠵎𠵏𠵐𠵑𠵒𠵓𠵔𠵕𠵖𠵗𠵘𠵙𠵚𠵛𠵜𠵝𠵞𠵟𠵠𠵡𠵢𠵣𠵤𠵥𠵦𠵧𠵨𠵩𠵪𠵫𠵬𠵭𠵮𠵯𠵰𠵱𠵲𠵳𠵴𠵵𠵶𠵷𠵸𠵹𠵺𠵻𠵼𠵽𠵾𠵿𠶀𠶁𠶂𠶃𠶄𠶅𠶆𠶇𠶈𠶉𠶊𠶋𠶌𠶍𠶎𠶏𠶐𠶑𠶒𠶓𠶔𠶕𠶖𠶗𠶘𠶙𠶚𠶛𠶜𠶝𠶞𠶟𠶠𠶡𠶢𠶣𠶤𠶥𠶦𠶧𠶨𠶩𠶪𠶫𠶬𠶭𠶮𠶯𠶰𠶱𠶲𠶳𠶴𠶵𠶶𡇰𡇱𡇲𡇳𡇴𡇵𡇶𡇷𡇸𡇹𡇺𡇻𡈀𡋜𡌦𡌧𡌨𡌩𡌪𡌫𡌬𡌭𡌮𡌯𡌰𡌱𡌲𡌳𡌴𡌵𡌶𡌷𡌸𡌹𡌺𡌻𡌼𡌽𡌾𡌿𡍀𡍁𡍂𡍃𡍄𡍅𡍆𡍇𡍈𡍉𡍊𡍋𡍌𡍍𡍎𡍏𡍐𡍑𡍒𡍓𡍔𡍕𡍖𡍗𡍘𡍙𡍚𡍛𡍜𡍝𡍞𡍟𡍠𡍡𡍢𡍣𡔪𡔫𡔬𡔭𡕛𡕜𡕧𡕨𡕩𡕪𡕫𡕬𡖝𡖞𡖟𡖠𡖡𡖢𡖣𡖤𡖥𡘴𡘵𡘶𡘷𡘸𡘹𡘺𡘻𡘼𡘽𡘾𡘿𡙀𡙁𡙂𡙃𡙄𡙅𡙆𡝞𡝟𡝠𡝡𡝢𡝣𡝤𡝥𡝦𡝧𡝨𡝩𡝪𡝫𡝬𡝭𡝮𡝯𡝰𡝱𡝲𡝳𡝴𡝵𡝶𡝷𡝸𡝹𡝺𡝻𡝼𡝽𡝾𡝿𡞀𡞁𡞂𡞃𡞄𡞅𡞆𡞇𡞈𡞉𡞊𡞋𡞌𡞍𡞎𡞏𡞐𡞑𡞒𡞓𡞔𡞕𡞖𡞗𡞘𡞙𡞚𡞛𡥮𡥯𡥰𡥱𡥲𡥳𡥴𡥵𡨢𡨣𡨤𡨥𡨦𡨧𡨨𡨩𡨪𡨫𡨬𡨭𡨮𡨯𡨰𡨱𡨲𡨳𡨴𡨵𡨶𡨷𡨸𡨹𡨺𡨻𡨼𡬮𡬯𡬰𡬱𡬲𡭽𡭾𡭿𡮀𡮁𡮂𡮃𡮄𡮅𡮆𡮇𡮈𡮉𡮊𡮋𡮌𡮍𡯳𡯴𡯵𡯶𡯷𡯸𡱺𡱻𡱼𡱽𡱾𡱿𡲀𡲁𡲂𡲃𡲄𡲅𡲆𡲇𡲈𡲉𡲊𡲋𡲌𡲍𡲎𡲏𡲐𡲑𡲒𡲓𡴛𡴜𡸑𡸒𡸓𡸔𡸕𡸖𡸗𡸘𡸙𡸚𡸛𡸜𡸝𡸞𡸟𡸠𡸡𡸢𡸣𡸤𡸥𡸦𡸧𡸨𡸩𡸪𡸫𡸬𡸭𡸮𡸯𡸰𡸱𡸲𡸳𡸴𡸵𡸶𡸷𡸸𡸹𡸺𡸻𡸼𡸽𡸾𡸿𡹀𡹁𡹂𡹃𡹄𡹅𡹆𡹇𡹈𡹉𡹊𡹋𡹌𡹍𡹎𡹏𡹐𡹑𡹒𡹓𡹔𡹕𡹖𡹗𡹘𡹙𡹚𡹛𡹜𡹝𡹞𡹟𡹠𡹡𡹢𡹣𡹤𡹥𡹦𡹧𡹨𡹩𡿾𡿿𢀀𢀣𢁀𢁁𢁂𢁃𢁄𢃍𢃎𢃏𢃐𢃑𢃒𢃓𢃔𢃕𢃖𢃗𢃘𢃙𢃚𢃛𢃜𢃝𢃞𢃟𢃠𢃡𢃢𢃣𢃤𢃥𢃦𢃧𢃨𢃩𢃪𢆚𢇇𢇈𢇉𢈳𢈴𢈵𢈶𢈷𢈸𢈹𢈺𢈻𢈼𢈽𢈾𢈿𢉀𢉁𢉂𢉃𢉄𢉅𢉆𢉇𢉈𢉉𢉊𢉋𢉌𢉍𢉎𢉏𢉐𢉑𢉒𢉓𢉔𢉕𢉖𢉗𢉘𢉙𢉚𢌦𢌧𢍔𢍕𢍖𢍗𢍘𢍙𢎍𢏮𢏯𢏰𢏱𢏲𢏳𢏴𢏵𢏶𢏷𢏸𢏹𢏺𢏻𢏼𢏽𢏾𢏿𢑞𢑟𢑠𢑡𢒔𢒕𢒖𢒗𢒘𢒙𢒚𢒛𢒜𢒝𢔁𢔂𢔃𢔄𢔅𢔆𢔇𢔈𢔉𢔊𢔋𢔌𢔍𢔎𢔏𢔐𢔑𢔒𢔓𢔔𢔕𢔖𢔗𢔘𢔙𢔚𢔛𢔜𢔝𢔞𢙱𢙲𢙳𢙴𢙵𢙶𢙷𢙸𢙹𢙺𢙻𢙼𢙽𢙾𢙿𢚀𢚁𢚂𢚃𢚄𢚅𢚆𢚇𢚈𢚉𢚊𢚋𢚌𢚍𢚎𢚏𢚐𢚑𢚒𢚓𢚔𢚕𢚖𢚗𢚘𢚙𢚚𢚛𢚜𢚝𢚞𢚟𢚠𢚡𢚢𢚣𢚤𢚥𢚦𢚧𢚨𢚩𢚪𢚫𢚬𢚭𢚮𢚯𢚰𢚱𢚲𢚳𢚴𢚵𢚶𢚷𢚸𢚹𢚺𢚻𢚼𢚽𢚾𢚿𢦿𢧀𢧁𢧂𢧃𢧄𢧅𢧆𢧇𢩍𢩎𢩏𢩐𢬯𢬰𢬱𢬲𢬳𢬴𢬵𢬶𢬷𢬸𢬹𢬺𢬻𢬼𢬽𢬾𢬿𢭀𢭁𢭂𢭃𢭄𢭅𢭆𢭇𢭈𢭉𢭊𢭋𢭌𢭍𢭎𢭏𢭐𢭑𢭒𢭓𢭔𢭕𢭖𢭗𢭘𢭙𢭚𢭛𢭜𢭝𢭞𢭟𢭠𢭡𢭢𢭣𢭤𢭥𢭦𢭧𢭨𢭩𢭪𢭫𢭬𢭭𢭮𢭯𢭰𢭱𢭲𢭳𢭴𢭵𢭶𢭷𢭸𢭹𢭺𢭻𢭼𢭽𢭾𢭿𢮀𢻊𢻋𢻌𢻍𢼹𢼺𢼻𢼼𢼽𢼾𢼿𢽀𢽁𢽂𢽃𢽄𢽅𢽆𢽇𢽈𢽉𢽊𢽋𢽌𢽍𢽎𢽏𢽐𢽑𢽒𢽓𢽔𢽕𢽖𢽗𢽘𢽙𢽜𢽷𣁎𣁏𣁐𣁑𣁒𣁓𣁚𣁷𣁸𣁹𣁺𣁻𣂞𣂟𣂠𣃳𣃴𣃵𣃶𣃷𣃸𣃹𣃺𣃻𣆲𣆳𣆴𣆵𣆶𣆷𣆸𣆹𣆺𣆻𣆼𣆽𣆾𣆿𣇀𣇁𣇂𣇃𣇄𣇅𣇆𣇇𣇈𣇉𣇊𣇋𣇌𣇍𣇎𣇏𣇐𣇑𣇒𣇓𣇔𣇕𣇖𣇗𣇘𣇙𣇚𣇛𣇜𣇝𣇞𣇟𣇠𣇡𣌷𣌸𣌹𣌺𣍨𣍱𣍲𣍳𣍴𣍵𣍶𣑿𣒀𣒁𣒂𣒃𣒄𣒅𣒆𣒇𣒈𣒉𣒊𣒋𣒌𣒍𣒎𣒏𣒐𣒑𣒒𣒓𣒔𣒕𣒖𣒗𣒘𣒙𣒚𣒛𣒜𣒝𣒞𣒟𣒠𣒡𣒢𣒣𣒤𣒥𣒦𣒧𣒨𣒩𣒪𣒫𣒬𣒭𣒮𣒯𣒰𣒱𣒲𣒳𣒴𣒵𣒶𣒷𣒸𣒹𣒺𣒻𣒼𣒽𣒾𣒿𣓀𣢺𣢻𣢼𣢽𣢾𣢿𣣀𣣁𣣂𣣃𣣄𣣅𣣆𣣇𣥳𣥴𣥵𣥶𣥷𣥸𣨅𣨆𣨇𣨈𣨉𣨊𣨋𣨌𣨍𣨎𣨏𣨐𣨑𣨒𣨓𣨔𣨕𣪋𣪌𣪍𣪎𣪏𣪐𣪑𣪒𣪓𣪔𣪕𣪖𣪗𣪘𣫵𣫶𣫷𣫸𣬋𣬌𣭱𣭲𣭳𣭴𣭵𣭶𣭷𣭸𣭹𣭺𣭻𣭼𣭽𣭾𣭿𣮀𣮁𣮂𣮃𣮄𣮅𣮆𣮇𣱋𣱌𣱍𣱎𣱣𣴞𣴟𣴠𣴡𣴢𣴣𣴤𣴥𣴦𣴧𣴨𣴩𣴪𣴫𣴬𣴭𣴮𣴯𣴰𣴱𣴲𣴳𣴴𣴵𣴶𣴷𣴸𣴹𣴺𣴻𣴼𣴽𣴾𣴿𣵀𣵁𣵂𣵃𣵄𣵅𣵆𣵇𣵈𣵉𣵊𣵋𣵌𣵍𣵎𣵏𣵐𣵑𣵒𣵓𣵔𣵕𣵖𣵗𣵘𣵙𣵚𣵛𣵜𣵝𣵞𣵟𣵠𣵡𣵢𣵣𣵤𣵥𣵦𣵧𣵨𣵩𣵪𣵫𣵬𣵭𣵮𣵯𣵰𣵱𣵲𣵳𣵴𣵵𣵶𣷚𤈥𤈦𤈧𤈨𤈩𤈪𤈫𤈬𤈭𤈮𤈯𤈰𤈱𤈲𤈳𤈴𤈵𤈶𤈷𤈸𤈹𤈺𤈻𤈼𤈽𤈾𤈿𤉀𤉁𤉂𤉃𤉄𤉅𤉆𤉇𤉈𤉉𤉊𤉋𤉌𤉍𤉎𤉏𤉐𤉑𤉒𤉓𤉔𤉕𤉖𤉗𤉘𤉙𤉚𤉛𤉜𤉝𤉞𤉟𤉠𤉡𤋳𤔐𤔑𤔒𤔓𤕕𤕢𤕻𤕼𤕽𤕾𤕿𤖀𤖁𤖂𤖃𤗀𤗁𤗂𤗃𤗄𤗅𤗆𤘊𤘋𤙛𤙜𤙝𤙞𤙟𤙠𤙡𤙢𤙣𤙤𤙥𤙦𤙧𤙨𤙩𤙪𤙫𤙬𤙭𤙮𤝵𤞙𤞚𤞛𤞜𤞝𤞞𤞟𤞠𤞡𤞢𤞤𤞥𤞦𤞧𤞨𤞩𤞪𤞫𤞬𤞭𤞮𤞯𤞰𤞱𤞲𤞳𤞴𤞵𤞶𤞷𤞸𤞹𤞺𤞻𤞼𤞽𤞾𤞿𤟀𤟁𤟂𤤵𤤶𤤷𤤸𤤹𤤺𤤻𤤼𤤽𤤾𤤿𤥀𤥁𤥂𤥃𤥄𤥅𤥆𤥇𤥈𤥉𤥊𤥋𤥌𤥍𤥎𤥏𤥐𤥑𤥒𤥓𤥔𤥕𤫵𤫶𤫷𤫸𤫹𤬾𤬿𤭀𤭁𤭂𤭃𤭄𤭅𤭆𤭇𤭈𤭉𤭊𤭋𤯠𤯡𤯢𤯣𤯤𤯥𤰈𤱥𤱦𤱧𤱨𤱩𤱪𤱫𤱬𤱭𤱮𤱯𤱰𤱱𤱲𤱳𤱴𤱵𤱶𤱷𤱸𤱹𤱺𤵷𤵸𤵹𤵺𤵻𤵼𤵽𤵾𤵿𤶀𤶁𤶂𤶃𤶄𤶅𤶆𤶇𤶈𤶉𤶊𤶋𤶌𤶍𤶎𤶏𤶐𤶑𤶒𤶓𤶔𤼬𤼭𤼮𤽥𤽦𤽧𤽨𤽩𤽪𤽫𤿟𤿠𤿡𤿢𤿣𤿤𤿥𤿦𥁞𥁟𥁠𥁡𥁢𥁣𥁤𥁥𥁦𥁧𥁨𥁩𥁪𥅚𥅛𥅜𥅝𥅞𥅟𥅠𥅡𥅢𥅣𥅤𥅥𥅦𥅧𥅨𥅩𥅪𥅫𥅬𥅭𥅮𥅯𥅰𥅱𥅲𥅳𥅴𥅵𥅶𥅷𥅸𥅹𥅺𥅻𥅼𥅽𥅾𥅿𥆀𥆁𥆂𥆃𥆄𥆅𥆆𥆇𥆈𥆉𥍧𥍨𥍩𥎹𥎺𥎻𥎼𥎽𥎾𥎿𥏀𥏁𥏂𥏃𥏄𥏅𥏆𥏇𥏈𥏉𥏊𥏋𥏌𥏍𥑳𥑴𥑵𥑶𥑷𥑸𥑹𥑺𥑻𥑼𥑽𥑾𥑿𥒀𥒁𥒂𥒃𥒄𥒅𥒆𥒇𥒈𥒉𥒊𥒋𥒌𥒍𥒎𥒏𥒐𥒑𥒒𥒓𥒔𥒕𥒖𥒗𥒘𥒙𥒚𥒛𥒜𥒝𥒞𥒟𥒠𥒡𥒢𥒣𥒤𥒥𥒦𥒧𥒨𥒩𥙎𥙏𥙐𥙑𥙒𥙓𥙔𥙕𥙖𥙗𥙘𥙙𥙚𥙛𥙜𥙝𥙞𥙟𥙠𥙡𥙢𥙣𥙤𥙥𥙦𥙧𥙨𥙩𥙪𥜽𥞘𥞙𥞚𥞛𥞜𥞝𥞞𥞟𥞠𥞡𥞢𥞣𥞤𥞥𥞦𥞧𥞨𥞩𥞪𥞫𥞬𥞭𥞮𥞯𥞰𥞱𥟅𥥠𥥡𥥢𥥣𥥤𥥥𥥦𥥧𥥨𥥩𥥪𥥫𥥬𥥭𥥮𥥯𥥰𥥱𥥲𥥳𥥴𥥵𥩱𥩲𥩳𥩴𥩵𥩶𥩷𥩸𥩹𥩺𥩻𥩼𥩽𥬌𥬍𥬎𥬏𥬐𥬑𥬒𥬓𥬔𥬕𥬖𥬗𥬘𥬙𥬚𥬛𥬜𥬝𥬞𥬟𥬠𥬡𥬢𥬣𥬤𥬥𥬦𥬧𥬨𥬩𥬿𥹁𥹂𥹃𥹄𥹅𥹆𥹇𥹈𥹉𥹊𥹋𥹌𥹍𥹎𥹏𥹐𥹑𥹒𥹓𥹔𥹕𥹖𥹘𥹙𥹱𥿃𥿄𥿅𥿆𥿇𥿈𥿉𥿊𥿋𥿌𥿍𥿎𥿏𥿐𥿑𥿒𥿓𥿔𥿕𥿖𥿗𥿘𥿙𥿚𥿛𥿜𥿝𥿞𥿟𥿠𥿡𥿢𥿣𥿤𥿥𦈩𦈪𦈫𦈬𦈭𦈮𦊎𦊏𦊐𦊑𦊒𦊓𦊔𦊕𦊖𦊗𦊘𦊙𦊚𦊛𦊜𦊝𦊞𦊟𦊠𦊡𦊢𦊣𦊥𦊦𦊧𦊨𦊩𦊳𦍥𦍦𦍧𦍨𦍩𦍪𦍫𦍬𦍭𦍯𦍰𦍱𦍲𦍳𦍴𦍵𦍶𦍷𦍸𦐕𦐖𦐗𦐘𦐙𦐚𦐛𦐜𦐝𦐞𦐟𦐠𦐡𦐢𦒺𦒻𦒼𦒽𦒾𦒿𦓓𦓬𦓭𦓮𦕐𦕑𦕒𦕓𦕔𦕕𦕖𦕗𦕘𦕙𦕚𦕛𦕜𦕝𦕞𦕟𦘕𦘖𦘗𦙪𦙫𦙬𦙭𦙮𦙯𦙰𦙱𦙲𦙳𦙴𦙵𦙶𦙷𦙸𦙹𦙺𦙻𦙼𦙽𦙾𦙿𦚀𦚁𦚂𦚃𦚄𦚅𦚆𦚇𦚈𦚉𦚊𦚋𦚌𦚍𦚎𦚏𦚐𦚑𦚒𦚓𦚔𦚕𦚖𦚗𦚘𦚙𦚚𦚛𦚜𦣤𦣥𦤌𦤍𦤎𦤏𦤻𦤼𦤽𦤾𦥥𦥦𦥨𦥩𦥪𦥫𦥬𦧑𦧒𦧓𦧔𦨡𦨢𦨣𦨤𦨥𦨦𦨧𦨨𦨩𦨪𦨫𦨬𦨭𦨮𦫌𦫍𦫔𦫕𦫖𦫗𦫘𦫙𦬷𦬸𦬹𦬺𦬻𦬼𦬽𦬾𦬿𦭀𦭁𦭂𦭃𦭄𦭅𦭆𦭇𦭈𦭉𦭊𦭋𦭌𦭍𦭎𦭏𦭐𦭑𦭒𦭓𦭔𦭕𦭖𦭗𦭘𦭙𦭚𦭛𦭜𦭝𦭞𦭟𦭠𦭡𦭢𦭣𦭤𦭥𦭦𦭧𦭨𦭩𦭪𦭫𦭬𧆣𧆤𧆥𧆦𧆧𧆨𧆩𧆪𧆫𧆬𧆭𧆮𧆯𧆰𧉞𧉟𧉠𧉡𧉢𧉣𧉤𧉥𧉦𧉧𧉨𧉩𧉪𧉫𧉬𧉭𧉮𧉯𧉰𧉱𧉲𧉳𧉴𧉵𧉶𧉷𧉸𧉹𧉺𧉻𧉼𧉽𧉾𧉿𧊀𧊁𧊂𧊃𧊄𧊅𧊆𧊇𧊈𧊉𧊊𧊋𧊌𧊍𧊎𧖰𧖱𧖲𧗪𧘽𧘿𧙀𧙁𧙂𧙃𧙄𧙅𧙆𧙇𧙈𧙉𧙊𧙋𧙌𧙍𧙎𧙏𧙐𧙑𧙒𧙓𧙔𧙕𧙖𧙗𧙘𧙙𧙚𧙛𧙜𧙝𧟪𧟫𧟬𧠎𧠏𧠐𧠑𧠒𧠓𧠔𧠕𧠖𧠗𧠘𧠙𧠚𧠛𧢻𧢼𧢽𧢾𧢿𧣀𧣁𧣂𧣃𧣄𧣅𧣆𧣇𧣈𧣉𧣊𧣋𧣌𧣍𧣎𧣏𧣐𧥮𧥯𧥰𧥱𧥲𧥳𧥴𧥵𧥶𧥷𧥸𧥹𧥺𧥻𧥼𧥽𧥾𧥿𧦀𧦁𧦂𧦃𧦄𧦅𧦆𧦇𧦈𧦉𧦊𧦋𧦌𧦍𧦎𧦏𧦐𧦑𧦒𧦓𧦔𧦕𧦖𧦗𧦘𧦙𧦚𧦛𧮯𧮰𧮱𧮲𧯞𧯟𧰮𧰯𧰰𧰱𧰲𧰳𧰴𧲤𧲥𧲦𧲧𧲨𧲩𧲪𧲫𧴳𧴴𧴵𧴶𧴷𧴸𧴹𧴺𧴻𧴼𧴽𧴾𧴿𧵀𧵁𧵂𧵃𧵄𧵅𧵆𧵇𧵈𧹛𧹜𧺝𧺞𧺟𧺠𧺡𧺢𧺣𧺤𧺥𧺦𧺧𧺨𧺩𧺪𧺫𧺬𧺭𧺮𧺯𧺰𧺱𧺲𧺳𧺴𧺵𧿒𧿓𧿔𧿕𧿖𧿗𧿘𧿙𧿚𧿛𧿜𧿝𧿞𧿟𧿠𧿡𧿢𧿣𧿤𧿥𧿦𧿧𧿨𧿩𧿪𧿫𧿬𧿭𧿮𧿯𧿰𧿱𨈘𨈙𨈚𨈛𨈜𨈝𨈞𨈟𨈠𨈡𨈢𨈣𨈤𨈥𨈦𨈧𨈨𨊳𨊴𨊵𨊶𨊷𨊸𨊹𨊺𨊻𨊼𨊽𨊾𨊿𨋀𨋁𨋂𨋃𨋄𨋅𨋆𨋇𨋈𨋉𨋊𨋋𨋌𨋍𨐏𨐐𨐑𨑢𨑣𨑤𨑥𨑦𨑧𨑨𨑩𨑪𨑫𨑬𨑭𨑮𨑯𨑰𨑱𨑲𨑳𨑴𨑵𨑶𨑷𨑸𨑹𨑺𨑻𨑼𨑽𨑾𨑿𨒀𨒁𨙶𨙷𨙸𨙹𨙺𨙻𨙼𨙽𨙾𨙿𨚀𨚁𨚂𨚃𨚄𨚅𨚆𨚇𨚈𨚉𨚊𨚋𨚌𨚍𨚎𨚏𨚐𨚑𨚒𨟴𨟵𨟶𨟷𨟸𨟹𨟺𨟻𨟼𨟽𨟾𨟿𨠀𨠁𨠂𨠃𨠄𨠅𨠆𨠇𨠈𨠉𨠊𨤐𨤑𨤢𨤥𨥂𨥃𨥄𨥅𨥆𨥇𨥈𨥉𨳐𨳑𨳒𨳓𨳔𨳕𨳖𨸖𨸗𨸘𨸙𨾈𨾉𨾊𨾋𨾌𨾍𨾎𨾏𨾐𨾑𩁹𩁺𩁻𩁼𩁽𩁾𩁿𩂀𩂁𩇕𩇩𩇪𩇫𩇬𩉛𩉜𩑌𩑍𩑎𩑏𩖘𩖙𩚄𩚅𩚆𩠑𩠒𩡧𩡨𩵋𪡏𫝷𫶩𬆖𬎨𬑔",
+      12: "㐤㑳㑴㑵㑶㑷㑸㑹㑺㒽㓃㓔㓕㓷㓸㓹㓺㓻㔡㔩㔸㕎㕠㖶㖷㖸㖹㖺㖻㖼㖽㖾㖿㗀㗁㗂㗃㗄㗅㗆㗇㗈㗉㗊㗋㗌㗍㗎㗏㗐㗑㙎㙏㙐㙑㙒㙓㙔㙕㙖㙗㙘㚃㚊㚟㛮㛯㛰㛱㛲㛳㛴㛵㛶㛷㛸㛹㛺㛻㛼㛽㛾㛿㜀㜁㜂㜃㜄㝄㝢㝣㝷㝹㞇㞈㞚㞛㟦㟧㟨㟩㟪㟫㟬㟭㟮㟯㠭㡏㡐㡑㡒㡓㡔㡕㡖㡫㡬㢍㢎㢏㢐㢽㢾㢿㣏㣐㣪㣫㣬㣭㣮㤾㤿㥀㥁㥂㥃㥄㥅㥆㥇㥈㥉㥊㥋㥌㥍㥎㥏㥐㥑㥒㥓㥔㥕㥖㥗㥘㥙㦸㧹㧺㧻㧼㧽㧾㧿㨀㨁㨂㨃㨄㨅㨆㨇㨈㩾㪏㪐㪑㪒㪓㪔㪕㪖㪗㪘㪙㪚㪸㫀㫍㫵㫶㫷㫸㫹㫺㫻㫼㫽㫾㫿㬀㬸㭶㭸㭹㭺㭻㭼㭽㭾㭿㮀㮁㮂㮃㮄㮅㮆㮇㮈㮉㮊㰲㰳㰴㰵㰶㰸㱕㱖㱤㱥㱦㱧㱨㱩㲁㲂㲃㲛㲜㲝㲞㳴㳵㳶㳷㳸㳹㳺㳻㳼㳽㳾㳿㴀㴁㴂㴃㴄㴅㴆㴇㴈㴉㴊㴋㴌㴍㴎㷂㷃㷄㷅㷆㷇㷈㷉㷊㷋㷌㷍㸜㹁㹂㹃㹹㹺㹻㹼㹽㹾㹿㺀㻉㻊㻋㻌㻍㻎㻏㻐㼏㼧㼨㼩㼪㽒㽟㽠㾓㾔㾕㾖㾗㾘㾙㾚㾛㾜㾝㾞㾟㾠㾡㿱䀃䀯䀰䀱䀲䀳䀴䀵䀶䀷䀸䀹䀺䀻䀼䀽䀾䀿䁀䂓䂰䂱䂲䂳䂴䂵䂶䄇䄈䄉䄊䅋䅌䅍䅎䅏䅐䅑䅒䅓䆡䆢䆣䆤䆥䇌䇍䇧䇨䇩䇪䇫䇬䇭䇮䇯䇰䇱䇲䇳䇴䊁䊂䊃䊄䊅䊆䋕䋖䋗䋘䋙䋚䋛䋜䋝䋞䍊䍘䍮䍯䍰䎇䎈䎉䎊䎜䎝䎞䎷䏦䏧䏨䏩䏪䏫䏬䏭䏮䑪䑫䑬䑭䑮䒰䒱䒲䒳䒴䒵䒶䒷䒸䒹䒺䒻䒼䒽䒾䒿䓀䓁䖐䖑䖭䖮䖯䖰䖱䖲䖳䖴䖵䘖䘨䘩䘪䘫䘬䘭䘮䙵䙶䙼䙽䙾䙿䛄䛅䛆䛇䛈䛉䛊䛋䛌䛍䛎䛏䛐䛑䛒䛓䜬䜭䜵䝚䝛䝩䝪䝫䝬䝭䝮䝯䞝䞞䞟䞠䞡䞢䞣䞤䟟䟠䟡䟢䟣䟤䟥䟦䟧䟨䟩䟪䟫䟬䟭䠲䠳䠴䠵䠶䡏䡐䡑䡒䢐䢑䢸䢹䢺䣮䣯䣰䣱䣲䣳䤝䤞䤟䤠䦎䦏䦐䦑䦼䦽䦾䦿䧀䧴䧵䧶䨌䨍䨿䩐䩑䩒䪦䪧䪨䪱䪲䫹䬣䬤䬥䭴䯇䯧䯭䯮䰲䶼亁亃亄亴亵亶傀傁傄傅傆傈傉傊傍傏傐傑傓傖傗傘備傚傟傠傡傢傤傥傦傧储傩傮傰傱傴傶傸傺傽傿僁僂僄僆僈僉僊僋兠凒凓凕凖凗凱凲凿剩割剳剴創剸剺剻剼勛勜勝勞博厥厦厨叅唾啙啫啺啻啼啾喀喂喃善喅喆喇喉喊喋喍喐喔喖喗喘喙喚喛喜喝喞喟喠喧喩喪喫喬單喯喰喱喲喳喴営喷喸喹喺喻喼喽喾喿嗀嗂嗃嗄嗈嗊嗋嗌嗍嗏嗐嗒嗔嗕嗖嗙嗛嗝嗢嗩嗲圍圎圐圔埪堕堖堗堘堚堝堟堠堡堢堤堦堪堫堯堰報場堺堼堽堾塀塁塂塄塅塆塇塉塍塎塏塓塕塙塛塝塣塤塥塨塯塱壹壺壻壼夡奠奣奤奥婷婹婾婿媀媁媂媅媆媇媈媉媍媐媑媒媖媘媙媚媛媠媡媣媤媧媨媪媫媭媰媱媴媵媶媷媸媹媺媻媿嫀嫄嫆嫇嫈嫊嫋嫍嫏孱孳富寏寐寒寓寕寖寘寙尊尋尞尟就尳属屟屡崴崻崾嵄嵆嵇嵈嵊嵌嵍嵏嵐嵓嵔嵖嵗嵘嵚嵛嵜嵝嵞嵣嵥嵨嵬嵱嵲巯巽帽帿幀幂幃幅幆幇幉幾庽庿廀廁廂廃廄廊弑强弻弼弽弾彭徚徤徧徨復循悲悳悶惂惐惑惒惖惗惞惠惡惣惥惧惨惩惪惫惬惭惮惯惰惱惴惶惺惻愀愉愎愒愕愜愣慨戞戟戦扉捦捪捬捳捴捶捹捾捿掆掋掌掓掕掚掣掦掳掴掵掶掷掸掹掺掻掼揀揆揉揍揖揣揩揪揭揹摒敞敟敠敡敢散敦敩敭斐斑斯旑晫晭普景晰晳晴晵晶晷智晽晾晿暁暂暃暑暫曾替最朂朜朝朞期棃棅棉棊棋棍棏棒棕棗棘棙棚棛棟棠棢棣棥棧棭森棲棵棹棺棻棾棿椀椁椂椃椅椉植椎椒椖椘椙椚椛検椝椞椟椠椡椢椣椤椦椧椨椩椫椬椭椮楮欺欽款歮歯殖殘殚殼毯毱毴毵毶氬氭氮氯涙涭涰涱涵涶涹涼淁淃淇淋淎淑淒淘淡淤淧淫淮深淳淵混淸淹添淾淿渁渂渄清渆渇済渉渊渋渌渍渎渏渐渑渒渓渔渕渖渗渙減渝渠渣渤渥渭渺渾湃湄湊湍湎湔湟湣湩湮湲溉滋為焔焙焚焜焝無焤焦焧焩焪焫焬焭焰焳焴焵然焷焸焹焻焼焽焾焿煀煮爲牌牍犀犂犃犄犇犊猄猅猆猉猍猎猐猔猕猚猟猠猡猥猩猪猴猶珳珹珻現琂球理琉琎琏琐琑琒琓琛琢琦琨琯琵琶琺瓹瓺瓼甤甥甦番畫畭畮畲畳畴疎痘痙痛痜痞痠痢痣痥痨痩痪痫登發皓皔皖皳皴盙盛盜着睂睃睈睉睏睐睑矟短硝硟硡硣硦硧硬硯硲硳硴硵硶硷祦祱祵祶祷祸禄禼秿稀稁稅稇稈稉程稍税窖窗窘窚窛窜窝竢竣童竧笿筁筂筃筆等筋筍筏筐筑筒筓答筕策筗筙筚筛筜筝粟粠粤粥粦粧粩粪粫粬粭絍結絕絗絙絚絝絞絠絡絢絤絥給絨絬絮絰統絲絳絴絵絶絷罀羡翓翔翕翖翗翘翙翚耊耋耠聎聏聐聑聒聓联聠肅胔胮胶胷胾胿脃脄脇脋脌脍脎脏脐脑脒脓脔脹脺脽脾腃腆腇腊腋腌腍腎腏腑腒腓腔腕腴臦臮臯臰臵臶臷臸臹舃舄舒舜舼舽舾舿艵茒茗茘茚茜茟茡茮茰茵茻茽荆荕荗荘荙荚荛荜荝荞荟荠荡荢荣荤荥荦荧荨荩荪荬荭荮药莿菀菂菃菄菅菆菇菈菉菋菎菏菑菔菕菖菗菘菛菝菞菟菠菡菢菣菤菥菧菨菪菫菬菮菰菳菴菵菶菸菹菺菻菼菽菾菿萁萃萄萆萇萉萋萏萐萑萒萓萛萣萸虛虝蚈蛐蛑蛒蛓蛔蛕蛗蛘蛙蛚蛛蛜蛝蛞蛟蛠蛡蛢蛣蛤蛥蛦蛧蛨蛩蛪蛫蛬蛭蛮蛯蛰蛱蛲蛳蛴衆衇衈衉衕衖街衘袯袱袲袳袴袵袶袷袸袹袺袻袼袽袾袿裀裁裂裃裄装裆裇裈裉裗裝褁覃覄覕視覗覘覚觚觛觝觞訴訵訶訷訸訹診註証訽詀詁詂詃詄詅詆詇詈詉詊詋詌詍詎詏詐詑詒詓詔評詖詗詘詙詚詛詜詝詞詟詠豞豟豠象豾豿貀貁貂貃貯貰貱貳貴貵貶買貸貹貺費貼貽貾貿賀賁趀趁趂趃趄超趆趇趈趉越趋跅跆跇跈跉跊跋跌跍跎跏跑跒跓跔跕跖跗跘跙跚跛跜距跞践躰軤軥軦軧軨軩軪軫軬軮軯軰軱軲軳軴軵軶軷軸軹軺軻軼軽辜辝迮述迳迴迵迶迸迺迻迼迾迿逄逅逇逈邭邮邱邵邷邸邹邺邻郹郻郼郾郿鄀鄁鄂鄃鄄鄅鄆鄇鄈鄬酟酠酡酢酣酤酥释量釽釾釿鈀鈁鈂鈃鈄鈅鈆鈇鈈鈉鈊鈋鈌鈍鈎鈏鈐鈑鈒鈓鈔鈕鈖鈗鈘鈙鈚鈛鈜鈝鈞鈟鈠鈡鈢鈣鈤鈥鈦鈧鈨鈩鈪鈫鈬镻開閌閍閎閏閐閑閒間閔閕閖閗阥阦阧阩阫阮防阳阴阵阶陲陾隀隃隄隇隈隉隋隍雁雂雃雄雅集雇雈雬雭雮雯雰雱雲雳靓靔靟靫靬靭靮靯靰靱韌項順頇須頉颩颪飦飧飨飩飪飫飭飯飲馭馮骩髠鳦黃黄黍黑黒黹鿃﨑𠁆𠁇𠁈𠁉𠁊𠁋𠁲𠁴𠁵𠃃𠃄𠄛𠄻𠅨𠅩𠅪𠅫𠅬𠅭𠅮𠅯𠅰𠅱𠅲𠋭𠋮𠋯𠋰𠋱𠋲𠋳𠋴𠋵𠋶𠋷𠋸𠋹𠋺𠋻𠋼𠋽𠋾𠋿𠌀𠌁𠌂𠌃𠌄𠌅𠌆𠌇𠌈𠌉𠌊𠌋𠌌𠌍𠌎𠌏𠌐𠌑𠌒𠌓𠌔𠌕𠌖𠌗𠌘𠌙𠌚𠌛𠌜𠌝𠌞𠌟𠌠𠌡𠌢𠌣𠌤𠌥𠌦𠌧𠌨𠌩𠒞𠒟𠒠𠒡𠒢𠒣𠓲𠓳𠔞𠔟𠔠𠔡𠔢𠔣𠔤𠔥𠔦𠔧𠕣𠕤𠕥𠖔𠖕𠖖𠖗𠖘𠖙𠗱𠗲𠗳𠗴𠗵𠗶𠗷𠗸𠗹𠙟𠙠𠙡𠙢𠙣𠚘𠝿𠞀𠞁𠞂𠞃𠞄𠞅𠞆𠞇𠞈𠞉𠞊𠞋𠞌𠞍𠞎𠞏𠞐𠞑𠞒𠞓𠞔𠞕𠞖𠞗𠞘𠞙𠞚𠞛𠞜𠞝𠞞𠞟𠞠𠞡𠞢𠞣𠞤𠢅𠢆𠢇𠢈𠢉𠢊𠢋𠢌𠢍𠢎𠢏𠢐𠢑𠢒𠣵𠣶𠣷𠤣𠤤𠥐𠥑𠥒𠥓𠥔𠥕𠦰𠦱𠦲𠦳𠨀𠨁𠨂𠨃𠨄𠨟𠨠𠨡𠪇𠪈𠪉𠪊𠪋𠪌𠪍𠪎𠪏𠪐𠫿𠬀𠬁𠬂𠬃𠬄𠬅𠭥𠭦𠭧𠭨𠭩𠭪𠭫𠭬𠭭𠭮𠶷𠶸𠶹𠶺𠶻𠶼𠶽𠶾𠶿𠷀𠷁𠷂𠷃𠷄𠷅𠷆𠷇𠷈𠷉𠷊𠷋𠷌𠷍𠷎𠷏𠷐𠷑𠷒𠷓𠷔𠷕𠷖𠷗𠷘𠷙𠷚𠷛𠷜𠷝𠷞𠷟𠷠𠷡𠷣𠷤𠷥𠷦𠷧𠷨𠷩𠷪𠷫𠷬𠷭𠷮𠷯𠷰𠷱𠷲𠷳𠷴𠷵𠷶𠷷𠷸𠷹𠷺𠷻𠷼𠷽𠷾𠷿𠸀𠸁𠸂𠸃𠸄𠸅𠸆𠸇𠸈𠸉𠸊𠸋𠸌𠸍𠸎𠸏𠸐𠸑𠸒𠸓𠸔𠸕𠸖𠸗𠸘𠸙𠸚𠸛𠸜𠸝𠸞𠸟𠸠𠸡𠸢𠸣𠸤𠸥𠸦𠸧𠸨𠸩𠸪𠸫𠸬𠸭𠸮𠸯𠸰𠸱𠸲𠸳𠸴𠸵𠸻𠸼𠸽𠸾𡇼𡇽𡇾𡇿𡈁𡈂𡈃𡈄𡈅𡈆𡈇𡈈𡈉𡍤𡍥𡍦𡍧𡍨𡍩𡍪𡍫𡍬𡍭𡍮𡍯𡍰𡍱𡍲𡍳𡍴𡍵𡍶𡍷𡍸𡍹𡍺𡍻𡍼𡍽𡍾𡍿𡎀𡎁𡎂𡎃𡎄𡎅𡎆𡎇𡎈𡎉𡎊𡎋𡎌𡎍𡎎𡎏𡎐𡎑𡎒𡎓𡎔𡎕𡎖𡎗𡎘𡎙𡎚𡎛𡎜𡎝𡎞𡎟𡎠𡎡𡎢𡎣𡎤𡎥𡎦𡎧𡎨𡎩𡎪𡎫𡎬𡎭𡔮𡔯𡔱𡕭𡖦𡖧𡖨𡖩𡖪𡖫𡖬𡖭𡖮𡖰𡙇𡙈𡙉𡙊𡙋𡙌𡙍𡙎𡙏𡙐𡙑𡙒𡙓𡙔𡙕𡙖𡙗𡙘𡙙𡙚𡞜𡞝𡞞𡞟𡞠𡞡𡞢𡞣𡞤𡞥𡞦𡞧𡞨𡞩𡞪𡞫𡞬𡞭𡞮𡞯𡞰𡞱𡞲𡞳𡞴𡞵𡞶𡞷𡞸𡞹𡞺𡞻𡞼𡞽𡞾𡞿𡟀𡟁𡟂𡟃𡟄𡟅𡟆𡟇𡟈𡟉𡟊𡟋𡟌𡟍𡟎𡟏𡟐𡟑𡟒𡟓𡟔𡟕𡟖𡟗𡟘𡟙𡟚𡟛𡟜𡟝𡟞𡟟𡟠𡟡𡟢𡟣𡟤𡟥𡟦𡟧𡠣𡥶𡥷𡥸𡥹𡥺𡥻𡥼𡥽𡥾𡥿𡦀𡦁𡦂𡨽𡨾𡨿𡩀𡩁𡩂𡩃𡩄𡩅𡩆𡩇𡩈𡩉𡩊𡩋𡩌𡩍𡩎𡩏𡩐𡩑𡩒𡩓𡩔𡩕𡩖𡩗𡩘𡩙𡩚𡩛𡩜𡩝𡩞𡬳𡬴𡬵𡬶𡬷𡬸𡮎𡮏𡮐𡮑𡮒𡮓𡮔𡮕𡮖𡮗𡯹𡯺𡯻𡯼𡯽𡯾𡯿𡰀𡰁𡰂𡲔𡲕𡲖𡲗𡲘𡲙𡲚𡲛𡲜𡲝𡲞𡲟𡲠𡲡𡲢𡲣𡲤𡲥𡲦𡲧𡲨𡲩𡲪𡲫𡴝𡴞𡴟𡴠𡴡𡴢𡴣𡹪𡹫𡹬𡹭𡹮𡹯𡹰𡹱𡹲𡹳𡹴𡹵𡹶𡹷𡹸𡹹𡹺𡹻𡹼𡹽𡹾𡹿𡺀𡺁𡺂𡺃𡺄𡺅𡺆𡺇𡺈𡺉𡺊𡺋𡺌𡺍𡺎𡺏𡺐𡺑𡺒𡺓𡺔𡺕𡺖𡺗𡺘𡺙𡺚𡺛𡺜𡺝𡺞𡺟𡺠𡺡𡺢𡺣𡺤𡺥𡺦𡺧𡺨𡺩𢀁𢀤𢀥𢁅𢁆𢁇𢁈𢁉𢃫𢃬𢃭𢃮𢃯𢃰𢃱𢃲𢃳𢃴𢃵𢃶𢃷𢃸𢃹𢃺𢃻𢃼𢃽𢃾𢃿𢄀𢄁𢄂𢄃𢄄𢄅𢄆𢄇𢄈𢄉𢆛𢆜𢆝𢇊𢉛𢉜𢉝𢉞𢉟𢉠𢉡𢉢𢉣𢉤𢉥𢉦𢉧𢉨𢉩𢉪𢉫𢉬𢉭𢉮𢉯𢉰𢉱𢉲𢉳𢉴𢉵𢉶𢉷𢉸𢉹𢉺𢉻𢉼𢉽𢉾𢌨𢌩𢌪𢍚𢍛𢍜𢍝𢍞𢍟𢍠𢍡𢎎𢐀𢐁𢐂𢐃𢐄𢐅𢐆𢐇𢐈𢐉𢑢𢑣𢑤𢒞𢒟𢒠𢒡𢒢𢒣𢔟𢔠𢔡𢔢𢔣𢔤𢔥𢔦𢔧𢔨𢔩𢔪𢔫𢔬𢔭𢔮𢔯𢔰𢔱𢛀𢛁𢛂𢛃𢛄𢛅𢛆𢛇𢛈𢛉𢛊𢛋𢛌𢛍𢛎𢛏𢛐𢛑𢛒𢛓𢛔𢛕𢛖𢛗𢛘𢛙𢛚𢛛𢛜𢛝𢛞𢛟𢛠𢛡𢛢𢛣𢛤𢛥𢛦𢛧𢛨𢛩𢛪𢛫𢛬𢛭𢛮𢛯𢛰𢛱𢛲𢛳𢛴𢛵𢛶𢛷𢛸𢛹𢛺𢛻𢛼𢛽𢛾𢛿𢜀𢜁𢜂𢜃𢜄𢜅𢜆𢜇𢜈𢜉𢜊𢜋𢜌𢜍𢜎𢜏𢜐𢜑𢜒𢜓𢜔𢜕𢜖𢜗𢜘𢜙𢜚𢜛𢜜𢜝𢜞𢜟𢜠𢜡𢜢𢜣𢜤𢜥𢜦𢜧𢧈𢧉𢧊𢧋𢧌𢧍𢧎𢧏𢧐𢧑𢧒𢧓𢩑𢩒𢩓𢩔𢩕𢮁𢮂𢮃𢮄𢮅𢮆𢮇𢮈𢮉𢮊𢮋𢮌𢮍𢮎𢮏𢮐𢮑𢮒𢮓𢮔𢮕𢮖𢮗𢮘𢮙𢮚𢮛𢮜𢮝𢮞𢮟𢮠𢮡𢮢𢮣𢮤𢮥𢮦𢮧𢮨𢮩𢮪𢮫𢮬𢮭𢮮𢮯𢮰𢮱𢮲𢮳𢮴𢮵𢮶𢮷𢮸𢮹𢮺𢮻𢮼𢮽𢮾𢮿𢯀𢯁𢯂𢯃𢯄𢯅𢯆𢯇𢯈𢯉𢯊𢯋𢯌𢯍𢯎𢯏𢯐𢯑𢯒𢯓𢯔𢯕𢯖𢯗𢯘𢯙𢯚𢯛𢯜𢯝𢯞𢯟𢯠𢯡𢯢𢯣𢯤𢯥𢯦𢯧𢯨𢻎𢻏𢻐𢻑𢻒𢻓𢻔𢽚𢽛𢽝𢽞𢽟𢽠𢽡𢽢𢽣𢽤𢽥𢽦𢽧𢽨𢽩𢽪𢽫𢽬𢽭𢽮𢽯𢽰𢽱𢽲𢽳𢽴𢽵𢽶𢽸𢽹𢽺𢽻𢽼𢽽𢽾𢾣𣁔𣁕𣁖𣁼𣁽𣁾𣁿𣂀𣂡𣂢𣂣𣂤𣂥𣂦𣂧𣂨𣂩𣂪𣂫𣂬𣂭𣃼𣃽𣃾𣃿𣄀𣄁𣄂𣄃𣄄𣄅𣄆𣄇𣄴𣄵𣇢𣇣𣇤𣇥𣇦𣇧𣇨𣇩𣇪𣇫𣇬𣇭𣇮𣇯𣇰𣇱𣇲𣇳𣇴𣇵𣇶𣇷𣇸𣇹𣇺𣇻𣇼𣇽𣇾𣇿𣈀𣈁𣈂𣈃𣈄𣈅𣈆𣈇𣈈𣈉𣈊𣈋𣈌𣈍𣈎𣈏𣈐𣈑𣈒𣈓𣈔𣈕𣈖𣈗𣈘𣈙𣈚𣈛𣈜𣈝𣈞𣈟𣈠𣈡𣈢𣈣𣌻𣌼𣌽𣍯𣍰𣍷𣍸𣍹𣍺𣍻𣍼𣍽𣍾𣍿𣎀𣎁𣎂𣎃𣓁𣓂𣓃𣓄𣓅𣓆𣓇𣓈𣓉𣓊𣓋𣓌𣓍𣓎𣓏𣓐𣓑𣓒𣓓𣓔𣓕𣓖𣓗𣓘𣓙𣓚𣓛𣓜𣓝𣓞𣓟𣓠𣓡𣓢𣓣𣓤𣓥𣓦𣓧𣓨𣓩𣓪𣓫𣓬𣓭𣓮𣓯𣓰𣓱𣓲𣓳𣓴𣓵𣓶𣓷𣓸𣓹𣓺𣓻𣓼𣓽𣓾𣓿𣔀𣔁𣔂𣔃𣔄𣔅𣔆𣔇𣔈𣔉𣔊𣔋𣔌𣔍𣔎𣔏𣔐𣔑𣔒𣔓𣔔𣔕𣔖𣔗𣔘𣔙𣔚𣔛𣔜𣔝𣔞𣔟𣔠𣔡𣔢𣔣𣔤𣔥𣔦𣔧𣔨𣔩𣔪𣔫𣔬𣔭𣔮𣔯𣔰𣣈𣣉𣣊𣣋𣣌𣣍𣣎𣣏𣣐𣣑𣣒𣣓𣣔𣣕𣣖𣣗𣣘𣣙𣣚𣣛𣣜𣥹𣥺𣥻𣥼𣥽𣥾𣥿𣦀𣦁𣦂𣦃𣦄𣦅𣦆𣨖𣨗𣨘𣨙𣨚𣨛𣨜𣨝𣨞𣨟𣨠𣨡𣨢𣨣𣨤𣨥𣨦𣨧𣨨𣨩𣨪𣨫𣨬𣨭𣨮𣨯𣨰𣪙𣪚𣪛𣪜𣪝𣪞𣪟𣮈𣮉𣮊𣮋𣮌𣮍𣮎𣮏𣮐𣮑𣮒𣮓𣮔𣮕𣮖𣮗𣮘𣮙𣮚𣮛𣮜𣮝𣮞𣮟𣮠𣮡𣮢𣮣𣮤𣮥𣮦𣮧𣱢𣱤𣱥𣵷𣵸𣵹𣵺𣵻𣵼𣵽𣵾𣵿𣶀𣶁𣶂𣶃𣶄𣶅𣶆𣶇𣶈𣶉𣶊𣶋𣶌𣶍𣶎𣶏𣶐𣶑𣶓𣶔𣶕𣶖𣶗𣶘𣶙𣶚𣶛𣶜𣶝𣶞𣶟𣶠𣶡𣶢𣶣𣶤𣶥𣶦𣶧𣶨𣶩𣶪𣶫𣶬𣶭𣶮𣶯𣶰𣶱𣶲𣶳𣶴𣶵𣶶𣶷𣶸𣶹𣶺𣶻𣶼𣶽𣶾𣶿𣷀𣷁𣷂𣷃𣷄𣷅𣷆𣷇𣷈𣷉𣷊𣷋𣷌𣷍𣷎𣷏𣷐𣷑𣷒𣷓𣷔𣷕𣷖𣷗𣷘𣷙𣷛𣷜𣷝𣷞𣷟𣷠𣷡𣷢𣷣𣷤𣷥𣷦𣷧𣷨𣷩𣷪𣷫𣷬𣷭𣷮𣷯𣷰𣷱𣷲𣷳𣷴𣷵𣷶𣷷𣷸𣷹𣷺𣷻𣸊𤉢𤉣𤉤𤉥𤉦𤉧𤉨𤉩𤉪𤉫𤉬𤉭𤉮𤉯𤉰𤉱𤉲𤉳𤉴𤉵𤉶𤉷𤉸𤉹𤉺𤉻𤉼𤉽𤉾𤉿𤊀𤊁𤊂𤊃𤊄𤊅𤊆𤊇𤊈𤊉𤊊𤊋𤊌𤊍𤊎𤊏𤊐𤊑𤊒𤊓𤊔𤊕𤊖𤊗𤊘𤊙𤊚𤊛𤊜𤊝𤊞𤊟𤊠𤊡𤊢𤊣𤊤𤊥𤊦𤊧𤊨𤊩𤊪𤊫𤊬𤊭𤊮𤊯𤊰𤊱𤔔𤔕𤔖𤔗𤔘𤔙𤔚𤔛𤕖𤕗𤕣𤖄𤖅𤖆𤖇𤖈𤖉𤖊𤖋𤗇𤗈𤗉𤗊𤗋𤗌𤗍𤗎𤗏𤗐𤗑𤗒𤗓𤗔𤗕𤗖𤗗𤘌𤘍𤘎𤘏𤙯𤙰𤙱𤙲𤙳𤙴𤙵𤙶𤙷𤙸𤙹𤙺𤙻𤙼𤙽𤙾𤙿𤚀𤚁𤚂𤚃𤚄𤚅𤚆𤚇𤚈𤚉𤚊𤚋𤚌𤟃𤟄𤟅𤟆𤟇𤟈𤟉𤟊𤟋𤟌𤟍𤟎𤟏𤟐𤟑𤟒𤟓𤟔𤟕𤟖𤟗𤟘𤟙𤟚𤟛𤣧𤥖𤥗𤥘𤥙𤥚𤥛𤥜𤥝𤥞𤥟𤥠𤥡𤥢𤥣𤥤𤥥𤥦𤥧𤥨𤥩𤥪𤥫𤥬𤥭𤥮𤥯𤥰𤥱𤥲𤥳𤥴𤥵𤥶𤥷𤥸𤥹𤥺𤫺𤫻𤫼𤫽𤫾𤫿𤬀𤭌𤭍𤭎𤭏𤭐𤭑𤭒𤭓𤭔𤭕𤭖𤭗𤭘𤭙𤭚𤯆𤯦𤯧𤯨𤯩𤯪𤯫𤰉𤱻𤱼𤱽𤱾𤱿𤲀𤲁𤲂𤲃𤲄𤲅𤲆𤲇𤲈𤲉𤲊𤲋𤲌𤲍𤲎𤲏𤲐𤴙𤴚𤴛𤶕𤶖𤶗𤶘𤶙𤶚𤶛𤶜𤶝𤶞𤶟𤶠𤶡𤶢𤶣𤶤𤶥𤶦𤶧𤶨𤶩𤶪𤶫𤶬𤶭𤶮𤶯𤶰𤶱𤶲𤶳𤶴𤶵𤶶𤶷𤶸𤶹𤶺𤶻𤶼𤶽𤶾𤶿𤷀𤷁𤼯𤼰𤼱𤼲𤽬𤽭𤽮𤽯𤽰𤽱𤽲𤽳𤽴𤽵𤽶𤽷𤽸𤿧𤿨𤿩𤿪𤿫𤿬𤿭𤿮𤿰𤿱𤿲𥁬𥁭𥁮𥁯𥁰𥁱𥁲𥁳𥁴𥁵𥁶𥆊𥆋𥆌𥆍𥆎𥆏𥆐𥆑𥆒𥆓𥆔𥆕𥆖𥆗𥆘𥆙𥆚𥆛𥆜𥆝𥆞𥆟𥆠𥆡𥆢𥆣𥆤𥆥𥆦𥆧𥆨𥆩𥆪𥆫𥆬𥆭𥆮𥆯𥆰𥆱𥆲𥆳𥆴𥆵𥆶𥆷𥆸𥆹𥆺𥆻𥆼𥆽𥆾𥆿𥇀𥇁𥇂𥇃𥇄𥇆𥇇𥇈𥇫𥍪𥍫𥍬𥍭𥍮𥍯𥍰𥍱𥏎𥏏𥏐𥏑𥏒𥏓𥏔𥏕𥏖𥏗𥒪𥒫𥒬𥒭𥒮𥒯𥒰𥒱𥒲𥒳𥒴𥒵𥒶𥒷𥒸𥒹𥒺𥒻𥒼𥒽𥒾𥒿𥓀𥓁𥓂𥓃𥓄𥓅𥓆𥓇𥓈𥓉𥙫𥙬𥙭𥙮𥙯𥙰𥙱𥙲𥙳𥙴𥙵𥙶𥙷𥙸𥙹𥙺𥙻𥙼𥙽𥙾𥙿𥚀𥚁𥚂𥚃𥚄𥚅𥚆𥚇𥜾𥝀𥞲𥞳𥞴𥞵𥞶𥞷𥞸𥞹𥞺𥞻𥞼𥞽𥞾𥞿𥟀𥟁𥟂𥟃𥟄𥟆𥟇𥟈𥟉𥟊𥟋𥥶𥥷𥥸𥥹𥥺𥥻𥥼𥥽𥥾𥥿𥦀𥦁𥦂𥦃𥦄𥦅𥦆𥦇𥦈𥦉𥦊𥦋𥦌𥦍𥦎𥦏𥦐𥦑𥦒𥦓𥦔𥦕𥦖𥦗𥦘𥦙𥦚𥩾𥩿𥪀𥪁𥪂𥪃𥪄𥪅𥪆𥪇𥪈𥪉𥬪𥬫𥬬𥬭𥬮𥬯𥬰𥬱𥬲𥬳𥬴𥬵𥬶𥬷𥬸𥬹𥬺𥬻𥬼𥬽𥬾𥭀𥭁𥭂𥭃𥭄𥭅𥭆𥭇𥭈𥭉𥭊𥭋𥭌𥭍𥭎𥭏𥹗𥹚𥹛𥹜𥹝𥹞𥹟𥹠𥹡𥹢𥹣𥹤𥹥𥹦𥹧𥹨𥹩𥹪𥹫𥹬𥹭𥹮𥹯𥹰𥿦𥿧𥿨𥿩𥿪𥿫𥿬𥿭𥿮𥿯𥿰𥿱𥿲𥿳𥿴𥿵𥿶𥿷𥿸𥿹𥿺𥿻𥿼𥿽𥿾𥿿𦀀𦀁𦀂𦀃𦀄𦀅𦀆𦀇𦀈𦀉𦀊𦀋𦀌𦀍𦀎𦀏𦀐𦀑𦈯𦈰𦈱𦈲𦈳𦊪𦊫𦊬𦊭𦊮𦊯𦊰𦊱𦊲𦊴𦊵𦊶𦊷𦊸𦊹𦊺𦊻𦍹𦍺𦍻𦍼𦍽𦍾𦍿𦎀𦎁𦎂𦎃𦎄𦎅𦐣𦐤𦐥𦐦𦐧𦐨𦐩𦐪𦐫𦐬𦐭𦐮𦐯𦐰𦐱𦐲𦐳𦐴𦐵𦐶𦐷𦓀𦓔𦓕𦓯𦓰𦓱𦓲𦓳𦕠𦕡𦕢𦕤𦕥𦕦𦕧𦕨𦕩𦕪𦕫𦕬𦕭𦕮𦕯𦕰𦕱𦕲𦕳𦕴𦘘𦘙𦘚𦚝𦚞𦚟𦚠𦚡𦚢𦚣𦚤𦚥𦚦𦚧𦚨𦚩𦚪𦚫𦚬𦚭𦚮𦚯𦚰𦚱𦚲𦚳𦚴𦚵𦚶𦚷𦚸𦚺𦚻𦚼𦚽𦚾𦚿𦛀𦛁𦛂𦛃𦛄𦛅𦛆𦛇𦛈𦛉𦛊𦛋𦛌𦛍𦛎𦛏𦛐𦛑𦛒𦛓𦜳𦣦𦣧𦣨𦣩𦤐𦤑𦤒𦤓𦤿𦥀𦥭𦥮𦥯𦥰𦥱𦥲𦧕𦧖𦧗𦧘𦧙𦧚𦧛𦧜𦨯𦨰𦨱𦨲𦨴𦨵𦨶𦨷𦨸𦨹𦨺𦨻𦨼𦫎𦫚𦭭𦭮𦭯𦭰𦭱𦭲𦭳𦭴𦭵𦭶𦭷𦭸𦭹𦭺𦭻𦭼𦭽𦭾𦭿𦮀𦮁𦮂𦮃𦮄𦮅𦮆𦮇𦮈𦮉𦮊𦮋𦮌𦮍𦮎𦮏𦮐𦮑𦮒𦮓𦮔𦮕𦮖𦮗𦮘𦮙𦮚𦮛𦮜𦮝𦮞𦮟𦮠𦮡𦮢𦮣𦮤𦮥𦮦𦮧𦮨𦮩𦮪𦮫𦮬𦮭𦮮𦮯𦮰𦮱𦮲𦮳𦮴𦮵𧆱𧆲𧆳𧆴𧆵𧆶𧆷𧆸𧆹𧊏𧊐𧊑𧊒𧊓𧊔𧊕𧊖𧊗𧊘𧊙𧊚𧊛𧊜𧊝𧊞𧊟𧊠𧊡𧊢𧊣𧊤𧊥𧊦𧊧𧊨𧊩𧊪𧊬𧊭𧊯𧊰𧊱𧊲𧊳𧊴𧊵𧊶𧊷𧊸𧊹𧊺𧊻𧊼𧊽𧊾𧊿𧋀𧋁𧋂𧋃𧋄𧋅𧋆𧋇𧖳𧖴𧗫𧗬𧗭𧗮𧗯𧗰𧗱𧘾𧙞𧙟𧙠𧙡𧙢𧙣𧙤𧙥𧙦𧙧𧙨𧙩𧙪𧙫𧙬𧙭𧙮𧙯𧙰𧙱𧙲𧙳𧙴𧙵𧙶𧙷𧙸𧙹𧙺𧙻𧙼𧙽𧙾𧙿𧟭𧟮𧠜𧠝𧠞𧠟𧠠𧠡𧠢𧠣𧠤𧠥𧠦𧠧𧣑𧣒𧣓𧣔𧣕𧣖𧣗𧣘𧣙𧣚𧣛𧣜𧣝𧣞𧣟𧣠𧦜𧦝𧦞𧦟𧦠𧦡𧦢𧦣𧦤𧦥𧦦𧦧𧦨𧦩𧦪𧦫𧦬𧦭𧦮𧦯𧦰𧦱𧦲𧦳𧦴𧦵𧦶𧦷𧦸𧦹𧦺𧦻𧦼𧦽𧦾𧦿𧧀𧧁𧧂𧮳𧮴𧯠𧯡𧯢𧯣𧯤𧰵𧰶𧰷𧰸𧰹𧰺𧰻𧰼𧰽𧰾𧲬𧲭𧲮𧲯𧲰𧲱𧲲𧲳𧲴𧲵𧲶𧲷𧲸𧲹𧲺𧲻𧲼𧲽𧵉𧵊𧵋𧵌𧵍𧵎𧵏𧵐𧵑𧵒𧵓𧵔𧵕𧵖𧵗𧵘𧵙𧵚𧵛𧵜𧵝𧵞𧵟𧵠𧵡𧵢𧹝𧹞𧹟𧺶𧺷𧺸𧺹𧺺𧺻𧺼𧺽𧺾𧺿𧻀𧻁𧻂𧻃𧻄𧻅𧻆𧻇𧻈𧻉𧻊𧻋𧻌𧻍𧻎𧻏𧿲𧿳𧿴𧿵𧿶𧿷𧿸𧿹𧿺𧿻𧿼𧿽𧿾𧿿𨀀𨀁𨀂𨀃𨀄𨀅𨀆𨀇𨀈𨀉𨀊𨀋𨀌𨀍𨀎𨀏𨀐𨀑𨀒𨀓𨀔𨈩𨈪𨈫𨈬𨈭𨈮𨈯𨈰𨈱𨈲𨈳𨈴𨈵𨈶𨈷𨋎𨋏𨋐𨋑𨋒𨋓𨋔𨋕𨋖𨋗𨋘𨋙𨋚𨋛𨋜𨋝𨋞𨋟𨋠𨋡𨋢𨋣𨋤𨋥𨋦𨋧𨐒𨐓𨒂𨒃𨒄𨒅𨒆𨒇𨒈𨒉𨒊𨒋𨒌𨒍𨒎𨒏𨒐𨒑𨒒𨒓𨒔𨒕𨒖𨒗𨒘𨒙𨒚𨒛𨒜𨒝𨒞𨒟𨒠𨒡𨒢𨒣𨒤𨚓𨚔𨚕𨚖𨚗𨚘𨚙𨚚𨚛𨚜𨚝𨚞𨚟𨚠𨚡𨚢𨚣𨚤𨚥𨚦𨚧𨚨𨚩𨚪𨚫𨚬𨚭𨚮𨠋𨠌𨠍𨠎𨠏𨠐𨠑𨠒𨠓𨠔𨠕𨠖𨠗𨠘𨠙𨠚𨠛𨠜𨠝𨠞𨠟𨠠𨠡𨠢𨠣𨤦𨤧𨤨𨤩𨥊𨥋𨥌𨥍𨥎𨥏𨥐𨥑𨥒𨥓𨥔𨥕𨥖𨥗𨥘𨥙𨥚𨥛𨥜𨥝𨥞𨥟𨥠𨥡𨥢𨥣𨥤𨱚𨱛𨱜𨱝𨱞𨱟𨱠𨱡𨱢𨱣𨱤𨱥𨳗𨳘𨳙𨳚𨳛𨳜𨳝𨳞𨳟𨳠𨳡𨳢𨳣𨳤𨳥𨳦𨳧𨳨𨳩𨳪𨳫𨳬𨳭𨳮𨳯𨳰𨳱𨳲𨸚𨸛𨸜𨸝𨸞𨸟𨸠𨸡𨸢𨸣𨸤𨸥𨸦𨸧𨸨𨸩𨾒𨾓𨾔𨾕𨾖𨾗𨾘𨾙𨾚𨾛𨾜𨾝𨾞𨾟𩂂𩂃𩂄𩂅𩂆𩂇𩂈𩂉𩂊𩂋𩂌𩂍𩂎𩂏𩂐𩂑𩇖𩇗𩇭𩇮𩇯𩇰𩇱𩇲𩇳𩇴𩈃𩈄𩈅𩉝𩉞𩉟𩉠𩎒𩐗𩑐𩑑𩑒𩑓𩑔𩑕𩑖𩑗𩑘𩖚𩖛𩖜𩖝𩖞𩖟𩖠𩖡𩚇𩚈𩚉𩚊𩚋𩚌𩚍𩚎𩚏𩚐𩚑𩚒𩚓𩚔𩠓𩡩𩡪𩡫𩡬𩡭𩡮𩡯𩨑𩨒𩨓𩫴𩫵𩫶𩫷𩫸𩱹𩱺𩱻𩱼𩾏𩾐𩾑𪌛𪐗𪨗𫏵𬚹",
+      13: "㐮㑻㑼㑽㑾㑿㒀㒁㒾㓖㓼㓽㔪㔲㔳㔴㔼㕏㗒㗓㗔㗕㗖㗗㗘㗙㗚㗛㗜㗝㗞㗟㗠㗡㙙㙚㙛㙜㙝㙞㙟㚠㜅㜆㜇㜈㜉㜊㜋㜌㜍㜎㜏㜐㜑㜒㜓㜔㝅㝤㝥㝦㝧㝨㞉㞊㟰㟱㟲㟳㟴㟵㟶㟷㟸㡗㡘㡙㡚㡛㢑㢦㣀㣁㣂㣯㥚㥛㥜㥝㥞㥟㥠㥡㥢㥣㥤㥥㥦㥧㥨㥩㥪㥫㦹㨉㨊㨋㨌㨍㨎㨏㨐㨑㨒㨓㨔㨕㨗㨘㪛㪜㪝㪞㪟㪱㬁㬂㬃㬄㬅㬆㬇㬈㬉㬊㬋㬌㬺㮋㮌㮍㮎㮏㮐㮑㮒㮓㮔㮕㮖㮗㮘㮙㮚㮛㮜㮝㮞㮟㮠㮡㮢㮣㰹㰺㰻㰼㰽㰾㱪㱫㱬㱭㱮㲄㲟㲠㲡㲢㲣㴏㴐㴑㴒㴓㴔㴕㴖㴗㴘㴙㴚㴛㴜㴝㴞㴟㴠㴡㴢㴣㴤㷎㷏㷐㷑㷒㷓㷔㷕㷖㷗㷘㷙㷚㷛㷜㷝㷞㸙㹅㹆㹇㹈㺁㺂㺃㺄㺅㺆㻑㻒㻓㻔㻕㻖㻗㻘㻙㻚㻛㻜㼫㼬㼭㼮㼯㼰㼱㽎㽡㽢㽣㽤㽰㾢㾣㾤㾥㾦㾧㾨㾩㿢㿲㿳䀄䀅䁁䁂䁃䁄䁅䁆䁇䁈䁉䂔䂷䂸䂹䂺䂻䂼䂽䂾䂿䃀䃁䃂䃃䃄䃅䃆䃇䄋䄌䄍䄎䄏䄐䄑䄒䅔䅕䅖䅗䅘䅙䅚䅛䅜䅝䅞䅟䆦䆧䆨䆩䇎䇏䇐䇑䇵䇶䇷䇸䇹䇺䇻䇼䇽䇾䇿䈀䊇䊈䊉䊊䊋䊌䋟䋠䋡䋢䋣䋤䋥䋦䍙䍚䍱䎋䎌䎍䎎䎤䎥䎸䎹䏋䏯䏰䏱䏲䏳䏴䏵䏶䏷䏸䏹䏺䏻䑓䑯䑰䓂䓃䓄䓅䓆䓇䓈䓉䓊䓋䓌䓍䓎䓏䓐䓑䓒䓓䓔䓖䖒䖓䖔䖕䖖䖶䖷䖸䖹䖺䖻䖼䖽䖾䘒䘯䘰䘱䘲䚀䚁䚘䚙䚚䛔䛕䛖䛗䛘䛙䛚䛛䛜䜶䝉䝰䝱䝲䞒䞥䞦䞧䞨䞩䞪䟮䟯䟰䟱䟲䟳䠷䠸䠹䠺䡓䡔䡕䡖䡗䢅䢒䢓䢔䢕䢖䢗䢘䢻䢼䢽䢾䢿䣀䣁䣂䣴䣵䣶䣷䣸䣹䤡䤢䤣䦈䦉䦒䦓䦔䧁䧂䧃䧷䧸䧹䧺䨎䩂䩃䩄䩓䩔䩕䩖䩗䩘䪏䪞䪩䪳䪴䪵䫺䫻䫼䫽䬦䬧䬨䬩䬪䭵䭶䯨䰳䲥䵝亂亷傪傫催傭傯傲傳債傷傹傻傼傾僀僃僅僇僌働兡兾兿剷剹剽剾剿募勠勡勢勣勤勥勦勧匓匯厀厁厪厫厯叠嗁嗅嗆嗇嗉嗎嗑嗓嗗嗘嗚嗜嗞嗟嗠嗡嗣嗤嗥嗦嗧嗨嗪嗫嗬嗭嗮嗯嗰嗱嗳嗴嗵圑園圓圕塃塊塋塌塐塑塒塔塖塘塚塜塞塟塠塡塢塦塧塩塪填塬塭塮塰奦奧奨媲媳媼媽媾嫁嫂嫃嫅嫉嫌嫎嫐嫑嫒嫓嫔孴寗寚寛寜寝尠尲尴嵟嵠嵡嵢嵤嵦嵧嵩嵪嵭嵮嵯嵰嵳嵴嵵嵶巰幊幋幌幍幎幏幹廅廆廇廈廉廋廌弒弿彀彁彂彙彚彮徬徭微徯徰想惷惹惽愁愂愆愇愈愌愍意愑愗愙愚愛愞感愠愡愢愤愥愦愧愩愫愮愯愲愴愶愷愾慀慄慅慆慉慊慍慏戠戡戢戣戤戥掲掿揁揅描提揑插揔揚換揞握揢揦揧揫揬揮揱援揷揸揺揻揼揽揾揿搀搁搂搃搄搅搆搉搊搋搌搎搏搐搒搓搔搕搗搘搚搛搞搟搠搡搢搣搤搥搦搧搨搪搮搯搰搳搵搶搷搹搽搾摀摁摃敫敬敮敯数斒斟新斱旓旔旕旤晸暄暅暆暇暈暉暊暋暌暍暎暏暐暒暓暔暕暖暗暘暙會朠棰椯椰椱椲椳椴椵椶椷椸椹椺椻椼椽椾椿楀楁楂楃楄楅楆楇楈楉楊楋楌楍楎楏楐楑楒楓楔楕楗楘楙楚楛楜楝楞楟楠楡楢楣楤楥楦楧楨楩楪楫楬業楯楱楲楳楴極楶楷楸楹楺楻楼楽楾楿榀榁概榃榄榅榆榇榈榉榋榌榔榘歀歁歂歃歄歅歆歇歈歰歱歲歳殛殜殾殿毀毁毂毓毷毸毹毺毻毼毽氱渘渞渡渦温渪測港渲渴渷游湂湈湌湏湐湖湗湘湙湛湧湪湬湭湯湰湵湶湺湻湼湽湾湿満溂溃溄溅溆溇溊溋溌溍溎溏溒溓溔溗溘溙溛溜溞溟溠溡溣溤溥溦溧溮溰溱溲溳溴溷溹溺溼溽溾溿滀滁滂滃滆滇滈滉滊滍滏滐滒滓滔滖滘滜滞煁煂煃煄煅煆煇煈煉煊煋煌煍煎煏煐煑煒煓煔煕煖煗煘煙煚煜煝煞煟煠煡煢煣煤煥煦照煨煩煪煫煬煭煯煰煱煲煳煴煵煶煷煸煺熙爺牃牎牏牐牑牒犌犍犎犏犐犑猤猨猫猬献猯猷猸猹猺猻猼猾猿獀獁獂獅獉獊珷琔琕琗琘琙琜琟琥琧琪琬琮琳琴琷琸琹琻琼琿瑀瑁瑂瑆瑊瑍瑎瑏瑐瑑瑒瑔瑕瑗瑙瑚瑯瓡瓽瓾瓿甁甝甞畵當畷畸畹畺痬痭痮痯痰痱痲痳痴痵痶痷痸痹痺痻痼痽痾痿瘀瘁瘂瘃瘄瘅瘆瘏瘐皗皘皙皵盝盞盟睒睓睔睕睖睗睘睙睚睛睜睝睞睟睠睡睢督睤睥睦睧睨睩睪睫睬睭睹矠矮硸硹硺硻硼硽硿碀碁碂碃碄碅碆碇碈碉碊碋碌碍碎碏碐碑碒碓碔碕碖碗碘碙碚碛碜碡碰祹祺祻祼祽祾祿禀禁禂禃禅禆禽稏稐稑稒稓稔稕稖稗稘稙稚稛稜稝稞稟稠稡稢稣稤稥窞窟窠窡窢窣窤窥窦窧竨竩竪竫筞筟筠筡筢筣筤筥筦筧筨筩筪筫筬筭筮筯筰筱筲筳筴筶筷筸筹筺筻筼筽签筿简粮粯粰粱粲粳粴粵糀絛絸絹絺絻絼絽絾絿綀綁綂綃綄綅綆綇綈綉綊綋綌綍綎綏綐綑綒經綔綕綗綘継続綛罤罩罪罫罭置署羣群羨義羪翝耢聕聖聗聘肄肆脗脜脠脦脨脪脮脱脲脳脴脵脶脷脸腥腦腫腮腰腱腳腸腹腺腿舅艁艃艆艇艈茝茣荫荰荱荲荷荹莀莂莄莅莉莊莎莑莒莓莜莟莡莫莬莱莲莳莴莵莶获莸莹莺莻莼萬萵萼葆葩葫葭葷虜虞號蛹蛻蛼蛽蛾蛿蜀蜂蜃蜆蜇蜈蜊蜏蜐蜓蜔蜕蜖蜗蜫衙裊裏裑裒裓裔裕裘裙補裟裠裡裢裣裤裥覜解觧訾詢詣詤詥試詧詨詩詪詫詬詭詮詯詰話該詳詸詹詻詼詽詾誀誅誇誈誉誊豢豣貇貈貉貊貲賂賃賄賅賆資賈賉賊賋賍賎赪跟跡跤跥跦跨跪跭路跳跶跷跸跹跺跻躱躲軭軾較輄載輊輌辞辟辠農迷迹追退送逃逆选逊逋逌逍逎逑逓途逖逘逛逜逞逡逤逥逦逧逼邼郀郂郄郆郉郊郌郍郎郏郐郑郓鄗酦酧酨酩酪酫酬酭酰酱釉鈯鈴鈵鈷鈸鈹鈻鈼鈽鈾鈿鉀鉁鉂鉃鉄鉅鉇鉉鉋鉍鉑鉕鉗鉘鉙鉚鉛鉜鉝鉟鉢鉤鉨鉩鉪鉫鉮鉱鉳鉴銏閘閙閚閝閠阷阸阻阾阿陁附际陆陇陈陉隕隘雉雊雋雍雏雴零雷雹電雼雾靕靖靳靴靵靶靹韮韴韵頊頋頌預頑頒頓颫飬飮飰飱飴飼飽飾馚馱馳馴骪骬骮髡髢鬽魜魝魞鳨鳩鳫鳬鳮鳯鳰麁麂鼎鼓鼔鼠﨎﨓𠁌𠁍𠂄𠃆𠄃𠄄𠄼𠄽𠄾𠅳𠅴𠅵𠅶𠅷𠅸𠅹𠅺𠅻𠅼𠅽𠆀𠌫𠌬𠌭𠌮𠌯𠌰𠌱𠌲𠌳𠌴𠌵𠌶𠌷𠌸𠌹𠌺𠌻𠌼𠌽𠌾𠌿𠍀𠍁𠍂𠍃𠍄𠍅𠍆𠍇𠍈𠍉𠍊𠍋𠍌𠍍𠍎𠍏𠍐𠍑𠍒𠍓𠍔𠍕𠍖𠍗𠍘𠍙𠍚𠍛𠍜𠍝𠍞𠍟𠍠𠍡𠍢𠍣𠍤𠍦𠍧𠍨𠍩𠍪𠍫𠍬𠎵𠒤𠒥𠒦𠓴𠓵𠓶𠓷𠔨𠔩𠔪𠔫𠔬𠔭𠔮𠕦𠕧𠖚𠖛𠗺𠗻𠗼𠗽𠗾𠗿𠘀𠘁𠘂𠘃𠙤𠙥𠙦𠙧𠞥𠞦𠞧𠞨𠞩𠞪𠞫𠞬𠞭𠞮𠞯𠞰𠞱𠞲𠞳𠞴𠞵𠞶𠞷𠞸𠞹𠞺𠞻𠞼𠞽𠞾𠞿𠟀𠟁𠢓𠢔𠢕𠢖𠢗𠢘𠢙𠢚𠢛𠢜𠢝𠢞𠢟𠣸𠣹𠣺𠣻𠣼𠤥𠥖𠥗𠥘𠦴𠦵𠦶𠦷𠦸𠦹𠦺𠦻𠦼𠨅𠨢𠨣𠨤𠩿𠪑𠪒𠪓𠪔𠪕𠪖𠪗𠪘𠬆𠬇𠬈𠬉𠬊𠬋𠬌𠭯𠭰𠭱𠭲𠭳𠭴𠭵𠭶𠭷𠭸𠭹𠭺𠷢𠸶𠸷𠸸𠸹𠸺𠸿𠹀𠹁𠹂𠹃𠹄𠹅𠹆𠹇𠹈𠹉𠹊𠹋𠹌𠹍𠹎𠹏𠹐𠹑𠹒𠹓𠹔𠹕𠹖𠹗𠹘𠹙𠹚𠹛𠹜𠹝𠹞𠹟𠹠𠹡𠹢𠹣𠹤𠹥𠹦𠹧𠹨𠹩𠹪𠹫𠹬𠹭𠹮𠹯𠹳𠹴𠹵𠹶𠹷𠹸𠹹𠹺𠹻𠹼𠹽𠹾𠹿𠺀𠺁𠺂𠺃𠺄𠺅𠺆𠺇𠺈𠺉𠺊𠺋𠺌𠺍𠺎𠺏𠺐𠺑𠺒𠺓𠺔𠺕𠺖𠺗𠺘𠺙𠺚𠺛𠺜𠺝𠺞𠺟𠺠𠺡𠺢𠺣𠺤𠺥𠺦𠺧𠺨𠺩𠺪𠺫𠺬𠺭𠺮𠺯𠺰𠺱𠺲𠺳𠺴𠺵𠺶𠺷𠺸𠺹𠺺𠺻𠺼𠺽𠺾𠺿𠻀𠻁𠻂𠻃𠻄𠻅𠻆𠻇𠻈𠻉𠻊𠻋𠻌𠻍𠻎𠻏𠻐𠻑𠻒𠻓𡈊𡈋𡈌𡈍𡈎𡈏𡈐𡈑𡈒𡈓𡈔𡎮𡎯𡎰𡎱𡎲𡎳𡎴𡎵𡎶𡎷𡎸𡎹𡎺𡎻𡎼𡎽𡎾𡎿𡏀𡏁𡏂𡏃𡏄𡏅𡏆𡏇𡏈𡏉𡏊𡏋𡏌𡏍𡏎𡏏𡏐𡏑𡏒𡏓𡏔𡏕𡏖𡏗𡏘𡏙𡏚𡏛𡏜𡏝𡏞𡏟𡏠𡏡𡏢𡏣𡏤𡏥𡏦𡏧𡏨𡏩𡏪𡏫𡏬𡔰𡔲𡔳𡔴𡔵𡔷𡕝𡕮𡕯𡕰𡕱𡖯𡖱𡖲𡖳𡖴𡖵𡙛𡙜𡙝𡙞𡙟𡙠𡙡𡙢𡙣𡙤𡙥𡙦𡙧𡙨𡙩𡙪𡙫𡟨𡟩𡟪𡟫𡟬𡟭𡟮𡟯𡟰𡟱𡟲𡟳𡟴𡟵𡟶𡟷𡟸𡟹𡟺𡟻𡟼𡟽𡟾𡟿𡠀𡠁𡠂𡠃𡠄𡠅𡠆𡠇𡠈𡠉𡠊𡠋𡠌𡠍𡠎𡠏𡠐𡠑𡠒𡠓𡠔𡠕𡦃𡦄𡦅𡦆𡦇𡦈𡦉𡦊𡦋𡦌𡦍𡦎𡦏𡦐𡩟𡩠𡩡𡩢𡩣𡩤𡩥𡩦𡩧𡩨𡩩𡩪𡩫𡩬𡩭𡩮𡩯𡩰𡩱𡩲𡩳𡩴𡩵𡩶𡩷𡩸𡩹𡩺𡬹𡬺𡬻𡬼𡮘𡮙𡮚𡮛𡮜𡮝𡰃𡰄𡰅𡰆𡰇𡰈𡰉𡰊𡲬𡲭𡲮𡲯𡲰𡲱𡲲𡲳𡲴𡲵𡲶𡲷𡲸𡲹𡲺𡲻𡲼𡲽𡲾𡲿𡳀𡳁𡳂𡳃𡴤𡴥𡺪𡺫𡺬𡺭𡺮𡺯𡺰𡺱𡺲𡺳𡺴𡺵𡺶𡺷𡺸𡺹𡺺𡺻𡺼𡺽𡺾𡺿𡻀𡻁𡻂𡻃𡻄𡻅𡻆𡻇𡻈𡻉𡻊𡻋𡻌𡻍𡻎𡻏𡻐𡻑𡻒𡻓𡻔𡻕𡻖𡻗𢀦𢀧𢁊𢄊𢄋𢄌𢄍𢄎𢄏𢄐𢄑𢄒𢄓𢄔𢄕𢄖𢄗𢄘𢄙𢄚𢄛𢄜𢄝𢄞𢆞𢆟𢆠𢇋𢉿𢊀𢊁𢊂𢊃𢊄𢊅𢊆𢊇𢊈𢊉𢊊𢊋𢊌𢊍𢊎𢊏𢊐𢊑𢊒𢊓𢊔𢌫𢍢𢍣𢍤𢍥𢎏𢎐𢐊𢐋𢐌𢐍𢐎𢐏𢐐𢐑𢑥𢑦𢑧𢒤𢒥𢒦𢒧𢒨𢔲𢔳𢔴𢔵𢔶𢔷𢔸𢔹𢔺𢔻𢔼𢔽𢔾𢔿𢕀𢕁𢕂𢕃𢕄𢕅𢕆𢕇𢕈𢕉𢕊𢕋𢕌𢕍𢕎𢕧𢜨𢜩𢜪𢜫𢜬𢜭𢜮𢜯𢜰𢜱𢜲𢜳𢜴𢜵𢜶𢜷𢜸𢜹𢜺𢜻𢜼𢜽𢜾𢜿𢝀𢝁𢝂𢝃𢝄𢝅𢝆𢝇𢝈𢝉𢝊𢝋𢝌𢝍𢝎𢝏𢝐𢝑𢝒𢝓𢝔𢝕𢝖𢝗𢝘𢝙𢝚𢝛𢝜𢝝𢝞𢝟𢝠𢝡𢝢𢝣𢝤𢝥𢝦𢝧𢝨𢝩𢝪𢝫𢝬𢝭𢝮𢝯𢝰𢝱𢝲𢝳𢝴𢝵𢝶𢝷𢝸𢝹𢝺𢝻𢝼𢝽𢝾𢝿𢞀𢞁𢞂𢞃𢞄𢞅𢞆𢞇𢞈𢞉𢞊𢞋𢞌𢧔𢧕𢧖𢧗𢧘𢧙𢧚𢧛𢧜𢧝𢧞𢧟𢧠𢧡𢩖𢩗𢯩𢯪𢯫𢯬𢯭𢯮𢯯𢯰𢯱𢯲𢯳𢯴𢯵𢯶𢯷𢯸𢯹𢯺𢯻𢯼𢯽𢯾𢯿𢰀𢰁𢰂𢰃𢰄𢰅𢰆𢰇𢰈𢰉𢰊𢰋𢰌𢰍𢰎𢰏𢰐𢰑𢰒𢰓𢰔𢰕𢰖𢰗𢰘𢰙𢰚𢰛𢰜𢰝𢰞𢰟𢰠𢰡𢰢𢰣𢰤𢰥𢰦𢰧𢰨𢰩𢰪𢰫𢰬𢰭𢰮𢰯𢰰𢰱𢰲𢰳𢰴𢰵𢰶𢰷𢰸𢰹𢰺𢰻𢰼𢰽𢰾𢰿𢱀𢱁𢱂𢱃𢱄𢱅𢱆𢱇𢱈𢱉𢱊𢱋𢱌𢱍𢱎𢱏𢱐𢱑𢱒𢱓𢱔𢱕𢱖𢱗𢱘𢱙𢱚𢱛𢱜𢱝𢱞𢻕𢻖𢻗𢻘𢻙𢽿𢾀𢾁𢾂𢾃𢾄𢾅𢾆𢾇𢾈𢾉𢾊𢾋𢾌𢾍𢾎𢾏𢾐𢾑𢾒𢾓𢾔𢾕𢾖𢾗𢾘𢾙𢾚𢾛𢾜𢾝𢾞𢾟𢾠𢾡𢾢𢾤𢾥𣁗𣁘𣁙𣂁𣂃𣂄𣂅𣂮𣂯𣂰𣂱𣂲𣂳𣂴𣂵𣄈𣄉𣄊𣄋𣄌𣄍𣄶𣄷𣄸𣈤𣈥𣈦𣈧𣈨𣈩𣈪𣈫𣈬𣈭𣈮𣈯𣈱𣈲𣈳𣈴𣈵𣈶𣈷𣈸𣈹𣈺𣈻𣈼𣈽𣈾𣈿𣉀𣉁𣉂𣉃𣉄𣉅𣉆𣉇𣉈𣉉𣉊𣉋𣉌𣉍𣉎𣉏𣉐𣉑𣌾𣌿𣍀𣍁𣍂𣎄𣎅𣎆𣎇𣎈𣎉𣎊𣎋𣎌𣔱𣔲𣔳𣔴𣔵𣔶𣔷𣔸𣔹𣔺𣔻𣔼𣔽𣔾𣔿𣕀𣕁𣕂𣕃𣕄𣕅𣕆𣕇𣕈𣕉𣕊𣕋𣕌𣕍𣕎𣕏𣕐𣕑𣕒𣕓𣕔𣕕𣕖𣕗𣕘𣕙𣕚𣕛𣕜𣕝𣕞𣕟𣕠𣕡𣕢𣕣𣕥𣕦𣕧𣕨𣕩𣕪𣕫𣕬𣕭𣕮𣕯𣕰𣕱𣕲𣕳𣕴𣕵𣕶𣕷𣕸𣕹𣕺𣕻𣕼𣕽𣕾𣕿𣖀𣖁𣖂𣖃𣖄𣖅𣖆𣖇𣖈𣖉𣖊𣖋𣖌𣖍𣖎𣖏𣖐𣖑𣖒𣖓𣖔𣖕𣖖𣖗𣖘𣖙𣖚𣖛𣖜𣖝𣖞𣖟𣖠𣖡𣖢𣖣𣖤𣖥𣖦𣖧𣖨𣖩𣣝𣣞𣣟𣣠𣣡𣣢𣣣𣣤𣣥𣣦𣣧𣣨𣣩𣣪𣣫𣣬𣣭𣣮𣣯𣣰𣣱𣦇𣦈𣦉𣦊𣦌𣦍𣦎𣦏𣨱𣨲𣨳𣨴𣨵𣨶𣨷𣨸𣨹𣨺𣨻𣨼𣨽𣨾𣨿𣩀𣩁𣩂𣩃𣪠𣪡𣪢𣪣𣪤𣪥𣪦𣪧𣪨𣪩𣪪𣪫𣪬𣪭𣫹𣬍𣮨𣮩𣮪𣮫𣮬𣮭𣮮𣮯𣮰𣮱𣮲𣮳𣮴𣮵𣮶𣮷𣮸𣮹𣮺𣮻𣮼𣮽𣮾𣮿𣯀𣯁𣯂𣯃𣯄𣱏𣱦𣱧𣱨𣷼𣷽𣷾𣷿𣸀𣸁𣸂𣸃𣸄𣸅𣸆𣸇𣸈𣸉𣸋𣸌𣸍𣸎𣸏𣸐𣸑𣸒𣸓𣸔𣸕𣸖𣸗𣸘𣸙𣸚𣸛𣸜𣸝𣸞𣸟𣸠𣸡𣸢𣸣𣸤𣸥𣸦𣸧𣸨𣸩𣸪𣸫𣸬𣸭𣸮𣸯𣸰𣸱𣸲𣸳𣸴𣸵𣸶𣸷𣸸𣸹𣸺𣸻𣸼𣸽𣸾𣸿𣹀𣹁𣹂𣹃𣹄𣹅𣹆𣹇𣹈𣹉𣹊𣹋𣹌𣹍𣹎𣹏𣹐𣹑𣹒𣹓𣹔𣹕𣹖𣹗𣹘𣹙𣹚𣹛𣹜𤊲𤊳𤊴𤊵𤊶𤊷𤊸𤊹𤊺𤊻𤊼𤊽𤊾𤊿𤋀𤋁𤋂𤋃𤋄𤋅𤋆𤋇𤋈𤋉𤋊𤋋𤋌𤋍𤋎𤋏𤋐𤋑𤋒𤋓𤋔𤋕𤋖𤋗𤋘𤋙𤋚𤋛𤋜𤋝𤋞𤋟𤋠𤋡𤋢𤋣𤋤𤋥𤋦𤋧𤋨𤋩𤋪𤋫𤋬𤋭𤋮𤋯𤋰𤋱𤋲𤋴𤋵𤋶𤋷𤋸𤋹𤋺𤋻𤋼𤋽𤋾𤋿𤌀𤌁𤌂𤌃𤌄𤌅𤌆𤍏𤔜𤔝𤔞𤔟𤔠𤔡𤕘𤕤𤕥𤖌𤖍𤖎𤗘𤗙𤗚𤗛𤗜𤗝𤗞𤗟𤗠𤗡𤘐𤚍𤚎𤚏𤚐𤚑𤚒𤚓𤚔𤚕𤚖𤚗𤚘𤚙𤚚𤚛𤚜𤚝𤚞𤚟𤚠𤚡𤚢𤚣𤚤𤚥𤚦𤚧𤚨𤚿𤟜𤟝𤟞𤟟𤟠𤟡𤟢𤟣𤟤𤟥𤟦𤟧𤟨𤟩𤟪𤟫𤟬𤟭𤟮𤟯𤟰𤟱𤟲𤟳𤟴𤟵𤟶𤟷𤟸𤟹𤟺𤟻𤟼𤟽𤟾𤟿𤠀𤠁𤠂𤠃𤠄𤠅𤠆𤠇𤠈𤠉𤠊𤠋𤠌𤠢𤥻𤥼𤥽𤥾𤥿𤦀𤦁𤦂𤦃𤦄𤦅𤦆𤦇𤦈𤦉𤦊𤦋𤦌𤦍𤦎𤦏𤦐𤦑𤦒𤦓𤦔𤦕𤦖𤦗𤦘𤦙𤦚𤦛𤦜𤦝𤦞𤦟𤦠𤦡𤦢𤦣𤦤𤦥𤦦𤦧𤦨𤦩𤦪𤦫𤦬𤦭𤦮𤬁𤬂𤬃𤬄𤬅𤬆𤭛𤭜𤭝𤭞𤭟𤭠𤭡𤭢𤭣𤭤𤭥𤭦𤭲𤮖𤯇𤯬𤯭𤯮𤯯𤯰𤯱𤲑𤲒𤲓𤲔𤲕𤲖𤲗𤲘𤲙𤲚𤲛𤲜𤲝𤲞𤲟𤲠𤲡𤲢𤲣𤲤𤲥𤲦𤲧𤲨𤲩𤲪𤴜𤴝𤷂𤷃𤷄𤷅𤷆𤷇𤷈𤷉𤷊𤷋𤷌𤷍𤷎𤷏𤷐𤷑𤷒𤷓𤷔𤷕𤷖𤷗𤷘𤷙𤷚𤷛𤷜𤷝𤷞𤷟𤷠𤷡𤷢𤷣𤷤𤷥𤷦𤷧𤷨𤷩𤷪𤷫𤷬𤷭𤷮𤷯𤷰𤷱𤷲𤷳𤷴𤷵𤷶𤷷𤷸𤷹𤷺𤼳𤼴𤼵𤽹𤽺𤽻𤽼𤽽𤽾𤽿𤾀𤾁𤾂𤾃𤾄𤾅𤾆𤾇𤿯𤿳𤿴𤿵𤿶𤿷𤿸𤿹𤿺𤿻𤿼𤿽𤿾𤿿𥁷𥁸𥁹𥁺𥁻𥁼𥁽𥁾𥁿𥂀𥂁𥂂𥇅𥇉𥇊𥇋𥇌𥇍𥇎𥇏𥇐𥇑𥇒𥇓𥇔𥇕𥇖𥇗𥇘𥇙𥇚𥇛𥇜𥇝𥇞𥇟𥇠𥇡𥇢𥇣𥇤𥇥𥇦𥇧𥇨𥇩𥇪𥇬𥇭𥇮𥇯𥇰𥇱𥇲𥇳𥇴𥇵𥇶𥇷𥇸𥇹𥇺𥇻𥇼𥇽𥇾𥇿𥈀𥈁𥍲𥍳𥍴𥍵𥏘𥏙𥏚𥏛𥏜𥏝𥏞𥏟𥏠𥏡𥏢𥏣𥏤𥏥𥏦𥏧𥏨𥏩𥓊𥓋𥓌𥓍𥓎𥓏𥓐𥓑𥓒𥓓𥓔𥓕𥓖𥓗𥓘𥓙𥓚𥓛𥓜𥓝𥓞𥓟𥓠𥓡𥓢𥓣𥓤𥓥𥓦𥓧𥓨𥓩𥓪𥓫𥓬𥓭𥓮𥓯𥓰𥓱𥓲𥓳𥓴𥓵𥓶𥓷𥓸𥓹𥚈𥚉𥚊𥚋𥚌𥚍𥚎𥚏𥚐𥚑𥚒𥚓𥚔𥚕𥚖𥚗𥚘𥚙𥚚𥚛𥚜𥚝𥚞𥚟𥚠𥚡𥚢𥚣𥚤𥚥𥜿𥝁𥝂𥟌𥟍𥟎𥟏𥟐𥟑𥟒𥟓𥟔𥟕𥟖𥟗𥟘𥟙𥟚𥟛𥟜𥟝𥟞𥟟𥟠𥟡𥟢𥟣𥟤𥟥𥟦𥟧𥟨𥟩𥟪𥟫𥟬𥟭𥟮𥟯𥟰𥟱𥟲𥟳𥟴𥟵𥟶𥟷𥟸𥟹𥟺𥟻𥟼𥦛𥦜𥦝𥦞𥦟𥦠𥦡𥦢𥦣𥦤𥦥𥦦𥦧𥦨𥦩𥦪𥦫𥦬𥦭𥦮𥦯𥦰𥦱𥦲𥦳𥦴𥦵𥦶𥦷𥪊𥪋𥪌𥪍𥪎𥪏𥪐𥪑𥪒𥪓𥪔𥪕𥪖𥪗𥭐𥭑𥭒𥭓𥭔𥭕𥭖𥭗𥭘𥭙𥭚𥭛𥭜𥭝𥭞𥭟𥭠𥭡𥭢𥭣𥭤𥭥𥭦𥭧𥭨𥭩𥭪𥭫𥭬𥭭𥭮𥭯𥭰𥭱𥭲𥭳𥭴𥭵𥭶𥭷𥭸𥭹𥭺𥭻𥭼𥭽𥭾𥭿𥮀𥮁𥮂𥮃𥮄𥮅𥮆𥮇𥮉𥮊𥮋𥮌𥹲𥹳𥹴𥹵𥹶𥹷𥹸𥹹𥹺𥹻𥹼𥹽𥹾𥹿𥺀𥺁𥺂𥺃𥺄𥺅𥺆𥺇𥺈𥺉𥺊𥺋𥺌𥺍𥺎𥺏𥺐𥺑𥺒𥺓𥺔𥺕𥺖𥺗𦀒𦀓𦀔𦀕𦀖𦀗𦀘𦀙𦀚𦀛𦀜𦀝𦀞𦀟𦀠𦀡𦀢𦀣𦀤𦀥𦀦𦀧𦀨𦀩𦀪𦀫𦀬𦀭𦀮𦀯𦀰𦀱𦀲𦀳𦀴𦀵𦀶𦀷𦀸𦀹𦀺𦀻𦀼𦀽𦀾𦀿𦁀𦁁𦁂𦁃𦁄𦁅𦈴𦈵𦈶𦈷𦊼𦊽𦊾𦊿𦋀𦋁𦋂𦋃𦋄𦋑𦎆𦎇𦎈𦎉𦎊𦎋𦎌𦎍𦎎𦎏𦎐𦎑𦎒𦎓𦎔𦎕𦎖𦐸𦐹𦐺𦐻𦐼𦐽𦐾𦐿𦑀𦑁𦑂𦑃𦑄𦑆𦓖𦓴𦓵𦓶𦕣𦕵𦕶𦕷𦕸𦕹𦕺𦕻𦕼𦕽𦕾𦕿𦖀𦖁𦖂𦖃𦖄𦖅𦖆𦖇𦖗𦘛𦘜𦛔𦛕𦛖𦛗𦛘𦛙𦛚𦛛𦛜𦛝𦛞𦛟𦛠𦛡𦛢𦛣𦛤𦛥𦛦𦛧𦛨𦛩𦛪𦛫𦛬𦛭𦛮𦛯𦛰𦛱𦛲𦛳𦛴𦛵𦛶𦛷𦛸𦛹𦛺𦛻𦛼𦛽𦛾𦛿𦜀𦜁𦜂𦜃𦜄𦜅𦤔𦥁𦥳𦥴𦥵𦥶𦥷𦥸𦥹𦥺𦧝𦧞𦨳𦨽𦨾𦨿𦩀𦩁𦩂𦩃𦩄𦩅𦩆𦩇𦩈𦩉𦫏𦫛𦫜𦫝𦮶𦮷𦮸𦮹𦮺𦮻𦮼𦮽𦮾𦮿𦯀𦯁𦯂𦯃𦯄𦯅𦯆𦯇𦯈𦯉𦯊𦯋𦯌𦯍𦯎𦯏𦯐𦯑𦯒𦯓𦯔𦯕𦯖𦯗𦯘𦯙𦯚𦯛𦯜𦯝𦯞𦯟𦯠𦯡𦯢𦯣𦯤𦯥𦯦𦯧𦯨𦯩𦯪𦯫𦯬𦯭𦯮𦯯𦯰𦯲𦯳𦯴𦯵𦯶𦯷𦯸𦯹𦯺𦯻𦯼𦯽𦯾𦯿𦰀𦰁𦰂𦰃𦰄𦰅𦰆𦰇𦰈𦰉𦰊𦰋𦰌𦰍𦰎𦰏𦰐𦰑𦰒𦰓𦰔𦰕𦰗𦰘𦰙𦰚𦰛𦰜𦰝𦰞𦰟𦰠𦰡𦰢𦰣𦰤𦰥𦰦𦰧𦰨𦰩𧆺𧆻𧆼𧆽𧆾𧆿𧇀𧊫𧊮𧋈𧋉𧋊𧋋𧋌𧋍𧋎𧋏𧋐𧋑𧋒𧋓𧋔𧋕𧋖𧋗𧋘𧋙𧋚𧋛𧋜𧋝𧋟𧋠𧋡𧋢𧋣𧋤𧋥𧋦𧋧𧋨𧋩𧋪𧋫𧋬𧋭𧋮𧋯𧋰𧋱𧋲𧋳𧋴𧋵𧋶𧋷𧋸𧋹𧋺𧋻𧋼𧋽𧋾𧋿𧌀𧌁𧌂𧌞𧖵𧖶𧖷𧖸𧖹𧗲𧗳𧗴𧗵𧗶𧗷𧚀𧚁𧚂𧚃𧚄𧚅𧚆𧚇𧚈𧚉𧚊𧚋𧚌𧚍𧚎𧚏𧚐𧚑𧚒𧚓𧚔𧚕𧚖𧚗𧚘𧚙𧚚𧚛𧚜𧚝𧚞𧚟𧚠𧚡𧚢𧚣𧟯𧟰𧠨𧠩𧠪𧠫𧠬𧠭𧠮𧠯𧠰𧠱𧠲𧠳𧠴𧠵𧠶𧠷𧠸𧠹𧠺𧣡𧣢𧣣𧣤𧣥𧣦𧣧𧧃𧧄𧧅𧧆𧧇𧧈𧧉𧧊𧧋𧧌𧧍𧧎𧧏𧧐𧧑𧧒𧧓𧧔𧧕𧧖𧧗𧧘𧧙𧧚𧧛𧧜𧧝𧧞𧧟𧧠𧧡𧧢𧧣𧧤𧧥𧧦𧧧𧧨𧧩𧧪𧧫𧧬𧧭𧧮𧧯𧧰𧧱𧧲𧧳𧨜𧮵𧮶𧮷𧯥𧯦𧯧𧯨𧰿𧱀𧱁𧱂𧱃𧱄𧱅𧱆𧱇𧱈𧱉𧱊𧱋𧱌𧲾𧲿𧳀𧳁𧳂𧳃𧳄𧳅𧳆𧳇𧳈𧳉𧵣𧵤𧵥𧵦𧵧𧵨𧵩𧵪𧵫𧵬𧵭𧵮𧵯𧵰𧵱𧵲𧵳𧵴𧵵𧵶𧵷𧵸𧵹𧵺𧵻𧵼𧵽𧵾𧵿𧶀𧶁𧶂𧶃𧶄𧹠𧹡𧹢𧻐𧻑𧻒𧻓𧻔𧻕𧻖𧻗𧻘𧻙𧻚𧻛𧻜𧻝𧻞𧻟𧻠𧻡𧻢𧻣𧻤𧻥𧻦𧻧𧻨𧻩𧻪𧻫𧻬𧻭𧻮𨀕𨀖𨀗𨀘𨀙𨀚𨀛𨀜𨀝𨀞𨀟𨀠𨀡𨀢𨀣𨀤𨀥𨀦𨀧𨀨𨀩𨀪𨀫𨀬𨀭𨀮𨀯𨀰𨀱𨀲𨀳𨀴𨀵𨀶𨀷𨀸𨀹𨀺𨀻𨀼𨀽𨀾𨀿𨃋𨈸𨈹𨈺𨈻𨈼𨈽𨈾𨈿𨉀𨉁𨉂𨉃𨉄𨉅𨉆𨉇𨋨𨋩𨋪𨋫𨋬𨋭𨋮𨋯𨋰𨋱𨋲𨋳𨋴𨋵𨋶𨋷𨋸𨋹𨋺𨋻𨋼𨋽𨋾𨋿𨌀𨌁𨐔𨐕𨐖𨐗𨑅𨑆𨑇𨒥𨒦𨒧𨒨𨒩𨒪𨒫𨒬𨒭𨒮𨒯𨒰𨒱𨒲𨒳𨒴𨒵𨒶𨒷𨒸𨒹𨒺𨒻𨒼𨒽𨒾𨒿𨓀𨓁𨓂𨓃𨓄𨚯𨚰𨚱𨚲𨚳𨚴𨚵𨚶𨚷𨚸𨚹𨚺𨚻𨚼𨚽𨚾𨚿𨛀𨛁𨛂𨛃𨛄𨛅𨛆𨛇𨛈𨛉𨛊𨠤𨠥𨠦𨠧𨠨𨠩𨠪𨠫𨠬𨠭𨠮𨠯𨠰𨠱𨠲𨠳𨠴𨠵𨠶𨤪𨤫𨥥𨥦𨥧𨥨𨥩𨥪𨥫𨥬𨥭𨥮𨥯𨥰𨥱𨥲𨥳𨥴𨥵𨥶𨥷𨥸𨥹𨥺𨥻𨥼𨥽𨥾𨥿𨦀𨦁𨱦𨱧𨱨𨱩𨱪𨱫𨱬𨱭𨱮𨱯𨱰𨱱𨳳𨳴𨳵𨳶𨳷𨳸𨳹𨳺𨳻𨳼𨳽𨳾𨳿𨴀𨴁𨴂𨴃𨴄𨴅𨴆𨴇𨴈𨴉𨴊𨴋𨴌𨸪𨸫𨸬𨸭𨸮𨸯𨸰𨸱𨸲𨸳𨸴𨸵𨸶𨸷𨸸𨸹𨸺𨸻𨸼𨸽𨸾𨸿𨹀𨽶𨾠𨾡𨾢𨾣𨾤𨾥𨾦𨾧𨾨𨾩𨾪𨾫𨾬𨾭𨾮𨾯𨾰𨾱𩂒𩂓𩂔𩂕𩂖𩂗𩂘𩂙𩂚𩂛𩂜𩂝𩂞𩂟𩂠𩂡𩇘𩇙𩇚𩇛𩇵𩇶𩈆𩈇𩈈𩈉𩈊𩈋𩈌𩉡𩉢𩉣𩉤𩉥𩉦𩉧𩉨𩉩𩉪𩉫𩉬𩉭𩉮𩉯𩉰𩉱𩉲𩉳𩉴𩉵𩉶𩉷𩎓𩎔𩎕𩎖𩎗𩐁𩐂𩐘𩐙𩑙𩑚𩑛𩑜𩑝𩑞𩑟𩑠𩑡𩑢𩑣𩑤𩑥𩑦𩑧𩑨𩑩𩑪𩑫𩑬𩑭𩑮𩑯𩖢𩖣𩖤𩖥𩖦𩖧𩖨𩖩𩖪𩖫𩖬𩖭𩖮𩖯𩖰𩖱𩖲𩖳𩙲𩚕𩚖𩚗𩚘𩚙𩚚𩚛𩚜𩚝𩚞𩚟𩚠𩚡𩚢𩚣𩚤𩚥𩚦𩚧𩠔𩠻𩠼𩠽𩡰𩡱𩡲𩡳𩡴𩡵𩡶𩨔𩨕𩨖𩨗𩨘𩨙𩨚𩨛𩪿𩫀𩫹𩫺𩫻𩫼𩫽𩫾𩰌𩰫𩰬𩱽𩱾𩱿𩲀𩲁𩲂𩲃𩲄𩲅𩲆𩲇𩲈𩲉𩵌𩵍𩵎𩵏𩵐𩵑𩵒𩵓𩾒𩾓𩾔𩾕𩾖𩾗𩾘𩾙𩾚𩾛𩾜𪊋𪊌𪋼𪋽𪋾𪋿𪌀𪎑𪐘𪔂𪡬𪢮𪪝𪻅𫈈𫏋𫝑𫝼",
+      14: "㒂㒃㒄㒅㒆㒇㒈㒉㒊㒋㒌㒍㒎㒏㒐㓗㓾㓿㔀㔁㔂㔃㔄㔅㔆㔇㔈㔉㔢㔵㕐㕑㕡㕢㗢㗣㗤㗥㗦㗧㗨㗩㗪㗫㗬㗭㗮㗯㗰㘤㙠㙡㙢㙣㙤㙥㙦㚋㚌㜕㜖㜗㜘㜙㜚㜛㜜㜝㜞㜟㜠㜡㜢㝩㝪㝫㝬㝺㞜㞝㞞㟹㟺㟻㟼㟽㟾㟿㠀㠁㠂㠃㠄㡜㡝㡞㡟㡭㢒㢓㢔㢕㢡㣃㣑㣰㣱㣲㥬㥭㥮㥯㥰㥱㥲㥳㥴㥵㥶㥷㥸㥹㥺㥻㦺㨖㨙㨚㨛㨜㨝㨞㨟㨠㨡㨢㨣㨤㨥㨦㨧㨨㨩㨪㨫㨬㪠㪡㪢㪣㫁㬍㬎㬏㬐㬹㬻㮤㮥㮦㮧㮨㮩㮪㮫㮬㮭㮮㮯㮰㮱㮲㮳㮴㮵㮶㮷㮸㮹㮺㮻㮼㮽㰿㱀㱁㱗㱯㱰㱱㱲㲅㲤㲥㲦㲧㲨㲩㴥㴦㴧㴨㴩㴪㴫㴬㴭㴮㴯㴰㴱㴲㴳㴴㴵㴶㴷㴸㴹㴺㴻㷟㷠㷡㷢㷣㷤㷥㷦㷧㷨㷩㷪㸕㸢㹄㹉㹊㹋㺇㺈㺉㺊㺋㺌㺍㻝㻞㻟㻠㻡㻢㻣㻤㻥㻦㼐㼑㼒㼲㼳㼴㼵㼶㼷㽏㽥㾪㾫㾬㾭㾮㾯㾰㾱㾲㾳㾴㾵㿣㿤㿴㿵䀆䁊䁋䁌䁍䁎䁏䁐䁑䁒䁓䁔䁕䁖䂉䂕䃈䃉䃊䃋䃌䃍䃎䃏䃐䄓䄔䄕䄖䄗䅠䅡䅢䅣䅤䅥䅦䅧䅨䅩䅪䅫䆪䆫䈁䈂䈃䈄䈅䈆䈇䈈䈉䈊䈋䈌䈍䊍䊎䊏䊐䊑䊒䋧䋨䋩䋪䋫䋬䋭䋮䋯䋰䋱䋲䍋䍌䍛䍜䍝䍞䍲䍳䍴䍵䍶䎏䎐䎑䎒䎓䎦䎧䎨䎩䎪䎺䎻䎼䎽䎾䏼䏽䏾䏿䐀䐁䐂䐃䐄䐅䐆䐇䐈䐉䐊䐋䐌䑖䑝䑱䑲䑳䑴䑵䑶䑷䑸䓕䓗䓘䓙䓚䓛䓜䓝䓞䓟䓠䓡䓢䓣䓤䓥䓦䓧䓨䓩䓪䓫䓬䓭䖿䗀䗁䗂䗃䗄䗅䗆䗇䗈䗉䗊䗕䘓䘳䘴䘵䘶䘷䘸䘹䘺䘻䘼䘽䘾䘿䙀䙁䙂䚂䚃䚛䛝䛞䛟䛠䛡䛢䛣䛤䛥䛦䛧䛨䜮䜷䜸䜹䝜䝳䝴䝵䞓䞔䞫䞬䞭䞮䞯䞰䞱䞲䟴䟵䟶䟷䟸䟹䟺䟻䟽䡘䡙䡚䡛䢆䢙䢚䢛䣃䣄䣅䣆䣇䣈䣉䣺䣻䤤䤥䤦䤧䤨䤩䤪䦊䦕䦖䦗䦘䦙䦚䦛䧄䧅䧆䧇䧈䧻䨏䨐䨑䨒䨓䨔䨕䨖䩅䩆䩇䩙䩚䩛䩜䩝䩞䪐䪑䪒䪓䪪䪶䪷䪸䪹䪺䪻䪼䪽䪾䫾䫿䬀䬁䬂䬃䬫䬬䬭䬮䬯䬰䬱䬲䬳䬴䭯䭷䭸䭹䭺䭻䭼䭽䭾䯈䯉䯩䯯䯰䯱䯲䯳䯴䰙䰚䰟䰴䰵䰶䲦䲧䲨䲩䲪䲫䴟䴬䴭䴮䵞僎像僐僑僒僓僔僕僖僗僘僙僚僛僜僝僞僟僠僡僢僣僤僦僧僨僩僪僫僬僭僮僯僰僱僳僴兢冩凘凳凴劀劁劂劃勨勩勪勫勬勭匰匱匲厬厭厮厰叆嗶嗷嗸嗹嗺嗻嗼嗽嗾嗿嘀嘁嘂嘃嘄嘅嘆嘇嘈嘉嘊嘋嘌嘍嘎嘏嘐嘑嘒嘓嘔嘕嘖嘗嘘嘙嘚嘛嘜嘝嘞嘟嘡嘢嘣嘤嘥嘦嘧噑圖圗團圙塲塳塴塵塶塷塸塹塺塻塼塽塾塿墁墂境墄墅墆墇墈墉墊墋墌墍墎墏墐墑墒墓墔墕墖増墘墙墚墛壽壾夐夢夣夤夥奩奪奫奬嫕嫖嫗嫘嫙嫚嫛嫜嫝嫞嫠嫡嫢嫣嫤嫥嫦嫧嫨嫩嫪嫫嫬嫭嫮嫯嫰嫱嫲嫳孵孶寞察寡寢寤寥實寧寨對尡屢嵸嵻嶃嶄嶅嶇嶋嶌嶎幈幑幒幔幕幖幗幛幣廍廏廐廓廖弊彅彆彰徱徳徴愪愭愰愱愳愵愸愹愺愼愽愿慂慃慇慈態慌慎慐慑慘慚慟慵戨截戬捐搇搈損搑搖搙搜搝搩搬搭搲搴搸携搻搼摂摄摅摆摇摈摉摊摑摟摧摭摻撇敱敲斡旖旗暚暛暜暝暞暢暣暤暥暦暧暨朡榊榏榒榕榛榜榝榟榢榣榦榨榫榭榮榲榴榷榸榺榻槀槁槃槅槇槈構槌槍槐槑槒槓槕槖槗様槚槛槜槝槞槟槠槡槩樮歉歌歴殝殡氲氳溁源溑溕準溚溝溢溨溩溪溫溬溭溯溵溶溸溻滄滅滌滗滙滛滝滟滠满滢滣滤滥滦滧滨滩滪滬滯滲滴滷漓漕漠漣漩漪漬漯漱漳漾煛煹煼煽煾煿熃熄熈熊熋熌熍熎熑熒熓熔熕熖熘熦爳爾牔犒犔犖猽獄獆獇獈獎獐琞琽琾瑃瑄瑅瑇瑈瑉瑋瑌瑓瑖瑘瑛瑜瑝瑞瑟瑣瑪瑭瑰甄甅甆甧畱畻畼疑瘇瘉瘋瘍瘎瘒瘓瘗瘘瘧皶皷皹盠盡盢監睰睱睲睳睴睵睶睷睸睺睻睽睿瞄瞆碝碟碣碦碧碩碮碯碱碳碵碶碷碸碹磁禇禉禌禍禎福禑禙稧稩稪稬稭種稱稲稳窩窪窭竬竭端竰筵箁箃箄箆箇箉箋箏箒箓箔箕算箚箝箞箟管箢箣箥箦箧箨箩箪箫箸粶粷粸粹粽精糁綜綠綢綤綥綨綫綬維綰綱網綳綴綵綶綸綺綻綽綾綿緃緇緈緊緍総緐緑緒緔緕罁罂罧罨罬罰羥羦羧羫翛翜翟翠翡翤耡耣耥聙聚聛聞聟聡聢聣肇肈脻脼脿腀腁腂腄腅腈腉腐腖腗腘腙腚腛腜腞腠腡腢腤腧腩腯腲腶腷膀膂膈膊膏臧臺與舓舔舝舞艀艂艄艅艉艊艋艌艍莾菁菊菌菍菐菒菓菙菚菜菦菩菭華菱菲菷萀萂萅萈萊萌萍萎萔萕萖萗萘萙萚萜萝萞萟萠萡萢萤营萦萧萨萩萫萭萯萰萲萳萴萶萷萹萺萻萿葀葂葃葄葅葇葋葌葍葎葐葑葒葔葖葙葚葝葞葟葠葥葧葨葮葯葰葳葴葶葸葹葺葽葾蒆蒍蒎蒏蒐蒞蓅蓆蓊蓑蓓蓱蔇虠蛖蛵蛶蛷蛸蛺蜁蜄蜅蜉蜋蜌蜍蜎蜘蜜蜝蜟蜢蜥蜩蜯蜴蜶蜷蜹蜻蜽蜿蝄蝅蝇蝈蝉蝊蝋蝍蝕裋裌裍裎裐裖裚裛裞裨裩裪裭裯裳裴裵裸裹製裿褀褂褃褄複褐褚覅覛覠觜觟觠觡觢觤觥触觪訿詡詴詵詶詷詺詿誁誂誃誄誆誌認誎誐誑誓誔誕誗誘誚誛誜誝語誟誠誡誢誣誤誥誦誧誨誩說説読誮谼豊豋豤豥豦豧豪貄貅貆貋貌貍賌賐賑賒賓賔賖賘赨赩赫趌趍趎趏趐趑趒趓趔趕趗趘趙趚跐跠跢跣跧跩跫跬跮跰跱跲跴跼踁踈踋踌踎躳躴躵軿輀輁輂輅輆輇輈輋輏輒輓輔輕辡辢辣透逐递逕逗這通逝速造逢連逨逩逪逫逬逭逮逯逰逳逴逵逶逷逹逺逽逾逿遀遁遂遃遄遅遆遈遉遌遒遖遘郒郞郦郧鄋鄍鄎鄏鄐鄑鄔鄖鄘鄙鄞酮酯酴酵酶酷酸酻酼酽酾酿鈮鈰鈱鈲鈳鈶鈺鉆鉈鉊鉌鉎鉏鉐鉒鉓鉔鉖鉞鉠鉡鉣鉥鉦鉧鉬鉭鉯鉰鉲鉵鉷鉸鉻鉼銀銁銃銄銅銉銐銑銒銓銖銘銜銞銟銨銭銮銯銰銱閛閜閞閟閡関閣閤閥閦閧閨閩閪降限陒陕隑隒隓隗隙雌雎雐雑雒雵雸雺雽需霁靗静靤靲靷靸靼鞅鞆韶韷頍頎頏頔頕頗領頙頚颬颯颰颱飳飵飶飷飸飹飻飿餃餅餉餌馛馯馰馲馵馶馷馸馼馾馿駀駁駄駅駆骫骭骯骰髚髤髥髦髨髩髪鬦魀魁魂魛魢鳧鳪鳭鳳鳴鳶麀麼麽黽鼻齊﨔𠁎𠁏𠁐𠁑𠁒𠁶𠁷𠃅𠄅𠄆𠄇𠄈𠄿𠅾𠅿𠍥𠍭𠍮𠍯𠍰𠍱𠍲𠍳𠍴𠍵𠍶𠍷𠍸𠍹𠍺𠍻𠍼𠍽𠍾𠍿𠎀𠎁𠎂𠎃𠎄𠎅𠎆𠎇𠎈𠎉𠎊𠎋𠎌𠎍𠎎𠎏𠎐𠎑𠎒𠎓𠎔𠎕𠎖𠎗𠎙𠎚𠎛𠎝𠎞𠎟𠎠𠎡𠎢𠎣𠎤𠎥𠎦𠎧𠎨𠎩𠎪𠎫𠎬𠎭𠎮𠎯𠎰𠎱𠎲𠎳𠎴𠎶𠏐𠒧𠒨𠒩𠒪𠒫𠒬𠒭𠒮𠒯𠓸𠓹𠓺𠓻𠔯𠔰𠔱𠔲𠕨𠕩𠖜𠖝𠖞𠘄𠘅𠘆𠘇𠘈𠘉𠘓𠙨𠙩𠙪𠚙𠚚𠟂𠟃𠟄𠟅𠟆𠟇𠟈𠟉𠟊𠟋𠟌𠟍𠟎𠟏𠟐𠟑𠟒𠟓𠟔𠟕𠟖𠟗𠟘𠟙𠟚𠟛𠟜𠟝𠟞𠟟𠟡𠟢𠟣𠟤𠟥𠢠𠢡𠢢𠢣𠢤𠢥𠢦𠢧𠢨𠢩𠢪𠢫𠢬𠢭𠢮𠢯𠣽𠣾𠣿𠤀𠤁𠤂𠤦𠤧𠤨𠥙𠥚𠥛𠥷𠦽𠦾𠦿𠨆𠨇𠨥𠪙𠪚𠪛𠪜𠪝𠪞𠪟𠪠𠪡𠪢𠪣𠪤𠪥𠪦𠪧𠪨𠪩𠪪𠪫𠪬𠬍𠬎𠬏𠬐𠭻𠭼𠭽𠭾𠭿𠮀𠮁𠮂𠻔𠻕𠻖𠻗𠻘𠻙𠻚𠻛𠻜𠻝𠻞𠻟𠻠𠻡𠻢𠻣𠻤𠻥𠻦𠻧𠻨𠻩𠻪𠻫𠻬𠻭𠻮𠻯𠻰𠻱𠻲𠻳𠻴𠻵𠻶𠻷𠻸𠻹𠻺𠻻𠻼𠻽𠻾𠻿𠼀𠼁𠼂𠼃𠼄𠼅𠼆𠼇𠼈𠼉𠼊𠼋𠼌𠼍𠼎𠼏𠼐𠼑𠼒𠼓𠼔𠼕𠼖𠼗𠼘𠼙𠼚𠼛𠼜𠼝𠼞𠼟𠼠𠼡𠼢𠼣𠼤𠼥𠼦𠼧𠼨𠼩𠼪𠼫𠼬𠼭𠼮𠼯𠼰𠼱𠼲𠼳𠼴𠼵𠼶𠼷𠼸𠼹𠼺𠼻𠼼𠼽𠼾𠼿𠽀𠽁𠽂𠽃𠽄𠽅𠽆𠽇𠽈𠽉𠽊𠽋𠽌𠽍𠽎𠽏𠽐𠽑𠽒𠽓𠽔𠽕𠽖𠽗𠽘𠽙𠽚𠽛𠽜𠽝𠽞𠽟𠽠𡈕𡈖𡈗𡈘𡈙𡈚𡈛𡈜𡈝𡈞𡈟𡈠𡈡𡏭𡏮𡏯𡏰𡏱𡏲𡏳𡏴𡏵𡏶𡏷𡏸𡏹𡏺𡏻𡏼𡏽𡏾𡏿𡐀𡐁𡐂𡐃𡐄𡐅𡐆𡐇𡐈𡐉𡐊𡐋𡐌𡐍𡐎𡐏𡐐𡐑𡐒𡐓𡐔𡐕𡐖𡐗𡐘𡐙𡐚𡐛𡐜𡐝𡔶𡔸𡔹𡔺𡔻𡕲𡕳𡕴𡕵𡖶𡖷𡖸𡖹𡖺𡖻𡖼𡖽𡖾𡙬𡙭𡙮𡙯𡙰𡙱𡙲𡙳𡙴𡙵𡙶𡠗𡠙𡠚𡠛𡠜𡠝𡠞𡠟𡠠𡠡𡠢𡠤𡠥𡠦𡠧𡠨𡠩𡠪𡠫𡠬𡠭𡠮𡠯𡠰𡠱𡠲𡠳𡠴𡠵𡠶𡠷𡠸𡠹𡠺𡠻𡠼𡠽𡠾𡠿𡡀𡡁𡡂𡡃𡡄𡡅𡡆𡡇𡡈𡡉𡡊𡡋𡡌𡡍𡡎𡦑𡦒𡦓𡦔𡦕𡦖𡩻𡩼𡩽𡩾𡩿𡪀𡪁𡪂𡪃𡪄𡪅𡪆𡪇𡪈𡪉𡪊𡪋𡪌𡪍𡪎𡪏𡪐𡪑𡪒𡪓𡪔𡪕𡪖𡪗𡪘𡪙𡪚𡪛𡪜𡪝𡪞𡬽𡬾𡬿𡭀𡭁𡭂𡮞𡮟𡮠𡮡𡮢𡮣𡮤𡮥𡰋𡰌𡰍𡰎𡰏𡳄𡳅𡳆𡳇𡳈𡳉𡳊𡳋𡳌𡳍𡳎𡳏𡻘𡻙𡻚𡻛𡻜𡻝𡻞𡻟𡻠𡻡𡻢𡻣𡻤𡻥𡻦𡻧𡻨𡻩𡻪𡻫𡻬𡻭𡻮𡻯𡻰𡻱𡻲𡻳𡻴𡻵𡻶𡻷𡻸𡻹𡻺𡻻𡻼𡻽𡻾𡻿𡼀𡼁𡼂𡼃𡼄𡼅𡼆𡼇𡼈𡼉𢀂𢄟𢄠𢄡𢄢𢄣𢄤𢄥𢄦𢄧𢄨𢄩𢄪𢄫𢄬𢄭𢄮𢄯𢄰𢄱𢄲𢆡𢆢𢆣𢆤𢇌𢇍𢇎𢇏𢊕𢊖𢊗𢊘𢊙𢊚𢊛𢊜𢊝𢊞𢊟𢊠𢊡𢊢𢊣𢊤𢊥𢊦𢊧𢊨𢊩𢊪𢊫𢊬𢍦𢍧𢍨𢍩𢍪𢍫𢍭𢐒𢐓𢐔𢐕𢐖𢐗𢐘𢐙𢐚𢐛𢐜𢐝𢑨𢑩𢑪𢑫𢑬𢒩𢒪𢕏𢕐𢕑𢕒𢕓𢕔𢕕𢕖𢕗𢕘𢕙𢕚𢕛𢕜𢕝𢕞𢕟𢕠𢕡𢕢𢕣𢕤𢕥𢕦𢕨𢕩𢞍𢞎𢞏𢞐𢞑𢞒𢞓𢞔𢞕𢞖𢞗𢞘𢞙𢞚𢞛𢞜𢞝𢞞𢞟𢞠𢞡𢞢𢞣𢞤𢞥𢞦𢞧𢞨𢞩𢞪𢞫𢞬𢞭𢞮𢞯𢞰𢞱𢞲𢞳𢞴𢞵𢞶𢞷𢞸𢞹𢞺𢞻𢞼𢞽𢞾𢞿𢟀𢟁𢟂𢟃𢟄𢟅𢟆𢟇𢟈𢟉𢟊𢟋𢟌𢟍𢟎𢟏𢟐𢟑𢟒𢟓𢟔𢟕𢟖𢟗𢟘𢟙𢟚𢟛𢟜𢟝𢟞𢟟𢧢𢧣𢧤𢧥𢧦𢧧𢧩𢧪𢧫𢧬𢧭𢧮𢧯𢧰𢧱𢩘𢩙𢩚𢩛𢱟𢱠𢱡𢱢𢱣𢱤𢱥𢱦𢱧𢱨𢱩𢱪𢱫𢱬𢱭𢱮𢱯𢱰𢱱𢱲𢱳𢱴𢱵𢱶𢱷𢱸𢱹𢱺𢱻𢱼𢱽𢱾𢱿𢲀𢲁𢲂𢲃𢲄𢲅𢲆𢲇𢲈𢲉𢲊𢲋𢲌𢲍𢲎𢲏𢲐𢲑𢲒𢲓𢲔𢲕𢲖𢲗𢲘𢲙𢲚𢲛𢲜𢲝𢲞𢲟𢲠𢲡𢲢𢲣𢲤𢲥𢲦𢲧𢲨𢲩𢲪𢲫𢲬𢲭𢲮𢲯𢲰𢲱𢲲𢻚𢻛𢻜𢾦𢾧𢾨𢾩𢾪𢾫𢾬𢾭𢾮𢾯𢾰𢾱𢾲𢾳𢾴𢾵𢾶𢾷𢾸𢾹𢾺𢾻𢾼𢾽𢾾𢾿𢿀𢿁𢿂𢿃𢿄𢿅𢿆𣂂𣂆𣂇𣂈𣂶𣂷𣂸𣂹𣂺𣄎𣄏𣄐𣄑𣄒𣄓𣉒𣉓𣉔𣉕𣉖𣉗𣉘𣉙𣉚𣉛𣉜𣉝𣉞𣉟𣉠𣉡𣉢𣉣𣉤𣉥𣉦𣉧𣉨𣉩𣉪𣉫𣉬𣉭𣉮𣉯𣉰𣉱𣉲𣉳𣉴𣉵𣉶𣉷𣉸𣉹𣉺𣍃𣍄𣍅𣎍𣎎𣎏𣎐𣎑𣕤𣖪𣖫𣖬𣖭𣖮𣖯𣖰𣖱𣖲𣖳𣖴𣖵𣖶𣖷𣖸𣖹𣖺𣖻𣖼𣖽𣖾𣖿𣗀𣗁𣗂𣗃𣗄𣗅𣗆𣗇𣗈𣗉𣗊𣗋𣗌𣗍𣗎𣗏𣗐𣗑𣗒𣗓𣗔𣗕𣗖𣗗𣗘𣗙𣗚𣗛𣗜𣗝𣗞𣗟𣗠𣗡𣗢𣗣𣗤𣗥𣗦𣗧𣗨𣗩𣗪𣗫𣗬𣗭𣗮𣗯𣗰𣗱𣗲𣗳𣗴𣗵𣗶𣗷𣗸𣗹𣗺𣗻𣗼𣗽𣗾𣗿𣘀𣘁𣘂𣘃𣘄𣘅𣘆𣘇𣘈𣘉𣘊𣘋𣘌𣘍𣘎𣘏𣘐𣘑𣘒𣘓𣘔𣣲𣣳𣣴𣣵𣣶𣣷𣣸𣣹𣣺𣣻𣣼𣣽𣣾𣣿𣤀𣤁𣤂𣤃𣤄𣤅𣤆𣤇𣦐𣦑𣦒𣦓𣩄𣩅𣩆𣩇𣩈𣩉𣩊𣩋𣩌𣪮𣪯𣪰𣪱𣪲𣪳𣪴𣪵𣫺𣫻𣫼𣬎𣬏𣬐𣬑𣯅𣯆𣯇𣯈𣯉𣯊𣯋𣯌𣯍𣯎𣯏𣯐𣯑𣯒𣯓𣯔𣯕𣯖𣯗𣯘𣯙𣯚𣯛𣯜𣯝𣯞𣯟𣯠𣯡𣯢𣱐𣱩𣹝𣹞𣹟𣹠𣹡𣹢𣹣𣹤𣹥𣹦𣹧𣹨𣹩𣹪𣹫𣹬𣹭𣹮𣹯𣹰𣹱𣹲𣹳𣹴𣹵𣹶𣹷𣹸𣹹𣹺𣹻𣹼𣹽𣹾𣹿𣺀𣺁𣺂𣺃𣺄𣺅𣺆𣺇𣺈𣺉𣺊𣺋𣺌𣺍𣺎𣺏𣺐𣺑𣺒𣺓𣺔𣺕𣺖𣺗𣺘𣺙𣺚𣺛𣺜𣺝𣺞𣺟𣺠𣺡𣺢𣺣𣺤𣺥𣺦𣺧𣺨𣺩𣺪𣺫𣺬𣺭𣺮𣺯𣺰𣺱𣺲𣺳𣺴𣺵𣺶𣺷𣺸𣺹𣺺𣺻𣺼𣺽𣺾𣺿𣻀𣻁𣻂𣻃𣻄𣻅𣻆𣻇𣻈𣻉𣻊𣻋𣻌𤌇𤌈𤌉𤌊𤌋𤌌𤌍𤌎𤌏𤌐𤌑𤌒𤌓𤌔𤌕𤌖𤌗𤌘𤌙𤌚𤌛𤌜𤌝𤌞𤌟𤌠𤌡𤌢𤌣𤌤𤌥𤌦𤌧𤌨𤌩𤌪𤌫𤌬𤌭𤌮𤌯𤌰𤌱𤌳𤌴𤌵𤌶𤌷𤌸𤌹𤌺𤌻𤌼𤌽𤌾𤌿𤍀𤍁𤍂𤍃𤍄𤍅𤍆𤍇𤍈𤍉𤍊𤍋𤍌𤍍𤍎𤔢𤔣𤔤𤔥𤔦𤕙𤕚𤖏𤖐𤖑𤖒𤗢𤗣𤗤𤗥𤗦𤗧𤘑𤚩𤚪𤚫𤚬𤚭𤚮𤚯𤚰𤚱𤚲𤚳𤚴𤚵𤚶𤚷𤚸𤚹𤚺𤚻𤚼𤚽𤚾𤛀𤛁𤛂𤛃𤛄𤛅𤛆𤛇𤛈𤛉𤠍𤠎𤠏𤠐𤠑𤠒𤠓𤠔𤠕𤠖𤠗𤠘𤠙𤠚𤠛𤠜𤠝𤠞𤠟𤠠𤠡𤠣𤠤𤠥𤠦𤠧𤠨𤠩𤠪𤠫𤠬𤠭𤠮𤠯𤠰𤠱𤠲𤠳𤠴𤠵𤠶𤠷𤠸𤣨𤦯𤦰𤦱𤦲𤦳𤦴𤦵𤦶𤦷𤦸𤦹𤦺𤦻𤦼𤦽𤦾𤦿𤧀𤧁𤧂𤧃𤧄𤧅𤧆𤧇𤧈𤧉𤧊𤧋𤧌𤧍𤧎𤧏𤧐𤧑𤧒𤧓𤧔𤧕𤧖𤧗𤧘𤧙𤧚𤧛𤧜𤧝𤧞𤧟𤧠𤧡𤧢𤧣𤧤𤧥𤧦𤧧𤧨𤧩𤬈𤬉𤬊𤬋𤬌𤭧𤭨𤭩𤭪𤭫𤭬𤭭𤭮𤭯𤭰𤭱𤭳𤭴𤭵𤭶𤭷𤭸𤯈𤯲𤯳𤯴𤰊𤲫𤲬𤲭𤲮𤲯𤲰𤲱𤲲𤲳𤲴𤲵𤲶𤷻𤷼𤷽𤷾𤷿𤸀𤸁𤸂𤸃𤸄𤸅𤸆𤸇𤸈𤸉𤸊𤸋𤸌𤸍𤸎𤸏𤸐𤸑𤸒𤸓𤸔𤸕𤸖𤸗𤸘𤸙𤸚𤸛𤸜𤸝𤸞𤸟𤸠𤸡𤸢𤸣𤸤𤸥𤸦𤸧𤸨𤸩𤼶𤾈𤾉𤾊𤾋𤾌𤾍𤾎𤾏𤾐𤾑𤾒𤾓𥀀𥀁𥀂𥀃𥀄𥀅𥀆𥀇𥀈𥀉𥀊𥀋𥀌𥂃𥂄𥂅𥂆𥈂𥈃𥈄𥈅𥈆𥈇𥈈𥈉𥈊𥈋𥈌𥈍𥈎𥈏𥈐𥈑𥈒𥈓𥈔𥈕𥈖𥈗𥈘𥈙𥈚𥈛𥈜𥈝𥈞𥈟𥈠𥈡𥈢𥈣𥈤𥈥𥈦𥈧𥈨𥈩𥈪𥈫𥈬𥈭𥈮𥈯𥈰𥈱𥈲𥈳𥈴𥈵𥈶𥈷𥈸𥈹𥈺𥈻𥍶𥍷𥍸𥍹𥍺𥍻𥍼𥍽𥍾𥍿𥎀𥎁𥏪𥏫𥏬𥏭𥏮𥏯𥏰𥏱𥓺𥓻𥓼𥓽𥓾𥓿𥔀𥔁𥔂𥔃𥔄𥔅𥔆𥔇𥔈𥔉𥔊𥔋𥔌𥔍𥔎𥔏𥔐𥔑𥔒𥔓𥔔𥔕𥔖𥔗𥔘𥔙𥔚𥔛𥔜𥔝𥔞𥔟𥔠𥔡𥔢𥔣𥔤𥔥𥔦𥔧𥔨𥔩𥔪𥔫𥔬𥚦𥚧𥚨𥚩𥚪𥚫𥚬𥚭𥚮𥚯𥚰𥚱𥚲𥚳𥚴𥚵𥚶𥚷𥚸𥚹𥚺𥚻𥚼𥚽𥚾𥚿𥛀𥛁𥛂𥛃𥛄𥝃𥟽𥟾𥟿𥠀𥠁𥠂𥠃𥠄𥠅𥠆𥠇𥠈𥠉𥠊𥠋𥠌𥠍𥠎𥠏𥠐𥠑𥠒𥠓𥠔𥠕𥠖𥠗𥠘𥠙𥠚𥠛𥠜𥠝𥠞𥠟𥠠𥠡𥠢𥠣𥠤𥠥𥠦𥠧𥠨𥠩𥠪𥠫𥠬𥠭𥠮𥠯𥠰𥦸𥦹𥦺𥦻𥦼𥦽𥦾𥦿𥧀𥧁𥧂𥧃𥧄𥧅𥧆𥧇𥧈𥧉𥧊𥧋𥧌𥧍𥧎𥧏𥪘𥪙𥪚𥪛𥪜𥪝𥪞𥪟𥪠𥪡𥪢𥪣𥪤𥮈𥮍𥮎𥮏𥮐𥮑𥮒𥮓𥮔𥮕𥮖𥮗𥮘𥮙𥮚𥮛𥮜𥮝𥮞𥮟𥮠𥮡𥮢𥮣𥮤𥮥𥮦𥮧𥮨𥮩𥮪𥮫𥮬𥮭𥮮𥮯𥮰𥮱𥮲𥮳𥮴𥮵𥮶𥮷𥮸𥮹𥮺𥮻𥮼𥮽𥮾𥮿𥯀𥯁𥯂𥯃𥯄𥯅𥯆𥯇𥯈𥯉𥯊𥯋𥯌𥯍𥯎𥯏𥯐𥺘𥺙𥺚𥺛𥺜𥺝𥺞𥺟𥺠𥺡𥺢𥺣𥺤𥺥𥺦𥺧𥺨𥺩𥺪𥺫𥺬𥺭𥺮𥺯𥺰𥺱𥺲𥺳𥺴𥺵𥺶𥺷𥺸𥺹𥺺𥺻𥺼𥺽𥺾𥺿𥻀𦁆𦁇𦁈𦁉𦁊𦁋𦁌𦁍𦁎𦁏𦁐𦁑𦁒𦁓𦁔𦁕𦁖𦁗𦁘𦁙𦁚𦁛𦁜𦁝𦁞𦁟𦁠𦁡𦁢𦁣𦁤𦁥𦁦𦁧𦁨𦁩𦁪𦁫𦁬𦁭𦁮𦁯𦁰𦁱𦁲𦁳𦁴𦁵𦁶𦁷𦁸𦁹𦁺𦁻𦁼𦁽𦁾𦁿𦈸𦈹𦈺𦈻𦈼𦈽𦈾𦈿𦉀𦋅𦋆𦋇𦋈𦋉𦋊𦋋𦋌𦋍𦋎𦋏𦋐𦋒𦋓𦋔𦋕𦋖𦋗𦋘𦋙𦋚𦋛𦋜𦎗𦎘𦎙𦎚𦎛𦎜𦎝𦎞𦎟𦎠𦎡𦑅𦑇𦑈𦑉𦑊𦑋𦑌𦑍𦑎𦑏𦑐𦑒𦑓𦑔𦑕𦑖𦑗𦓁𦓗𦓷𦓸𦓹𦓺𦓻𦓼𦓽𦓾𦓿𦔀𦔁𦖈𦖉𦖊𦖋𦖌𦖍𦖎𦖏𦖐𦖑𦖒𦖓𦖔𦖕𦖖𦖘𦖙𦖚𦖛𦖜𦖝𦖞𦖟𦖠𦖡𦘝𦘞𦘟𦜆𦜇𦜈𦜉𦜊𦜋𦜌𦜍𦜎𦜏𦜐𦜑𦜒𦜓𦜔𦜕𦜖𦜗𦜘𦜙𦜚𦜛𦜜𦜝𦜞𦜟𦜠𦜡𦜢𦜣𦜤𦜥𦜦𦜧𦜨𦜩𦜪𦜫𦜬𦜭𦜮𦜯𦜰𦜱𦜲𦜴𦜵𦜶𦜷𦜸𦜹𦜺𦜻𦜼𦜽𦜾𦜿𦝀𦝁𦝂𦝃𦝄𦝅𦝆𦝇𦝈𦝉𦝊𦝋𦝌𦝍𦝎𦝏𦝐𦝑𦝒𦝓𦝔𦝕𦝖𦝗𦝘𦝙𦣫𦣬𦣮𦤕𦤖𦤗𦥂𦥃𦥄𦥈𦥻𦥼𦥽𦥾𦥿𦦀𦦁𦦂𦦃𦦄𦧟𦧠𦧡𦧢𦧣𦧤𦧥𦧦𦩊𦩋𦩌𦩍𦩎𦩏𦩐𦩑𦩒𦩓𦩔𦩕𦩖𦩗𦩘𦩙𦩚𦩛𦩜𦫞𦫟𦫠𦫡𦫢𦫣𦯱𦰖𦰪𦰫𦰬𦰭𦰮𦰯𦰰𦰱𦰲𦰳𦰴𦰵𦰶𦰷𦰸𦰹𦰺𦰻𦰼𦰽𦰾𦰿𦱀𦱁𦱂𦱃𦱄𦱅𦱆𦱇𦱈𦱉𦱊𦱋𦱌𦱍𦱎𦱏𦱐𦱑𦱒𦱓𦱔𦱕𦱖𦱗𦱘𦱙𦱚𦱛𦱜𦱝𦱞𦱟𦱠𦱡𦱢𦱣𦱤𦱥𦱦𦱧𦱨𦱩𦱪𦱫𦱬𦱭𦱮𦱯𦱰𦱱𦱲𦱳𦱴𦱵𦱶𦱷𦱸𦱹𦱺𦱻𦱼𦱽𦱾𦱿𦲀𦲁𦲂𦲃𦲄𦲅𦲆𦲇𦲈𦲉𦲊𦲋𦲌𦲍𦲎𦲏𦲐𦲑𦲒𦲓𦲔𦲕𦲖𦲗𦲘𦲙𦲚𦲛𦲜𦲝𦲞𦲟𦲠𦲡𦲢𦲣𦲤𦲥𦲦𦲧𦲨𦲩𦲪𦲫𦲬𦲭𦲮𦲯𦲰𦲱𦲲𦲳𦲴𦲵𦲶𦲷𦲸𦲹𦲺𦲻𦲼𦲽𦲾𦲿𦳀𦴶𧇁𧇂𧇃𧇄𧇅𧇆𧇇𧇈𧇉𧇊𧇋𧇌𧇍𧇎𧋞𧌃𧌄𧌅𧌆𧌇𧌈𧌉𧌊𧌋𧌌𧌍𧌎𧌏𧌐𧌑𧌒𧌓𧌔𧌕𧌖𧌗𧌘𧌙𧌚𧌛𧌜𧌝𧌟𧌠𧌡𧌢𧌣𧌤𧌥𧌦𧌧𧌨𧌩𧌪𧌫𧌬𧌭𧌮𧌯𧌱𧌲𧌳𧌴𧌵𧌶𧌷𧌸𧌹𧌺𧌻𧌼𧌽𧌾𧌿𧍀𧍁𧍂𧍃𧍄𧍅𧍆𧍇𧍈𧍉𧍊𧍋𧍌𧍍𧍎𧍏𧍑𧖺𧖻𧖼𧖽𧖾𧖿𧗄𧗸𧗺𧗻𧚤𧚥𧚦𧚧𧚨𧚩𧚪𧚫𧚬𧚭𧚮𧚯𧚰𧚱𧚲𧚳𧚴𧚵𧚶𧚷𧚸𧚹𧚺𧚼𧚽𧚾𧚿𧛀𧛁𧛂𧛃𧛄𧛅𧛆𧛇𧛈𧛉𧛊𧛋𧛌𧛍𧛎𧟱𧟲𧟳𧟴𧟵𧟶𧟷𧟸𧠻𧠼𧠽𧠾𧠿𧡀𧡁𧡂𧡃𧡄𧡅𧡆𧡇𧡈𧡉𧡊𧣨𧣩𧣪𧣫𧣬𧣭𧣮𧣯𧣰𧣱𧣲𧣳𧧴𧧵𧧶𧧷𧧸𧧹𧧺𧧻𧧼𧧽𧧾𧧿𧨀𧨁𧨂𧨃𧨄𧨅𧨆𧨇𧨈𧨉𧨊𧨋𧨌𧨍𧨎𧨏𧨐𧨑𧨒𧨓𧨔𧨕𧨖𧨗𧨘𧨙𧨚𧨛𧨝𧨞𧨟𧨠𧨡𧨢𧨣𧨤𧨥𧮸𧮹𧯩𧯪𧯫𧯬𧱍𧱎𧱏𧱐𧱑𧱒𧱓𧱔𧱕𧱖𧱗𧳊𧳋𧳌𧳍𧳎𧳏𧳐𧳑𧳒𧳓𧳔𧳕𧳖𧳗𧳘𧶅𧶆𧶇𧶈𧶉𧶊𧶋𧶌𧶍𧶎𧶏𧶐𧶑𧶒𧶓𧶔𧶕𧶖𧶗𧶘𧶙𧶚𧹣𧹤𧹥𧹦𧻯𧻰𧻱𧻲𧻳𧻴𧻵𧻶𧻷𧻸𧻹𧻺𧻻𧻼𧻽𧻾𧻿𧼀𧼁𧼂𧼃𧼄𧼅𧼆𧼇𧼈𧼉𧼊𧼋𧼌𧼍𧼝𨁀𨁁𨁂𨁃𨁄𨁅𨁆𨁇𨁈𨁉𨁊𨁋𨁌𨁍𨁎𨁏𨁐𨁑𨁒𨁓𨁔𨁕𨁖𨁗𨁘𨁙𨁚𨁛𨁜𨁝𨁞𨁟𨁠𨁡𨁢𨁣𨁤𨁥𨁦𨁧𨁨𨁩𨁪𨁫𨁬𨁭𨁮𨁯𨁰𨁱𨁲𨁳𨁴𨉈𨉉𨉊𨉋𨉌𨉍𨉎𨉏𨉐𨉑𨉒𨉓𨌂𨌃𨌄𨌅𨌆𨌇𨌈𨌉𨌊𨌋𨌌𨌍𨌎𨌏𨌐𨌑𨌒𨌓𨌔𨌕𨌖𨌗𨌘𨌙𨌚𨌛𨌜𨌝𨌞𨌟𨐘𨐙𨐚𨐛𨓅𨓆𨓇𨓈𨓉𨓊𨓋𨓌𨓍𨓎𨓏𨓐𨓑𨓒𨓓𨓔𨓕𨓖𨓗𨓘𨓙𨓚𨓛𨓜𨓝𨓞𨓟𨓠𨓡𨓢𨓣𨓤𨓥𨓦𨓧𨓨𨓩𨓪𨛋𨛌𨛍𨛎𨛏𨛐𨛑𨛒𨛓𨛔𨛕𨛖𨛗𨛘𨛙𨛚𨛛𨛜𨛝𨛞𨛟𨛠𨛡𨛢𨛣𨛤𨛥𨛦𨛧𨛨𨛩𨛪𨠷𨠸𨠹𨠺𨠻𨠼𨠽𨠾𨠿𨡀𨡁𨡂𨡃𨡄𨡅𨡆𨡇𨡈𨡉𨡊𨡋𨤒𨤓𨤔𨤬𨦂𨦃𨦄𨦅𨦆𨦇𨦈𨦉𨦊𨦋𨦌𨦍𨦎𨦏𨦐𨦑𨦒𨦓𨦔𨦕𨦖𨦗𨦘𨦙𨦚𨦛𨦜𨦝𨦞𨦟𨦠𨦡𨦢𨦣𨦤𨦥𨦦𨦧𨦨𨦩𨦪𨦫𨱲𨱳𨱴𨱵𨱶𨱷𨱸𨱹𨱺𨱻𨱼𨱽𨱾𨱿𨴍𨴎𨴏𨴐𨴑𨴒𨴓𨴔𨴕𨴖𨴗𨴘𨴙𨴚𨴛𨴜𨴝𨴞𨴟𨴠𨴡𨴢𨴣𨴤𨴥𨴦𨹁𨹂𨹃𨹄𨹅𨹆𨹇𨹈𨹉𨹊𨹋𨹌𨹍𨹎𨹏𨹐𨹑𨹒𨹓𨹔𨹕𨹖𨹗𨽷𨾲𨾳𨾴𨾵𨾶𨾷𨾸𨾹𨾺𨾻𨾼𨾽𨾾𨾿𨿀𨿁𨿂𨿃𨿄𨿅𨿆𨿇𨿈𨿉𨿊𩂢𩂣𩂤𩂥𩂦𩂧𩂨𩂩𩂪𩂫𩂬𩂭𩂮𩂯𩂰𩂱𩂲𩂳𩂴𩂵𩂶𩇜𩇷𩈍𩈎𩈏𩈐𩈑𩈒𩈓𩈔𩈕𩈖𩈗𩈘𩉸𩉹𩉺𩉻𩉼𩉽𩉾𩉿𩊀𩊁𩊂𩊃𩊄𩊅𩊆𩊇𩊈𩊉𩊊𩊋𩊌𩊍𩊎𩊏𩎘𩎙𩎚𩎛𩎜𩎝𩎞𩎟𩎠𩎡𩎢𩎣𩐚𩐛𩐜𩐝𩑰𩑱𩑲𩑳𩑴𩑵𩑶𩑷𩑸𩑹𩑺𩑻𩑼𩑽𩑾𩑿𩒀𩒁𩒂𩒃𩒄𩒅𩒆𩒇𩒈𩒉𩒊𩒋𩒌𩒍𩒎𩖴𩖵𩖶𩖷𩖸𩖹𩖺𩖻𩖼𩖽𩖾𩖿𩗀𩗁𩗂𩗃𩙳𩚨𩚩𩚪𩚫𩚬𩚭𩚮𩚯𩚰𩚱𩚲𩚳𩚴𩚵𩚶𩚷𩚸𩚹𩚺𩚻𩚼𩚽𩚾𩚿𩛀𩛁𩛂𩛃𩛄𩛅𩛆𩛇𩛈𩠕𩠖𩠗𩠘𩠙𩠾𩠿𩡀𩡁𩡃𩡄𩡷𩡸𩡹𩡺𩡻𩡼𩡽𩡾𩢀𩢁𩢂𩢃𩢄𩢅𩢇𩢈𩢉𩢊𩢋𩢌𩨜𩨝𩨞𩨟𩨠𩨡𩨢𩨣𩨤𩨥𩨦𩨧𩨨𩨩𩨪𩨫𩫁𩫂𩫃𩫄𩫅𩫆𩫇𩫈𩫉𩫿𩬀𩬁𩬂𩬃𩬄𩬅𩬆𩬇𩬈𩬉𩬊𩬋𩬌𩬍𩬎𩬏𩬐𩰍𩰎𩰏𩰭𩰮𩲊𩲋𩲌𩲍𩲎𩲏𩲐𩲑𩲒𩲓𩲔𩲕𩲖𩲗𩲘𩲙𩲚𩲛𩲜𩲝𩲞𩲟𩲠𩵔𩵕𩵖𩵗𩵘𩵙𩵚𩵛𩵜𩵝𩵞𩵟𩶷𩾝𩾞𩾟𩾠𩾡𩾢𩾣𩾤𩾥𩾦𩾧𩾨𩾩𩾪𩾫𩾬𩾭𩾮𩾯𪉖𪉗𪊍𪊎𪌁𪌂𪌃𪌄𪎒𪎓𪎔𪎳𪏭𪐙𪐚𪐛𪓑𪗄𫂈𫌀𫏎𫝚𫞋𫟰𬙡",
+      15: "㒑㒒㒓㒔㒕㒖㒗㒘㓄㔊㕒㕙㗱㗲㗳㗴㗵㗶㗷㗸㗹㗺㙧㙨㙩㙪㙫㙬㙭㙮㙯㚄㜣㜤㜥㜦㜧㜨㝆㝭㝮㝯㝻㞟㞠㠅㠆㠇㠈㠉㠊㠋㠌㠍㠎㠏㠐㠮㡠㡡㢖㢗㢘㢢㣄㣅㣒㣳㣴㥼㥽㥾㥿㦀㦁㦂㦃㦄㦅㦆㦇㦈㦻㦼㨭㨮㨯㨰㨱㨲㨳㨴㨵㨶㨷㨸㨹㨺㨻㨼㨽㨾㨿㩀㩁㩂㪤㪥㪦㪹㫂㫎㫏㬑㬒㬓㬔㬕㬖㬼㬽㬾㮾㮿㯀㯁㯂㯃㯄㯅㯆㯇㯈㯉㯊㯋㯌㯍㯎㯏㯑㯒㯠㱂㱃㱳㱴㲶㴼㴽㴾㴿㵀㵁㵂㵃㵄㵅㵆㵇㵈㵉㷫㷬㷭㷮㷯㷰㷱㷲㹌㹍㹎㹏㹐㺎㺏㺐㺑㺒㺓㻧㻨㻩㻪㼓㼔㼸㼹㼺㽐㽓㽦㽧㽨㾶㾷㾸㾹㾺㾻㾼㾽㾾㾿㿀㿁㿥㿶㿷䁗䁘䁙䁚䁛䁜䁝䁞䁟䁠䁡䃑䃒䃓䃔䃕䃖䃗䄘䄙䅬䅭䅮䅯䅰䅱䅲䅳䅴䅵䅶䆬䆭䆮䈎䈏䈐䈑䈒䈓䈔䈕䈖䈗䈘䈙䈚䈛䈜䈝䈞䈟䈠䈡䈢䈣䈤䈥䈦䈧䈨䈩䊓䊔䊕䊖䊗䊘䊙䋳䋴䋵䋶䋷䋸䋹䋺䋻䋼䋽䋾䋿䌀䌁䌂䌃䌄䍟䍷䎫䎬䎿䏀䐍䐎䐏䐐䐑䐒䐓䐔䐕䐖䐗䐘䐙䐚䐛䑗䑜䑹䑺䑻䓮䓯䓰䓲䓳䓴䓵䓶䓷䓸䓹䓺䓻䖗䗋䗌䗍䗎䗏䗐䗑䗒䗓䗔䗖䘔䙃䙄䙅䙆䙇䙈䙉䙊䙋䙌䙍䚄䚅䚜䚝䚞䚟䚠䛩䛪䛫䛬䛭䛮䛯䛰䛱䛲䛳䛴䛵䛶䛷䛸䜯䜺䝊䝋䝌䝝䝞䝶䝷䝸䝹䝺䝻䝼䝽䝾䝿䞳䞴䞵䞶䞷䞸䟼䟾䟿䠀䠁䠂䠃䠄䠅䠆䠇䠈䠉䠊䠋䠌䠻䡜䡝䡞䡟䢃䢇䢜䢝䢞䢟䢠䣊䣋䣌䣍䣎䣏䣼䣽䣾䣿䤫䤬䤭䤮䤯䤰䤱䤲䦜䦝䦞䦟䧉䧊䧋䧌䧍䧎䧏䧼䧽䨗䨘䨙䩀䩟䪟䪿䫀䫁䫂䬄䬅䬵䬶䬷䬸䬹䬺䬻䭫䭬䭿䮀䮁䮂䮃䮄䮅䯊䯋䯌䯍䯎䯵䯶䰛䰠䰡䰷䰸䰹䰺䰻䰼䰽䰾䲬䲭䲮䲯䲰䲱䲲䲳䲴䲵䲶䲷䲸䴚䴠䴡䴢䴯䴰䵇䵑䵟䵠僲僵僷價僺僻僼儀儁儂億儅儈儉儍儎儏凙凚凛凜劄劅劆劇劈劉劊劍劎劏勮勰勲匔匳厱厲叇嘠嘨嘩嘫嘭嘮嘯嘰嘱嘲嘶嘷嘹嘻嘼嘿噃噄噇噋噍噎噏噐噒噓噔噕噖噗噛噜噝噴墀墜增墟墢墤墦墧墨墩墪墭墮墰墲墳墴墵墶墷墸墹夀夦奭嫟嫵嫺嫻嫼嫾嬀嬄嬆嬈嬉嬊嬋嬌嬍嬎孷寠寣審寫寬寭寮尵屣層履屦嵷嵹嵺嵼嵽嵾嵿嶀嶁嶂嶆嶈嶉嶊嶍嶏嶐嶑嶔嶖嶘嶛嶝嶣嶤嶥巤幐幓幘幙幚幞幟幡幢幤幥廎廑廒廔廕廗廘廙廚廜廝廟廠廢廣廤彃彄彇彈彯影徵徶德徸徹徺愨愬愻慁慒慓慔慕慖慗慙慛慜慝慞慠慡慢慣慤慥慧慩慪慫慬慭慮慯慰慱慲慳慴慶慷慸慺慻慼慽慾慿憀憁憂憄憅憆憇憈憎憐憔憚憤憧憫憬憮戧戩戫戮戯戱搫搿摋摌摍摎摏摐摓摔摕摗摘摙摚摛摜摝摞摠摢摣摤摥摦摩摪摫摬摯摱摲摳摴摵摶摷摸摹摺摼摽摾摿撀撁撂撃撄撈撐撒撓撕撙撚撢撥撦撩撬撮撳敳敵敷數斠暟暠暡暬暭暮暱暳暴暶朄朅朢榍榎榐榑榓榖榗榙榚榞榠榡榤榥榧榩榪榬榯榰榱榳榵榶榹榼榽榾榿槂槄槆槉槊槎槏槔槙槣槨槪槭槯槰槳槵槹槺槽樁樂樃樅樊樋樌樎樐樑樒樓標樚樜樞樟模樢樣樤権横樫樬樭樯樰樱橥橴歊歋歍歎歏歐歒歓歵殞殟殠殤毃毄毅毆毾滎滑滕滚滫滭滮滰滱滳滵滶滸滹滺滻滼滽滾滿漁漂漃漄漅漆漇漈漉漊漌漍漎漏漐漑漒演漖漗漘漙漚漛漜漝漞漟漡漢漤漥漧漨漫漭漮漰漲漴漵漶漷漸漹漺漻漼漿潀潂潃潄潅潆潇潈潉潊潋潌潍潎潑潟潠潦潯潳潸潺潼澗煻熀熁熂熅熆熇熉熏熐熗熟熢熣熨熫熬熭熮熱熴爴牄牅牓牕牖牗犓犕犗犙犛獃獌獍獏獑獓獔獕獗瑠瑡瑢瑤瑥瑦瑧瑨瑩瑫瑬瑮瑱瑲瑳瑴瑵瑶瑷瑸璀璃璋甀甂甃甉畽畿疐瘈瘊瘌瘑瘔瘕瘖瘟瘠瘡瘢瘤瘦瘩瘪瘫皚皸皺盤睮睯睼睾瞀瞁瞂瞃瞅瞇瞊瞋瞌瞎瞐瞑瞒瞓硾碞碠碢碤碥碨碪碫碬碭碲碴確碼碽碾碿磀磂磅磆磇磊磋磐磒磓磕磖磗磘磙磜磤禈禊禋禐禒禓禔禕禖禗禘禝禞禟禣稦稨稫稯稰稴稵稶稷稸稺稻稼稽稾稿穀穁穂穃穊窨窫窬窮窯窰竮箂箅箈箊箌箍箎箐箑箖箘箙箛箜箠箤箭箮箰箱箲箳箴箶箺箻箼箽箿節篁篂篃範篅篆篇篈篌篍篏篐篑篒篓粺粻粼粿糂糃糄糆糇糉糊糍糎糕綖綝綞綟綡綣綦綧綩綪綮綯綷綹綼緀緁緂緄緅緆緉緋緌緎緓緖緘緙線緜緝緞締緢緣緤緥編緩緫緬緭緯緲練緵緸緹緻緼緽緾緿縀縁縂縄縅縆縇罯罱罳罴罵罷羮羯翞翢翣翥翧翩耤耦耧聜聝聥聦聨聩聪聫腝腟腣腨腪腬腭腵腻腼腽腾膃膆膇膉膋膌膍膘膚膛膜膝膠膤臱舕舗艔莭萪萮萱落萾葁葈葉葊葏葓葕著葘葛葜葡葢董葤葦葪葬葱葲葵葻葼葿蒀蒁蒂蒃蒄蒅蒇蒈蒉蒊蒋蒌蒗蒟蒡蒤蓬蓿蔆蔑蔔蔗蝌蝓蝗蝙蝠蝦蝨蝰蝱蝲蝴蝶蝸蝼蝽蝾蝿螀螂衜衝裦褈褊褍褏褒褓褕褛褜褝覥觮觯誯誰誱課誳誴誵誶誷誹誼調諁諂諄談諉諊請諌諍諎諐諒論諚諛諩諸豌豎豬貎賛賜賞賠賡賢賣賤賦賩質賫賬赭趝趞趟趢趣趤踏踐踝踞踟踡踢踨踩踪踫踬踭踯踺躶躷躸躹躺躻躼輙輛輜輝輞輟輡輢輥輦輧輨輩輪輫辤辳週進逸逻遚遛遜遝遟遡遢遤遦遧遨遪遫遬遯遰遱部郭郮郵郶郷郸鄱醃醇醈醉醋醌銬銲銳銷銸銹銺銻銼銽銾銿鋁鋅鋇鋒鋔鋖鋚鋛鋜鋢鋣鋤鋥鋪鋫鋬鋭鋰鋲鋳鋴鋵鋶閭閯閱閲閳閴陖陗陙陠院陣除陥陦陧陨险霃霄霆震霉霊靠靥鞇鞉鞋鞌鞍鞏鞐鞑鞒韑韯頜頟頡頢頣頪頫頬颳餁餄餆養餋餍餎餏餒餓駈駊駐駑駒駕駙駚駛駝駞駟駠骲骵骶骷髛髮髯髰髴鬧魄魅魣魥魩魪魫魭魮魯魲魳魷魸魹鳸鳾鴁鴂鴃鴆鴉鴋鴌鴍鴎鹶麄麨麩麪麫麾黎黙鼑齒﨧𠁓𠁔𠁸𠃇𠄜𠅀𠆁𠆂𠆃𠆄𠆅𠆆𠆇𠆈𠆉𠆊𠎘𠎷𠎸𠎹𠎺𠎻𠎼𠎽𠎾𠎿𠏀𠏁𠏂𠏃𠏄𠏅𠏆𠏇𠏈𠏉𠏊𠏋𠏌𠏍𠏎𠏏𠏑𠏓𠏔𠏕𠏖𠏗𠏘𠏙𠏚𠏛𠏜𠏝𠏞𠏟𠏠𠏡𠏢𠏣𠏤𠏥𠏦𠏧𠒰𠒱𠒲𠒴𠒵𠒶𠒷𠕪𠕫𠕬𠖟𠘊𠘋𠘌𠘍𠘎𠘏𠘐𠘑𠙫𠙬𠚛𠚜𠟠𠟦𠟧𠟨𠟩𠟪𠟫𠟬𠟭𠟮𠟯𠟰𠟱𠟲𠟳𠟴𠟵𠟶𠟷𠟸𠟹𠢰𠢱𠢲𠢳𠢴𠢵𠤃𠥜𠥝𠥞𠥟𠥠𠥡𠧀𠧁𠧂𠧃𠧄𠨈𠨉𠨊𠪭𠪮𠪯𠪰𠪱𠪲𠪳𠪴𠪵𠪶𠪷𠪸𠪹𠬑𠬒𠮃𠮄𠮅𠮆𠹰𠹱𠹲𠽡𠽢𠽣𠽤𠽥𠽦𠽧𠽨𠽩𠽪𠽫𠽬𠽭𠽮𠽯𠽰𠽱𠽲𠽳𠽴𠽵𠽶𠽷𠽸𠽹𠽺𠽻𠽼𠽽𠽾𠽿𠾀𠾁𠾂𠾃𠾄𠾅𠾆𠾇𠾈𠾉𠾊𠾋𠾌𠾍𠾎𠾏𠾐𠾑𠾒𠾓𠾔𠾕𠾖𠾗𠾘𠾙𠾚𠾛𠾜𠾝𠾞𠾟𠾠𠾡𠾢𠾣𠾤𠾥𠾦𠾧𠾨𠾩𠾪𠾫𠾬𠾭𠾮𠾯𠾰𠾱𠾲𠾳𠾴𠾵𠾶𠾷𠾸𠾹𠾺𠾻𠾼𠾽𠾾𠾿𠿀𠿁𠿂𠿃𠿄𠿅𠿆𡀦𡈢𡈣𡈤𡈦𡈧𡈨𡈩𡐞𡐟𡐠𡐡𡐢𡐣𡐤𡐥𡐦𡐧𡐨𡐩𡐪𡐫𡐬𡐭𡐮𡐯𡐰𡐱𡐲𡐳𡐴𡐵𡐶𡐷𡐸𡐹𡐺𡐻𡐼𡐽𡐾𡐿𡑀𡑁𡑂𡑃𡑄𡑅𡑆𡑇𡑈𡑉𡑊𡑋𡑌𡑍𡑎𡑏𡑐𡑑𡑒𡑓𡑔𡑕𡑖𡑗𡑘𡑙𡑚𡑛𡑜𡑝𡔼𡔽𡕶𡕷𡖿𡗀𡗁𡙷𡙸𡙹𡙺𡙻𡙼𡙽𡙾𡙿𡚀𡚁𡚂𡚃𡚄𡚅𡠖𡠘𡡏𡡐𡡑𡡒𡡓𡡔𡡕𡡖𡡗𡡘𡡙𡡚𡡛𡡜𡡝𡡞𡡟𡡠𡡡𡡢𡡣𡡤𡡥𡡦𡡧𡡨𡡩𡡪𡡫𡡬𡡭𡡮𡡯𡡰𡡱𡡲𡡳𡡴𡡵𡡶𡡷𡡸𡡹𡡺𡡻𡡼𡡽𡡾𡡿𡢀𡢁𡢂𡢃𡢄𡢅𡢆𡢇𡢈𡢉𡢊𡢋𡢌𡢍𡢏𡢐𡦗𡦘𡦙𡦚𡦛𡦜𡦝𡪟𡪠𡪡𡪢𡪣𡪤𡪥𡪦𡪧𡪨𡪩𡪪𡪫𡪬𡪭𡪮𡪯𡪰𡪱𡪲𡪳𡪴𡪵𡪶𡪷𡪸𡪹𡪺𡪻𡪼𡪽𡭃𡭄𡭅𡭆𡭇𡭈𡭉𡮦𡮧𡮨𡮩𡮪𡮫𡮬𡮭𡮮𡮯𡰐𡰑𡰒𡰓𡰔𡰕𡳐𡳑𡳒𡳓𡳔𡳕𡳖𡳗𡳘𡳙𡳚𡳛𡳜𡳝𡳞𡴦𡴧𡴨𡴩𡼊𡼋𡼌𡼍𡼎𡼏𡼐𡼑𡼒𡼓𡼔𡼕𡼖𡼗𡼘𡼙𡼚𡼛𡼜𡼝𡼞𡼟𡼠𡼡𡼢𡼣𡼤𡼥𡼦𡼧𡼨𡼩𡼪𡼫𡼬𡼭𡼮𡼯𡼰𡼱𡼲𡼳𡼴𡼵𡼶𡼷𡼸𡼹𡼺𡼻𡼼𢀃𢀨𢀩𢀪𢀫𢁋𢁌𢄳𢄴𢄵𢄶𢄷𢄸𢄹𢄺𢄻𢄼𢄽𢄾𢄿𢅀𢅁𢅂𢅃𢅄𢅅𢅆𢅇𢅈𢅉𢅊𢅋𢅌𢆥𢇐𢇑𢇒𢇓𢊭𢊮𢊯𢊰𢊱𢊲𢊳𢊴𢊵𢊶𢊷𢊸𢊹𢊺𢊻𢊼𢊽𢊾𢊿𢋀𢋁𢍬𢎑𢎒𢐞𢐟𢐠𢐡𢐢𢐣𢐤𢑭𢑮𢒫𢒬𢒭𢒮𢒯𢕪𢕫𢕬𢕭𢕮𢕯𢕰𢕱𢕲𢕳𢕴𢕵𢕶𢕷𢕸𢟠𢟡𢟢𢟣𢟤𢟥𢟦𢟧𢟨𢟩𢟪𢟫𢟬𢟭𢟮𢟯𢟰𢟱𢟲𢟳𢟴𢟵𢟶𢟷𢟸𢟹𢟺𢟻𢟼𢟽𢟾𢟿𢠀𢠁𢠂𢠃𢠄𢠅𢠆𢠇𢠈𢠉𢠊𢠋𢠌𢠍𢠎𢠏𢠐𢠑𢠒𢠓𢠔𢠕𢠖𢠗𢠘𢠙𢠚𢠛𢠜𢠝𢠞𢠟𢠠𢠡𢠢𢠣𢠤𢠥𢠦𢠧𢠨𢠩𢠪𢠫𢠬𢠭𢠮𢠯𢠰𢧨𢧲𢧳𢧴𢧵𢧶𢧷𢧸𢧹𢧺𢧻𢧼𢧽𢧾𢧿𢨀𢨁𢨂𢨃𢨄𢨅𢨆𢩜𢩝𢩞𢲳𢲴𢲵𢲶𢲷𢲸𢲹𢲺𢲻𢲼𢲽𢲾𢲿𢳀𢳁𢳂𢳃𢳄𢳅𢳆𢳇𢳈𢳉𢳊𢳋𢳌𢳍𢳎𢳏𢳐𢳑𢳒𢳓𢳔𢳕𢳖𢳗𢳘𢳙𢳚𢳛𢳜𢳝𢳞𢳟𢳠𢳡𢳢𢳣𢳤𢳥𢳦𢳧𢳨𢳩𢳪𢳫𢳬𢳭𢳮𢳯𢳰𢳱𢳲𢳳𢳴𢳵𢳶𢳷𢳸𢳹𢳺𢳻𢳼𢳽𢳾𢳿𢴀𢴁𢴂𢴃𢴄𢴅𢴆𢴇𢴈𢴉𢴊𢴋𢴌𢴍𢴎𢴏𢴐𢴑𢴒𢴓𢴔𢴖𢴗𢴘𢴙𢴚𢴛𢴜𢴝𢴞𢴟𢻝𢻞𢻟𢿇𢿈𢿉𢿊𢿋𢿌𢿍𢿎𢿏𢿐𢿑𢿒𢿓𢿔𢿕𢿖𢿗𢿘𢿙𢿚𢿛𢿜𢿝𣁛𣁜𣁝𣁞𣁟𣁠𣁡𣂉𣂊𣂋𣂻𣂼𣂽𣂾𣂿𣄔𣄕𣄖𣄹𣉻𣉼𣉽𣉾𣉿𣊀𣊁𣊂𣊃𣊄𣊅𣊆𣊇𣊈𣊊𣊋𣊌𣊍𣊎𣊏𣊐𣊑𣊒𣊓𣊔𣊕𣊖𣊗𣊘𣊙𣊚𣊛𣊜𣊝𣋇𣍆𣍇𣍈𣍉𣍊𣎒𣎓𣎔𣎕𣎖𣎗𣎘𣎙𣘕𣘖𣘗𣘘𣘙𣘚𣘛𣘜𣘝𣘞𣘟𣘠𣘡𣘢𣘣𣘤𣘥𣘦𣘧𣘨𣘩𣘪𣘫𣘬𣘭𣘮𣘯𣘰𣘱𣘲𣘳𣘴𣘵𣘶𣘷𣘸𣘹𣘺𣘻𣘼𣘽𣘾𣘿𣙀𣙁𣙂𣙃𣙄𣙅𣙆𣙇𣙈𣙉𣙊𣙋𣙌𣙍𣙎𣙏𣙐𣙑𣙓𣙔𣙕𣙖𣙗𣙘𣙙𣙚𣙛𣙜𣙝𣙞𣙟𣙠𣙡𣙢𣙣𣙤𣙥𣙦𣙧𣙨𣙩𣙪𣙫𣙬𣙭𣙮𣙯𣙰𣙱𣙲𣙳𣙴𣙵𣙶𣙷𣙸𣙹𣙺𣛯𣤈𣤉𣤊𣤋𣤌𣤍𣤎𣤏𣤐𣤑𣤒𣤓𣤔𣤕𣤖𣤗𣦋𣦔𣦕𣦖𣦗𣦘𣦙𣦚𣦛𣩍𣩎𣩏𣩐𣩑𣩒𣩓𣩔𣩕𣩖𣩗𣩘𣩙𣩚𣩛𣩜𣪶𣪷𣪸𣪹𣪺𣬒𣯣𣯤𣯥𣯦𣯧𣯨𣯩𣯪𣯫𣯬𣯭𣯮𣯯𣯰𣯱𣯲𣯳𣯴𣯵𣯶𣯷𣱪𣱫𣻍𣻎𣻏𣻐𣻑𣻒𣻓𣻔𣻕𣻖𣻗𣻘𣻙𣻚𣻛𣻜𣻝𣻞𣻟𣻠𣻡𣻢𣻣𣻤𣻥𣻦𣻧𣻨𣻩𣻪𣻫𣻬𣻭𣻮𣻯𣻰𣻱𣻲𣻳𣻵𣻶𣻷𣻸𣻹𣻺𣻻𣻼𣻽𣻾𣻿𣼀𣼁𣼂𣼃𣼄𣼅𣼆𣼇𣼈𣼉𣼊𣼋𣼌𣼍𣼎𣼏𣼐𣼑𣼒𣼓𣼔𣼕𣼖𣼗𣼘𣼙𣼚𣼛𣼜𣼝𣼞𣼟𣼠𣼡𣼢𣼣𣼤𣼥𣼦𣼧𣼨𣼩𣼪𣼫𣼬𣼭𣼮𣼯𣼰𣼱𣼲𣼳𣼴𣼵𣼶𣼷𣼸𣼹𣼺𣼻𣼼𣼽𣼾𣼿𣽀𣽁𣽂𤌲𤍐𤍑𤍒𤍓𤍔𤍕𤍖𤍗𤍘𤍙𤍚𤍛𤍜𤍝𤍞𤍟𤍠𤍡𤍢𤍣𤍤𤍥𤍦𤍧𤍨𤍪𤍫𤍬𤍭𤍮𤍯𤍰𤍱𤍲𤍳𤍴𤍵𤍶𤍷𤍸𤍹𤍺𤍻𤍼𤍽𤍾𤍿𤎁𤎂𤎃𤎄𤎅𤎆𤎇𤎈𤎉𤎊𤎋𤎌𤎍𤎎𤎏𤎐𤎑𤎒𤎓𤎔𤎕𤎖𤎗𤎘𤎙𤎚𤎛𤎜𤔧𤔨𤔩𤔪𤔫𤔬𤔭𤕦𤕧𤕨𤖓𤖔𤖕𤗨𤗩𤗪𤗫𤗬𤗭𤗮𤗯𤗰𤗱𤗲𤘒𤛊𤛋𤛌𤛍𤛎𤛏𤛐𤛑𤛒𤛓𤛔𤛕𤛖𤛗𤛘𤛙𤛚𤛛𤛜𤛝𤛞𤛟𤛠𤠹𤠺𤠻𤠼𤠽𤠾𤠿𤡀𤡁𤡂𤡃𤡄𤡅𤡆𤡇𤡈𤡉𤡊𤡋𤡌𤡍𤡎𤡏𤡐𤡑𤡒𤡓𤡔𤡕𤡖𤡗𤡘𤡙𤡚𤡛𤡜𤡝𤡞𤡟𤡠𤡡𤡢𤧪𤧫𤧬𤧭𤧮𤧯𤧰𤧱𤧲𤧳𤧴𤧵𤧶𤧷𤧸𤧹𤧺𤧻𤧼𤧽𤧾𤧿𤨀𤨁𤨂𤨃𤨄𤨅𤨆𤨇𤨈𤨉𤨊𤨋𤨌𤨍𤨎𤨏𤨐𤨑𤨒𤨓𤬇𤬍𤬐𤬑𤬒𤬓𤬔𤬕𤭹𤭺𤭻𤭼𤭽𤭾𤭿𤮀𤮁𤮂𤮃𤮄𤯉𤯊𤯵𤰋𤰌𤲷𤲸𤲹𤲺𤲻𤲼𤲽𤲾𤲿𤳀𤳁𤳂𤳃𤳄𤳅𤳆𤳇𤴞𤸪𤸫𤸬𤸭𤸮𤸯𤸰𤸱𤸲𤸳𤸴𤸵𤸶𤸷𤸸𤸹𤸺𤸻𤸼𤸽𤸾𤸿𤹀𤹁𤹂𤹃𤹄𤹅𤹆𤹇𤹈𤹉𤹊𤹋𤹌𤹍𤹎𤹏𤹐𤹑𤹒𤹓𤹔𤹕𤹖𤹗𤹘𤹙𤹚𤹛𤹜𤼷𤼸𤾔𤾕𤾖𤾗𤾘𤾙𤾚𥀍𥀎𥀏𥀐𥀑𥀒𥀓𥂇𥂈𥂉𥂊𥂋𥂌𥂍𥂎𥂏𥂐𥂑𥂒𥈼𥈽𥈾𥈿𥉀𥉁𥉂𥉃𥉄𥉅𥉆𥉇𥉈𥉉𥉊𥉋𥉌𥉍𥉎𥉏𥉐𥉑𥉒𥉓𥉔𥉕𥉖𥉗𥉘𥉙𥉚𥉛𥉜𥉝𥉞𥉟𥉠𥉡𥉢𥉣𥉤𥉥𥉦𥉧𥉨𥉩𥉪𥉫𥉬𥉭𥉮𥉯𥉰𥉱𥉲𥉳𥊇𥎂𥎃𥎄𥎅𥎆𥎇𥎈𥎉𥏲𥏳𥏴𥏵𥏶𥏷𥏸𥏹𥏺𥔭𥔮𥔯𥔰𥔱𥔲𥔳𥔴𥔵𥔶𥔷𥔸𥔹𥔺𥔻𥔼𥔽𥔾𥔿𥕀𥕁𥕂𥕃𥕄𥕅𥕆𥕇𥕈𥕉𥕊𥕋𥛅𥛆𥛇𥛈𥛉𥛊𥛋𥛌𥛍𥛎𥛏𥛐𥛑𥛒𥛓𥛔𥛕𥛖𥛗𥝄𥠱𥠲𥠳𥠴𥠵𥠶𥠷𥠸𥠹𥠺𥠻𥠼𥠽𥠾𥠿𥡀𥡁𥡂𥡃𥡄𥡅𥡆𥡇𥡈𥡉𥡊𥡋𥡌𥡍𥡎𥡏𥡐𥡑𥡒𥡓𥡔𥡕𥡖𥡗𥡘𥡙𥡚𥡛𥧐𥧑𥧒𥧓𥧔𥧕𥧖𥧗𥧘𥧙𥧚𥧛𥧜𥧝𥧞𥧟𥧠𥧡𥧢𥧣𥧤𥧥𥧦𥧧𥧨𥧩𥧪𥧫𥪥𥪦𥪧𥪨𥪩𥪪𥪫𥪬𥯑𥯒𥯓𥯔𥯕𥯖𥯗𥯘𥯙𥯚𥯛𥯜𥯝𥯞𥯟𥯠𥯡𥯢𥯣𥯤𥯥𥯦𥯧𥯨𥯩𥯪𥯫𥯬𥯭𥯮𥯯𥯰𥯱𥯲𥯳𥯴𥯵𥯶𥯷𥯸𥯹𥯺𥯻𥯼𥯽𥯾𥯿𥰀𥰁𥰂𥰃𥰄𥰅𥰆𥰇𥰈𥰉𥰊𥰋𥰌𥰍𥰎𥰏𥰐𥰑𥰒𥰓𥰔𥰕𥰖𥰗𥻁𥻂𥻃𥻄𥻅𥻆𥻇𥻈𥻉𥻊𥻋𥻌𥻍𥻎𥻏𥻐𥻑𥻒𥻓𥻔𥻕𥻖𥻗𥻘𥻙𥻚𥻛𥻜𥻝𥻞𥻟𥻠𥻡𥻢𥻣𦂀𦂁𦂂𦂃𦂄𦂅𦂆𦂇𦂈𦂉𦂊𦂋𦂌𦂍𦂎𦂏𦂐𦂑𦂒𦂓𦂔𦂕𦂖𦂗𦂘𦂙𦂚𦂛𦂜𦂝𦂞𦂟𦂠𦂡𦂢𦂣𦂤𦂥𦂦𦂨𦂩𦂪𦂫𦂬𦂭𦂮𦂯𦂰𦂱𦂲𦂳𦂴𦂵𦂶𦂷𦂸𦂹𦂺𦂻𦂼𦂽𦂾𦂿𦃀𦃁𦉁𦉂𦉃𦉄𦉅𦉆𦉇𦋝𦋞𦋟𦋠𦋡𦋢𦋣𦋤𦋥𦋦𦋧𦋨𦋩𦋪𦋫𦋬𦋭𦋮𦎢𦎣𦎤𦎥𦎦𦎧𦎨𦎩𦎪𦎫𦎬𦎭𦎮𦑑𦑘𦑙𦑚𦑛𦑜𦑝𦑞𦑟𦑠𦑡𦑢𦑣𦑤𦑥𦑦𦑧𦑨𦑩𦑪𦑫𦑬𦑭𦑮𦑯𦑻𦓂𦓘𦓙𦓚𦓛𦓜𦔂𦔃𦔄𦔅𦔆𦔇𦔈𦔉𦔊𦖢𦖣𦖤𦖥𦖦𦖧𦖨𦖩𦖪𦖫𦖬𦖭𦖮𦖯𦖰𦖱𦖲𦖳𦖴𦖵𦖶𦖷𦖸𦖹𦖺𦖻𦗇𦘠𦘡𦘢𦝚𦝛𦝜𦝝𦝞𦝟𦝠𦝡𦝢𦝣𦝤𦝥𦝦𦝧𦝨𦝩𦝪𦝫𦝬𦝭𦝮𦝯𦝰𦝱𦝲𦝳𦝴𦝵𦝶𦝷𦝸𦝹𦝺𦝻𦝼𦝽𦝾𦝿𦞀𦞁𦞂𦞃𦞄𦞅𦞆𦞇𦞈𦞉𦞊𦞋𦞌𦞍𦞎𦞏𦞐𦞑𦞒𦞓𦞔𦞕𦞖𦞗𦞘𦟓𦟔𦣭𦣯𦤘𦤙𦤚𦤛𦤜𦤝𦥅𦥆𦥇𦦅𦦆𦦇𦦈𦦉𦦊𦦋𦦌𦦍𦦎𦧧𦧨𦧩𦧪𦧫𦧬𦧾𦧿𦩝𦩞𦩟𦩠𦩡𦩢𦩣𦩤𦩥𦩦𦩧𦩨𦩩𦩪𦩫𦩬𦩭𦩮𦩯𦩰𦩱𦩲𦩳𦩿𦫐𦫤𦫥𦫦𦫧𦫨𦫩𦳁𦳂𦳃𦳄𦳅𦳆𦳇𦳈𦳉𦳊𦳋𦳌𦳍𦳎𦳏𦳐𦳑𦳒𦳓𦳔𦳕𦳖𦳗𦳘𦳙𦳚𦳛𦳜𦳝𦳞𦳟𦳠𦳡𦳢𦳣𦳤𦳥𦳦𦳧𦳨𦳩𦳪𦳫𦳬𦳭𦳮𦳯𦳰𦳱𦳲𦳳𦳴𦳵𦳶𦳷𦳸𦳹𦳺𦳻𦳼𦳽𦳾𦳿𦴀𦴁𦴂𦴃𦴄𦴅𦴆𦴇𦴈𦴉𦴊𦴋𦴌𦴍𦴎𦴏𦴐𦴑𦴒𦴓𦴔𦴕𦴖𦴗𦴘𦴙𦴚𦴛𦴜𦴝𦴞𦴟𦴠𦴡𦴢𦴣𦴤𦴥𦴦𦴧𦴨𦴩𦴪𦴫𦴬𦴭𦴮𦴯𦴰𦴱𦴲𦴳𦴴𦴵𦴷𦴸𦴹𦴺𦴻𦴼𦴽𦴾𦴿𦵀𦵁𦵂𦵃𦵄𦵅𦵆𦵈𦵉𦵊𦵋𦵌𦵍𦵎𦵏𦵐𦵑𦵒𦵓𦵔𦵕𦵖𦵗𦵘𦵙𦵚𦵛𦵜𦵝𦵞𦵟𦵠𧇏𧇐𧇑𧇒𧇓𧇔𧇕𧇖𧇗𧇘𧇙𧇚𧇛𧌰𧍒𧍓𧍔𧍕𧍖𧍗𧍘𧍙𧍚𧍛𧍜𧍝𧍞𧍟𧍠𧍡𧍢𧍣𧍤𧍥𧍦𧍧𧍨𧍩𧍪𧍫𧍬𧍭𧍮𧍯𧍰𧍱𧍲𧍳𧍴𧍵𧍶𧍷𧍸𧍹𧍺𧍻𧍼𧍽𧍾𧍿𧎀𧎁𧎂𧎃𧎄𧎅𧎆𧎇𧎈𧎉𧎊𧎋𧎌𧎍𧎎𧎏𧎐𧎑𧎒𧎓𧎔𧎕𧎖𧎗𧎘𧎙𧎚𧎛𧎜𧎝𧎞𧎟𧎠𧏇𧗀𧗁𧗂𧗃𧗅𧗹𧗼𧗽𧚻𧛏𧛐𧛑𧛒𧛓𧛔𧛕𧛖𧛗𧛘𧛙𧛚𧛛𧛜𧛝𧛞𧛟𧛠𧛡𧛢𧛣𧛤𧛥𧛦𧛧𧛨𧛩𧛪𧛫𧛬𧛭𧛮𧛯𧛰𧛱𧛲𧛳𧛴𧛵𧛶𧛷𧟹𧟺𧟻𧡋𧡌𧡍𧡎𧡏𧡐𧡑𧡒𧡓𧡔𧡕𧡖𧡗𧡘𧡙𧡚𧡛𧡜𧡝𧡞𧡟𧡠𧣴𧣵𧣶𧣷𧣸𧣹𧣺𧣻𧣼𧣽𧣾𧣿𧤀𧤁𧤂𧤃𧤄𧤅𧤆𧤇𧤈𧤉𧤊𧨦𧨧𧨨𧨩𧨪𧨫𧨬𧨭𧨮𧨯𧨰𧨱𧨲𧨳𧨴𧨵𧨶𧨷𧨸𧨹𧨺𧨻𧨼𧨽𧨾𧨿𧩀𧩁𧩂𧩃𧩄𧩅𧩆𧩇𧩈𧩉𧩊𧩋𧩌𧩍𧩎𧩏𧩐𧩑𧩒𧩓𧩔𧩕𧩖𧩗𧩘𧩙𧩚𧩛𧩜𧩝𧩞𧩟𧩠𧩡𧩢𧮺𧮻𧮼𧮽𧮾𧮿𧯭𧯮𧯯𧯰𧯱𧯲𧯳𧯴𧯵𧯶𧱘𧱙𧱚𧱛𧱜𧱝𧱞𧱟𧱠𧱡𧱢𧱣𧱤𧱥𧱦𧱧𧳙𧳚𧳛𧳜𧳝𧳞𧳟𧳠𧳡𧳢𧳣𧳤𧳥𧳱𧶛𧶜𧶝𧶞𧶟𧶠𧶡𧶢𧶣𧶤𧶥𧶦𧶧𧶨𧶩𧶪𧶫𧶬𧶭𧶮𧶯𧶰𧹧𧹨𧹩𧹪𧹫𧼎𧼏𧼐𧼑𧼒𧼓𧼔𧼕𧼖𧼗𧼘𧼙𧼚𧼛𧼜𧼞𧼠𧼡𧼢𧼣𧼤𧼥𧼦𧼧𨁵𨁶𨁷𨁸𨁹𨁺𨁻𨁼𨁽𨁾𨁿𨂀𨂁𨂂𨂃𨂄𨂅𨂆𨂇𨂈𨂉𨂊𨂋𨂌𨂍𨂎𨂏𨂐𨂑𨂒𨂓𨂔𨂕𨂖𨂗𨂘𨂙𨂚𨂛𨂜𨂟𨉔𨉕𨉖𨉗𨉘𨉙𨉚𨉛𨉜𨉝𨉞𨉟𨉠𨉡𨌠𨌡𨌢𨌣𨌤𨌥𨌦𨌧𨌨𨌩𨌪𨌫𨌬𨌭𨌮𨌯𨌰𨌱𨌲𨌳𨌴𨌵𨌶𨌷𨌸𨌹𨌺𨌻𨌼𨌽𨌾𨌿𨍀𨍁𨍂𨍃𨍄𨍅𨍆𨐜𨐝𨐞𨐟𨑈𨓫𨓬𨓭𨓮𨓯𨓰𨓱𨓲𨓳𨓴𨓵𨓶𨓷𨓸𨓹𨓺𨓻𨓼𨓽𨓾𨓿𨔀𨔁𨔂𨔃𨔄𨔅𨔆𨔇𨔈𨔉𨔊𨔋𨔌𨔍𨔏𨔐𨔑𨔒𨔓𨔔𨔕𨔖𨔗𨔘𨔙𨔚𨔛𨔜𨔠𨛫𨛬𨛭𨛮𨛯𨛰𨛱𨛲𨛳𨛴𨛵𨛶𨛷𨛸𨛹𨛺𨛻𨛼𨛽𨛾𨛿𨜀𨜁𨜂𨜃𨜄𨜅𨜆𨜇𨜈𨜉𨜊𨜋𨜌𨜍𨜎𨡌𨡍𨡎𨡏𨡐𨡑𨡒𨡓𨡔𨡕𨡖𨡗𨡘𨡙𨡚𨡛𨡜𨡝𨡞𨡟𨡠𨡡𨡢𨡣𨡤𨡥𨡦𨡧𨡨𨤕𨤖𨤗𨤭𨤮𨤯𨦬𨦭𨦮𨦯𨦰𨦱𨦲𨦳𨦴𨦵𨦶𨦷𨦸𨦹𨦺𨦻𨦼𨦽𨦾𨦿𨧀𨧁𨧂𨧃𨧄𨧅𨧆𨧇𨧈𨧉𨧊𨧋𨧌𨧍𨧎𨧏𨧐𨧑𨧒𨧓𨧔𨧕𨧖𨧗𨧘𨧙𨧚𨧛𨧜𨧝𨧞𨧟𨧠𨧡𨧢𨧣𨧤𨧥𨲀𨲁𨲂𨲃𨲄𨲅𨲆𨴧𨴨𨴩𨴪𨴫𨴬𨴭𨴮𨴯𨴰𨴱𨴲𨴳𨴴𨴵𨴶𨴷𨴸𨴹𨴺𨴻𨴼𨴽𨴾𨴿𨵀𨵁𨵂𨵃𨵄𨵅𨵆𨵇𨹘𨹙𨹚𨹛𨹜𨹝𨹞𨹟𨹠𨹡𨹢𨹣𨹤𨹥𨹦𨹧𨹨𨹩𨹪𨹫𨹬𨹭𨹮𨹯𨹰𨹱𨹲𨹳𨽸𨽹𨽺𨽻𨿋𨿌𨿍𨿎𨿏𨿐𨿑𨿒𨿓𨿔𨿕𨿖𨿗𨿘𨿙𨿚𨿛𨿜𨿝𨿞𨿟𩂷𩂸𩂹𩂺𩂻𩂼𩂽𩂾𩂿𩃀𩃁𩃂𩃃𩃄𩃅𩃆𩃇𩃈𩃉𩃊𩃋𩃌𩃍𩃎𩃏𩃐𩃑𩇸𩇹𩇺𩇻𩈙𩈚𩈛𩈜𩈝𩈞𩈟𩈠𩊐𩊑𩊒𩊓𩊔𩊕𩊖𩊗𩊘𩊙𩊚𩊛𩊜𩊝𩊞𩊟𩊠𩊡𩊢𩊣𩊤𩊥𩊦𩊧𩊨𩎤𩎥𩎦𩎧𩎨𩎩𩎪𩎫𩎬𩎭𩎮𩐃𩐞𩐟𩐠𩐡𩐢𩐣𩐤𩐥𩐦𩒏𩒐𩒑𩒒𩒓𩒔𩒕𩒖𩒗𩒘𩒙𩒚𩒛𩒜𩒝𩒞𩒟𩒠𩒡𩒢𩒣𩒤𩒥𩒦𩒧𩒨𩒩𩒪𩒫𩒬𩒭𩗄𩗅𩗆𩗇𩗈𩗉𩗊𩗋𩗌𩗍𩗎𩗏𩗐𩗑𩗒𩙴𩛉𩛊𩛋𩛌𩛍𩛎𩛏𩛐𩛑𩛒𩛓𩛔𩛕𩛖𩛗𩛘𩛙𩛚𩛛𩛜𩠚𩠛𩠜𩠝𩠞𩠟𩠠𩡂𩡅𩡆𩡿𩢆𩢍𩢎𩢏𩢐𩢑𩢒𩢓𩢔𩢕𩢖𩢗𩢘𩢙𩢚𩢛𩢜𩢝𩢞𩢟𩢠𩢡𩢢𩢣𩢤𩢥𩢦𩢧𩢨𩢩𩢪𩢫𩢬𩢭𩨬𩨭𩨮𩨯𩨰𩨱𩨲𩨳𩨴𩨵𩨶𩨷𩨸𩨹𩨺𩨻𩨼𩫊𩫋𩫌𩫍𩬑𩬒𩬓𩬔𩬕𩬖𩬗𩬘𩬙𩬚𩬛𩬜𩬝𩬞𩬟𩬠𩬡𩬢𩬣𩬤𩬥𩬦𩬧𩬨𩬩𩬪𩬫𩬬𩬭𩬮𩬯𩰐𩰠𩰡𩰯𩰰𩲡𩲢𩲣𩲤𩲥𩲦𩲧𩲨𩲩𩲪𩲫𩲬𩲭𩲮𩲯𩲰𩲱𩲲𩲳𩲴𩲵𩲶𩲷𩲸𩲹𩵠𩵡𩵢𩵣𩵤𩵥𩵦𩵧𩵨𩵩𩵪𩵫𩵬𩵭𩵮𩵯𩵰𩵱𩵲𩵳𩵴𩵵𩵶𩵷𩵸𩵹𩵺𩵻𩵼𩵽𩵾𩵿𩶀𩾰𩾱𩾲𩾳𩾴𩾵𩾶𩾷𩾸𩾹𩾺𩾻𩾼𩾽𩾾𩾿𩿀𩿁𩿂𩿃𩿄𩿅𩿆𩿇𩿈𩿉𩿊𩿋𩿌𩿍𩿎𩿏𩿐𩿑𩿒𩿓𩿔𩿕𩿖𩿗𩿘𩿙𩿚𩿛𪉘𪉙𪉚𪉛𪊏𪊐𪊑𪊒𪊓𪊔𪊕𪊖𪊗𪊘𪊙𪊚𪌅𪌆𪌇𪌈𪌉𪌊𪌋𪌌𪌍𪌎𪌏𪌐𪌑𪌒𪌓𪎕𪎖𪎗𪎘𪎙𪎚𪎴𪏮𪏯𪐜𪐝𪐞𪐟𪐠𪐡𪐢𪐣𪓒𪓓𪔃𪔸𪔹𪖐𪳝𫂎𫈡𫈰𫞔𫞽𫟒𫦚𫭒",
+      16: "㐥㒙㒚㒛㒜㔋㔌㔍㗻㗼㗽㗾㗿㘀㘁㘂㘃㘄㙰㙱㙲㙳㙴㙵㙶㚡㜩㜪㜫㜬㜭㝇㠑㠒㠓㠔㠕㠖㠗㡢㡣㡤㡮㢙㢚㢛㢜㢣㣈㣓㣵㣶㦉㦊㦋㦌㦍㦎㦏㦐㦑㦒㦓㦔㦕㦖㩃㩄㩅㩆㩇㩈㩉㩊㩋㩌㩍㩎㩏㩐㩑㪧㪨㪩㪪㬗㬘㬙㬚㬛㬜㬝㬞㬟㬱㬿㯐㯓㯔㯕㯖㯗㯘㯙㯚㯛㯜㯝㯞㯟㯡㯢㯣㯤㯥㯦㯧㯨㯩㱄㱅㱵㱶㱷㲆㲇㲈㲪㲫㲬㲭㲮㲷㵊㵋㵌㵍㵎㵏㵐㵑㵒㵓㵔㵕㵖㵗㵘㵙㵚㵛㵜㷳㷴㷵㷶㷷㷸㷹㷺㷻㷼㷽㹑㹒㹓㺔㺕㺖㺗㺘㺙㻫㻬㻭㻮㻯㻰㻱㻲㻳㻴㼻㼼㼽㼾㽔㽩㿂㿃㿄㿅㿆㿇㿈㿦㿸䀇䀈䁢䁣䁤䁥䁦䁧䁨䁩䁪䃘䃙䃚䃛䃜䃝䃞䃠䄚䄛䄜䄝䄞䅷䅸䅹䅺䅻䅼䅽䆯䆰䆱䆲䆳䆴䇒䈪䈫䈬䈭䈮䈯䈰䈱䈲䈳䈴䈵䈶䈷䊚䊛䌅䌆䌇䌈䌉䌊䌋䍍䍸䍹䎔䎕䏁䏂䏃䐜䐝䐞䐟䐠䐡䐢䐣䐤䐥䐦䐧䐨䐩䐪䑘䑞䑼䑽䑾䒌䒍䓱䓼䓽䓾䓿䔀䔁䔂䔃䔄䔅䔆䔇䔈䔉䔊䔋䔌䔍䖘䗗䗘䗙䗚䗛䗜䗝䗞䘗䘘䙎䙏䙐䙑䙒䙓䚆䚇䚈䚉䚡䚢䚣䚤䛹䛺䛻䛼䛽䜻䜼䜽䜾䜿䝍䝎䝟䞀䞁䞂䞃䞄䞹䞺䞻䞼䠍䠎䠏䠐䠑䠒䠓䠔䠕䠖䠼䡠䡡䡢䡣䡤䢡䣐䣑䣒䤀䤁䤂䤃䤄䤅䤆䤇䤈䤳䤴䤵䤶䦠䦡䦢䦣䦤䦥䦦䦧䦨䧐䧑䧒䧓䧔䧕䧖䧾䧿䨀䨚䨛䨜䨝䩈䩉䩠䩡䩢䩣䩤䩥䩦䩧䪔䪫䪬䫃䫄䫅䫆䫇䫈䫉䫊䬆䬇䬈䬉䬊䬼䬽䬾䬿䭀䭁䭂䮆䮇䮈䮉䮊䮋䮌䮍䯏䯐䯑䯒䯓䯔䯷䯸䰜䰢䰣䰿䱀䱁䱂䱃䱄䱅䱆䱇䱈䱉䲹䲺䲻䲼䲽䲾䲿䳀䳁䳂䳃䳄䳅䳆䳇䳈䳉䳊䴣䴤䴥䴱䴲䴳䴴䵊䵒䵓䵡䵺䶂亸僶僸僽僾僿儃儆儇儊儋儌儐儒儔儕儖儘儙儛儝儞儫儰兣冀冪凝劋劌劐劑劒劓劔勯勱勳嘪嘬嘳嘴嘵嘸嘺嘽嘾噀噁噂噆噈噉噊噌噘噙噚噟噡噢噤噥噧器噩噪噫噬噯噱噵噶噸噹噺噻噼圚墝墠墡墣墥墫墬墯墱墻墾壀壁壃壄壅壇壊壋壌壿夁奮奯嫴嫶嫷嫸嫹嫽嫿嬁嬂嬃嬅嬇嬏嬑嬒嬕嬘嬜嬝嬟嬢嬴學孹寰導屧嶒嶓嶕嶗嶙嶚嶜嶞嶟嶠嶡嶢嶦嶫嶳嶶幜幝幠幩廛廞廡廪彉彊彛彜徲慦慹憃憉憊憋憍憏憑憒憓憕憗憘憙憛憜憞憟憠憡憢憣憥憦憩憪憭憯憰憱憲憳憶憾懈懊懍戭戰搱摖摨摮摰撅撆撊撋撌撍撎撏撑撔撖撗撘撛撜撞撟撠撡撣撤撧撨撪撫播撯撰撱撲撴撵撶撷撸撹撺撻撼撾撿擁擂擄擅擆擇擋操擒擔據整敶敹敺敻敽敾斓斲斳斴旘旙暸暹暼暿曁曂曃曄曅曆曇曉曍朆朤樳樵樶樷樸樹樺樽橂橃橄橅橇橈橊橋橌橒橓橗橘橙橜機橡橢橣橫橬橮橰橱橲橳橵橷橸橹橺橻橼歗歘歙歚歷殨殩氅氇漋漽潔潖潘潙潛潜潤潥潨潭潮潰潱潴潵潹澁澃澄澆澈澊澎澏澑澘澚澛澜澝澠澡澦澧澱澳澴澶澹激濁濂濃濐熶熷熹熺熻熾燃燄燈燉燌燍燎燐燑燒燓燕燗燙燜燝燞犜犟獋獖獜獣獤獨瑺瑻瑾璂璄璇璌璎璓璘璜璞璟璣瓢甊甌甍甎疁疂瘬瘮瘴瘶瘷瘸瘹瘺瘻瘾瘿癊皟皠皡盥盧瞔瞖瞘瞞瞟瞠瞥磚磦磧磨磫磬磮禥禦穅穆穋穌積穎穏穐穑穒窹窺窻窼窽竱築篖篗篙篛篡篤篦篩篬篭篮篯簑簕糏糓糖糘緳縈縉縊縐縑縘縙縛縝縞縣縦縧縨罸罹羲翮翰翱耨聭膁膄膅膎膐膑膨膩膳臻舆興舉舘艘艙蒑蒒蒓蒔蒕蒖蒘蒙蒚蒛蒜蒝蒠蒢蒣蒥蒦蒧蒨蒩蒪蒫蒬蒭蒮蒯蒰蒱蒲蒳蒴蒵蒶蒷蒸蒹蒺蒻蒼蒽蒾蒿蓀蓁蓂蓃蓄蓇蓈蓉蓋蓌蓍蓎蓏蓐蓒蓔蓕蓖蓗蓘蓙蓚蓛蓜蓝蓞蓟蓠蓡蓢蓣蓤蓥蓦虡虦蜑蜒蜙蜚蜛蜞蜠蜡蜣蜤蜦蜧蜨蜪蜬蜭蜮蜰蜱蜲蜳蜵蜸蜺蜼蜾蝀蝁蝂蝃蝆蝫螃螆螊螋螌融螎螕螙螞螟螠螡螢螥螦螧螨螩衛衞衟衠衡裧裫裬裮裰裱裲裶裷裺裻裼裾褠褡褤褥褨褪褫褲褴覝覞覟覡覦覧覨覩親觨觩觫誋誏誒誖誙誫諜諣諥諦諧諪諫諬諭諮諱諳諶諷諹諺諼諽諾謀謁謂謃谽豨豩豫豭豮貓賏賕賗賭賯賲賴趖趦跽跾跿踀踂踃踄踅踆踇踉踊踍踱踲踴踵踷踹踻蹂蹃蹄躾輍輎輐輑輭輯輰輱輳輸輺輻輼辥辦辧辨辩辪遇遊運遍過遏遐遑道達違遗遳遴遶遹遻遽遾避邀邂邃邆邇邈都鄉鄊鄚鄛鄜鄝鄟鄠鄡鄢鄣鄤鄴酲酳酹酺醎醒醔醕醖醗鈭鉶鉹鉺鉽鉾鉿銂銆銇銈銊銋銌銍銎銔銕銗銙銚銛銝銠銡銢銣銤銥銦銧銩銪銫鋮鋸鋼鋽錃錄錅錇錊錐錑錕錗錙錚錜錠錡錢錦錫錬錮錯錰錱録錳錶錷錺錻錽錾錿鍀鍁鍂鍃鍄鍅鍈閸閻闁闂陚陪陮陰陳陵陶陷陸陹険隞隡隧隷雕雿霌霍霎霏霑霓霔霕霖霗靘靛靜靦靺靻靽靾靿鞀鞁鞂鞃鞄鞓鞕鞖鞘韍韎韒頖頤頥頭頮頰頱頳頴頶頷頸頹頺頻頼頽顆颭颮颴颵餀餂餇餐餘餙餚餛餝餞餡館馜馝馟馠馹馺馻馽駂駃駇駡駢駦駨駫駭駯駱駲骱骸骺骼髣髧髭髵髸髻鬇鬨鬾鬿魇魟魠魡魿鮁鮃鮄鮉鮊鮋鮌鮍鮎鮏鮑鮔鮖鮗鮘鮣鳱鳲鳵鴊鴏鴑鴒鴓鴕鴖鴚鴛鴜鴡鴣鴤鴦鴧鴨鴪鴫鴬鹷麅麧麬黅黆黔黗默鼼齓龍龜﨨𠁕𠁗𠁘𠁙𠁚𠁛𠁝𠂅𠄝𠆋𠆌𠆍𠆎𠆏𠆐𠆑𠆒𠆓𠆔𠆕𠆖𠆗𠆘𠏒𠏨𠏩𠏪𠏫𠏬𠏭𠏮𠏯𠏰𠏱𠏲𠏳𠏴𠏵𠏶𠏷𠏸𠏹𠏺𠏻𠏼𠏽𠏾𠏿𠐀𠐁𠐂𠐃𠐄𠐅𠐆𠐇𠒳𠒸𠒹𠒺𠒻𠒼𠒽𠒾𠓼𠔳𠔴𠔵𠕭𠕮𠖠𠖡𠘒𠘔𠘕𠙭𠙮𠙯𠙰𠚝𠟺𠟻𠟼𠟽𠟾𠟿𠠀𠠁𠠂𠠃𠠄𠠅𠠆𠠇𠠈𠠉𠠊𠠋𠢶𠢷𠢸𠤄𠤅𠤆𠤇𠥢𠥣𠪺𠪻𠪼𠪽𠪾𠬓𠮇𠮈𠮉𠮊𠮋𠮌𠿇𠿈𠿉𠿊𠿋𠿌𠿍𠿎𠿏𠿐𠿑𠿒𠿓𠿔𠿕𠿖𠿗𠿘𠿙𠿚𠿛𠿜𠿝𠿞𠿟𠿠𠿡𠿢𠿣𠿤𠿥𠿦𠿧𠿨𠿩𠿪𠿫𠿬𠿭𠿮𠿯𠿰𠿱𠿲𠿳𠿴𠿵𠿶𠿷𠿸𠿹𠿺𠿻𠿼𠿽𠿾𠿿𡀀𡀁𡀂𡀃𡀄𡀅𡀆𡀇𡀈𡀉𡀊𡀋𡀌𡀍𡀎𡀏𡀐𡀑𡀒𡀓𡀔𡀕𡀖𡀗𡀘𡀙𡀚𡀛𡀜𡀝𡀞𡀟𡀠𡀡𡀢𡀣𡀤𡀥𡀧𡀨𡀩𡀪𡀫𡀬𡀭𡀮𡀯𡀰𡀱𡀲𡀳𡀴𡀵𡀶𡀷𡀸𡀹𡀺𡀻𡀼𡈥𡈪𡈫𡈬𡑞𡑟𡑠𡑡𡑢𡑣𡑤𡑥𡑦𡑧𡑨𡑩𡑪𡑫𡑬𡑭𡑮𡑯𡑰𡑱𡑲𡑳𡑴𡑵𡑶𡑷𡑸𡑹𡑻𡑼𡑽𡑾𡑿𡒀𡒁𡒂𡒃𡒄𡒅𡒆𡒇𡒈𡔾𡔿𡕀𡕸𡕹𡕺𡗂𡗃𡗄𡗅𡚆𡚇𡚈𡚉𡚊𡚋𡚌𡚍𡚎𡢎𡢑𡢒𡢓𡢔𡢕𡢖𡢗𡢘𡢙𡢚𡢛𡢜𡢝𡢞𡢟𡢠𡢡𡢢𡢣𡢤𡢥𡢦𡢧𡢨𡢩𡢪𡢫𡢬𡢭𡢮𡢯𡢰𡢱𡢲𡢳𡢴𡢵𡢶𡢷𡢸𡢹𡢺𡢻𡢼𡢽𡢾𡢿𡣀𡣁𡣂𡣃𡣄𡦞𡦟𡦠𡦡𡦢𡦣𡦤𡦥𡦦𡦧𡦨𡪾𡪿𡫀𡫁𡫂𡫃𡫄𡫅𡫆𡫇𡫈𡫉𡫊𡫋𡫌𡫍𡫎𡫏𡫐𡭊𡭋𡭌𡮰𡮱𡮲𡮳𡰖𡰗𡰘𡰙𡰚𡳟𡳠𡳡𡳢𡳣𡳤𡳥𡳦𡳧𡼽𡼾𡼿𡽀𡽁𡽂𡽃𡽄𡽅𡽆𡽇𡽈𡽊𡽋𡽌𡽍𡽎𡽏𡽐𡽑𡽒𡽓𡽔𡽕𡽖𡽗𡽘𡽙𡽚𡽛𢀄𢀅𢀆𢀬𢁍𢁏𢅍𢅎𢅏𢅐𢅑𢅒𢅓𢅔𢅕𢅖𢅗𢅘𢅙𢅚𢅛𢅜𢅝𢅞𢆦𢆧𢆨𢆩𢋂𢋃𢋄𢋅𢋆𢋇𢋈𢋉𢋊𢋋𢋌𢋍𢋎𢋏𢋐𢍮𢍯𢍰𢍱𢎓𢐥𢐦𢐧𢐨𢐩𢐪𢐫𢑯𢑰𢑱𢒰𢒱𢒲𢒳𢕹𢕺𢕻𢕼𢕽𢕾𢕿𢖀𢖁𢖂𢖃𢖄𢖅𢖆𢖇𢠱𢠲𢠳𢠴𢠵𢠶𢠷𢠸𢠹𢠺𢠻𢠼𢠽𢠾𢠿𢡀𢡁𢡂𢡃𢡄𢡅𢡆𢡇𢡈𢡉𢡊𢡋𢡌𢡍𢡎𢡏𢡐𢡑𢡒𢡓𢡔𢡕𢡖𢡗𢡘𢡙𢡚𢡛𢡜𢡝𢡞𢡟𢡠𢡡𢡢𢡣𢡤𢡥𢡦𢡧𢡨𢡩𢡪𢡫𢡬𢡭𢡮𢡯𢡰𢡱𢡲𢡳𢡴𢡵𢡶𢡷𢡸𢡹𢡺𢡻𢡼𢡽𢡾𢡿𢢀𢢁𢢂𢢃𢢄𢢅𢢆𢢇𢢈𢢉𢢊𢢋𢢌𢢍𢢎𢢏𢢐𢢑𢨇𢨈𢨉𢨊𢨋𢨌𢨍𢨎𢨏𢨐𢨑𢨒𢩟𢴕𢴠𢴡𢴢𢴣𢴤𢴥𢴦𢴧𢴨𢴩𢴪𢴫𢴬𢴭𢴮𢴯𢴰𢴱𢴲𢴳𢴴𢴵𢴶𢴷𢴸𢴹𢴺𢴻𢴼𢴽𢴾𢴿𢵀𢵁𢵂𢵃𢵄𢵅𢵆𢵇𢵈𢵉𢵊𢵋𢵌𢵍𢵎𢵏𢵐𢵑𢵒𢵓𢵔𢵕𢵖𢵗𢵘𢵙𢵚𢵛𢵜𢵝𢵞𢵟𢵠𢵡𢵢𢵣𢵤𢵥𢵦𢵧𢵨𢵩𢵪𢵫𢵬𢵭𢵮𢵯𢵰𢵱𢵲𢵳𢵴𢵵𢵶𢵷𢵸𢵹𢵺𢵻𢵼𢵽𢵾𢷅𢻠𢻡𢻢𢻣𢻤𢿞𢿟𢿠𢿡𢿢𢿣𢿤𢿥𢿦𢿧𢿨𢿩𢿪𢿫𢿬𢿭𢿮𢿯𢿰𢿱𢿲𢿳𢿴𢿵𢿶𢿷𢿸𢿹𢿺𢿻𢿼𢿽𣁢𣁣𣃀𣃁𣃂𣃃𣃄𣃅𣃆𣄗𣄘𣄙𣄚𣄛𣄜𣄺𣊉𣊞𣊟𣊠𣊡𣊢𣊣𣊤𣊥𣊦𣊧𣊨𣊩𣊪𣊫𣊬𣊭𣊮𣊯𣊰𣊱𣊲𣊳𣊴𣊵𣊶𣊷𣊸𣊹𣊺𣊻𣊼𣊽𣊾𣊿𣋀𣋁𣋂𣋃𣋄𣋅𣋆𣋈𣍋𣍌𣍍𣍎𣎚𣎛𣎝𣎞𣎟𣎠𣎡𣎢𣙒𣙻𣙼𣙽𣙾𣙿𣚀𣚁𣚂𣚃𣚄𣚅𣚆𣚇𣚈𣚉𣚊𣚋𣚌𣚍𣚎𣚏𣚐𣚑𣚒𣚓𣚔𣚕𣚖𣚗𣚘𣚙𣚚𣚛𣚜𣚝𣚞𣚟𣚠𣚡𣚢𣚣𣚤𣚥𣚦𣚧𣚨𣚩𣚪𣚫𣚬𣚭𣚮𣚯𣚰𣚱𣚲𣚳𣚴𣚵𣚶𣚷𣚸𣚹𣚺𣚻𣚼𣚽𣚾𣚿𣛀𣛁𣛂𣛃𣛄𣛅𣛆𣛇𣛈𣛉𣛊𣛋𣛌𣛍𣛎𣛏𣛐𣛑𣛒𣛓𣛔𣛕𣛖𣛗𣛘𣛙𣛚𣛛𣛜𣛝𣛞𣛟𣛠𣛡𣛢𣛣𣛤𣛥𣛦𣛧𣛨𣛩𣛪𣛫𣛬𣛭𣛮𣤘𣤙𣤚𣤛𣤜𣤝𣤞𣤟𣦜𣦝𣦞𣦟𣦠𣩝𣩞𣩟𣩠𣩡𣩢𣩣𣩤𣩥𣩦𣩧𣪻𣪼𣪽𣪾𣪿𣫀𣫁𣫂𣫃𣫄𣫅𣫆𣫇𣫈𣫉𣫊𣫋𣫽𣫾𣬓𣬔𣯸𣯹𣯺𣯻𣯼𣯽𣯾𣯿𣰀𣰁𣰂𣰃𣰄𣰅𣰆𣰇𣰈𣰉𣱑𣻴𣽃𣽄𣽅𣽆𣽇𣽈𣽉𣽊𣽋𣽌𣽍𣽎𣽏𣽐𣽑𣽒𣽓𣽔𣽕𣽖𣽗𣽘𣽙𣽚𣽛𣽜𣽝𣽞𣽟𣽠𣽡𣽢𣽣𣽤𣽥𣽦𣽧𣽨𣽩𣽪𣽫𣽬𣽭𣽮𣽯𣽰𣽱𣽲𣽳𣽴𣽵𣽶𣽷𣽸𣽹𣽺𣽻𣽼𣽽𣽾𣽿𣾀𣾁𣾂𣾃𣾄𣾅𣾆𣾇𣾈𣾉𣾊𣾋𣾌𣾍𣾎𣾏𣾐𣾑𣾒𣾓𣾔𣾕𣾖𣾗𣾘𣾙𣾚𣾛𣾜𣾝𣾞𣾟𣾠𣾡𣾢𣾣𣾤𣾥𣾦𣾧𣾨𣾪𣾫𣾬𣾭𣾮𣾯𣾰𣾱𣾲𣾳𣾴𣾵𣾶𣾷𣾸𣾹𣾺𣾻𣾼𣾽𣾾𣾿𣿁𣿂𣿃𣿄𤀢𤍩𤎀𤎝𤎞𤎟𤎠𤎡𤎢𤎣𤎤𤎥𤎦𤎧𤎨𤎩𤎪𤎫𤎬𤎭𤎮𤎯𤎰𤎱𤎲𤎳𤎴𤎵𤎶𤎷𤎸𤎹𤎺𤎻𤎼𤎽𤎾𤎿𤏀𤏁𤏂𤏃𤏄𤏅𤏆𤏇𤏈𤏉𤏊𤏋𤏌𤏍𤏎𤏏𤏐𤏑𤏒𤏓𤏔𤏕𤏖𤏗𤏘𤏙𤏚𤏛𤏜𤏝𤏞𤏟𤏠𤏡𤏢𤏣𤏤𤏥𤏦𤏧𤏨𤏩𤏪𤏫𤏬𤏭𤏮𤏯𤏰𤏱𤏲𤏳𤏴𤔮𤔯𤔰𤔱𤕛𤕩𤖖𤖗𤖘𤖙𤖚𤖛𤗳𤗴𤗵𤗶𤗷𤗸𤗹𤛡𤛢𤛣𤛤𤛥𤛦𤛧𤛨𤛩𤛪𤛫𤛬𤛭𤛮𤡣𤡤𤡥𤡦𤡧𤡨𤡩𤡪𤡫𤡬𤡭𤡮𤡯𤡰𤡱𤡲𤡳𤡴𤡵𤡶𤡷𤡸𤡹𤡺𤡻𤡼𤡽𤡾𤡿𤢀𤢁𤢂𤢃𤢄𤢅𤢆𤢇𤢈𤢉𤢊𤢋𤨔𤨕𤨖𤨗𤨘𤨙𤨚𤨛𤨜𤨝𤨞𤨟𤨠𤨡𤨢𤨣𤨤𤨥𤨦𤨧𤨨𤨩𤨪𤨫𤨬𤨭𤨮𤨯𤨰𤨱𤨲𤨳𤨴𤨵𤨶𤨷𤨸𤨹𤨺𤨻𤨼𤨽𤨾𤨿𤩁𤬎𤬏𤬖𤮅𤮆𤮇𤮈𤮉𤮊𤮋𤮌𤮍𤯋𤯌𤯶𤳈𤳉𤳊𤳋𤳌𤳍𤳎𤳏𤳐𤳑𤴟𤴠𤴡𤴢𤹝𤹞𤹟𤹠𤹡𤹢𤹣𤹤𤹥𤹦𤹧𤹨𤹩𤹪𤹫𤹬𤹭𤹮𤹯𤹰𤹱𤹲𤹳𤹴𤹵𤹶𤹷𤹸𤹹𤹺𤹻𤹼𤹽𤹾𤹿𤺀𤺁𤺂𤺞𤼹𤼺𤼼𤾛𤾜𤾝𤾞𤾟𥀔𥀕𥀖𥀗𥀘𥀙𥀚𥀛𥀜𥀝𥀞𥂓𥂔𥂕𥂖𥂗𥂘𥂙𥂚𥂛𥂜𥂝𥂞𥂟𥂠𥂡𥂢𥂣𥂤𥉴𥉵𥉶𥉷𥉸𥉹𥉺𥉻𥉼𥉽𥉾𥉿𥊀𥊁𥊂𥊃𥊄𥊅𥊆𥊈𥊉𥊊𥊋𥊌𥊍𥊎𥊏𥊐𥊑𥊒𥊓𥊔𥊕𥊖𥊗𥊘𥊙𥊚𥊛𥊜𥊝𥊞𥊟𥊠𥊡𥊢𥊣𥊤𥊥𥊦𥊧𥊨𥊩𥋕𥋖𥎊𥎋𥎌𥎍𥏻𥏼𥏽𥏾𥏿𥕌𥕍𥕎𥕏𥕐𥕑𥕒𥕓𥕔𥕕𥕖𥕗𥕘𥕙𥕚𥕛𥕜𥕝𥕞𥕟𥕠𥕡𥕢𥕣𥕤𥕥𥕦𥕧𥕨𥕩𥕪𥕫𥕬𥕭𥕮𥕯𥛘𥛙𥛚𥛛𥛜𥛝𥛞𥛟𥛠𥛡𥛢𥛣𥛤𥛥𥛦𥛧𥛨𥛩𥛪𥛫𥛬𥛭𥝅𥝆𥝇𥡜𥡝𥡞𥡟𥡠𥡡𥡢𥡣𥡤𥡥𥡦𥡧𥡨𥡩𥡪𥡫𥡬𥡭𥡮𥡯𥡰𥡱𥡲𥡳𥡴𥡵𥡶𥡷𥡸𥡹𥡺𥡻𥡼𥡽𥡾𥡿𥢀𥢁𥢂𥢃𥢄𥢅𥢆𥢇𥢈𥢉𥧬𥧭𥧮𥧯𥧰𥧱𥧲𥧳𥧴𥧵𥧶𥧷𥧸𥧹𥧺𥧻𥧽𥧾𥧿𥨀𥨁𥨂𥨃𥨄𥨅𥨆𥨇𥨈𥨉𥨊𥨋𥪭𥪮𥪰𥪱𥰘𥰙𥰚𥰛𥰜𥰝𥰞𥰟𥰠𥰡𥰢𥰣𥰤𥰥𥰦𥰧𥰨𥰩𥰪𥰫𥰬𥰭𥰮𥰯𥰰𥰱𥰲𥰳𥰴𥰵𥰶𥰷𥰸𥰹𥰺𥰻𥰼𥰽𥰾𥰿𥱀𥱁𥱂𥱃𥱄𥱅𥱆𥱇𥱈𥱉𥱊𥱋𥱌𥱍𥱎𥱏𥱐𥱑𥱒𥱓𥱔𥱕𥱖𥱗𥱘𥱙𥱚𥱛𥱜𥱝𥱞𥱟𥱠𥱡𥱢𥱣𥱤𥱥𥱦𥱧𥱨𥱩𥱪𥱫𥱬𥱭𥱮𥱯𥱰𥱱𥱲𥱳𥱴𥻤𥻥𥻦𥻧𥻨𥻩𥻪𥻫𥻬𥻭𥻮𥻯𥻰𥻱𥻲𥻳𥻴𥻵𥻶𥻷𥻸𥻹𥻺𥻻𥻼𥻽𥻾𦂧𦃂𦃃𦃄𦃅𦃆𦃇𦃈𦃉𦃊𦃋𦃌𦃍𦃎𦃏𦃐𦃑𦃒𦃓𦃔𦃕𦃖𦃗𦃘𦃙𦃚𦃛𦃜𦃝𦃞𦃟𦃠𦃡𦃢𦃣𦃤𦃥𦃦𦃧𦃨𦃩𦃪𦃫𦃬𦃭𦃮𦃯𦃰𦃱𦃲𦃳𦃴𦃵𦃶𦃷𦃸𦃹𦃺𦃻𦃼𦃽𦃾𦃿𦄀𦄁𦄃𦄄𦄅𦄆𦄇𦄈𦉈𦉉𦉊𦉋𦉌𦉍𦉎𦋯𦋰𦋱𦋲𦋳𦋴𦋵𦋶𦋷𦋸𦋹𦋺𦋻𦋼𦎯𦎰𦎱𦎲𦎳𦎴𦎵𦎶𦑰𦑱𦑲𦑳𦑴𦑵𦑶𦑷𦑸𦑹𦑺𦑼𦑽𦑾𦑿𦒀𦒁𦒂𦒞𦓄𦓅𦓝𦓞𦔋𦔌𦔍𦔎𦔏𦔐𦔑𦔒𦖼𦖽𦖾𦖿𦗀𦗁𦗂𦗃𦗄𦗅𦗆𦗈𦗉𦗊𦗋𦗌𦗍𦗎𦗏𦘣𦞙𦞚𦞛𦞜𦞝𦞞𦞟𦞠𦞡𦞢𦞣𦞤𦞥𦞦𦞧𦞨𦞩𦞪𦞫𦞬𦞭𦞮𦞯𦞰𦞱𦞲𦞳𦞴𦞵𦞶𦞷𦞸𦞹𦞺𦞻𦞼𦞽𦞾𦞿𦟀𦟁𦟂𦟃𦟄𦟅𦟆𦟇𦟈𦟉𦟊𦟋𦟌𦟍𦟎𦟏𦟐𦟑𦟒𦟕𦟖𦟗𦣪𦤞𦤟𦤠𦥉𦥊𦥋𦥌𦥍𦦏𦦐𦦑𦦒𦦓𦦔𦦕𦦖𦦗𦧭𦧮𦧯𦧰𦩴𦩵𦩶𦩷𦩸𦩹𦩺𦩻𦩼𦩽𦩾𦪀𦪁𦪂𦪃𦪄𦪅𦫪𦫫𦫬𦫭𦫮𦵇𦵡𦵢𦵣𦵤𦵥𦵦𦵧𦵨𦵩𦵪𦵫𦵬𦵭𦵮𦵯𦵰𦵱𦵲𦵳𦵴𦵵𦵶𦵷𦵸𦵹𦵺𦵻𦵼𦵽𦵾𦵿𦶀𦶁𦶂𦶃𦶄𦶅𦶆𦶇𦶈𦶉𦶊𦶋𦶌𦶍𦶎𦶏𦶐𦶑𦶒𦶓𦶔𦶕𦶖𦶗𦶘𦶙𦶚𦶛𦶜𦶝𦶞𦶟𦶠𦶡𦶢𦶣𦶤𦶥𦶦𦶧𦶨𦶩𦶪𦶫𦶬𦶭𦶮𦶯𦶰𦶱𦶲𦶳𦶴𦶵𦶶𦶷𦶸𦶹𦶺𦶻𦶼𦶽𦶾𦶿𦷀𦷁𦷂𦷃𦷄𦷅𦷆𦷇𦷈𦷉𦷊𦷋𦷌𦷍𦷎𦷏𦷐𦷑𦷒𦷓𦷔𦷕𦷖𦷗𦷘𦷙𦷚𦷛𦷜𦷝𦷞𦷟𦷠𦷡𦷢𦷣𦷤𦷥𦷦𦷧𦷨𦷩𦷪𦷫𦷬𦷭𦷮𦷯𦷰𦷱𦷲𦷳𦷴𦷵𦷶𦷷𦷸𦷹𦷺𦷻𦷼𦷽𦷾𧇜𧇝𧇞𧇟𧇠𧇡𧇢𧇣𧇤𧇥𧇦𧇧𧇨𧇩𧇪𧇫𧇬𧇭𧇮𧇯𧇰𧍐𧎡𧎢𧎣𧎤𧎥𧎦𧎧𧎨𧎩𧎪𧎫𧎬𧎭𧎮𧎯𧎰𧎱𧎲𧎳𧎴𧎵𧎶𧎷𧎸𧎹𧎺𧎻𧎼𧎽𧎾𧎿𧏀𧏁𧏂𧏃𧏄𧏅𧏆𧏈𧏉𧏊𧏋𧏌𧏍𧏎𧏏𧏐𧏑𧏒𧏓𧏔𧏕𧏖𧏗𧏘𧏙𧏚𧏛𧏜𧏝𧏞𧏟𧏠𧏡𧏢𧏣𧏤𧏥𧏦𧏧𧏨𧏩𧏪𧏫𧏬𧏭𧏮𧏯𧏰𧏱𧏲𧏳𧏴𧏵𧏶𧏷𧗆𧗇𧗈𧗉𧗊𧗾𧛸𧛹𧛺𧛻𧛼𧛽𧛾𧛿𧜀𧜁𧜂𧜃𧜄𧜅𧜆𧜇𧜈𧜉𧜊𧜋𧜌𧜍𧜎𧜏𧜐𧜑𧜒𧜓𧜔𧜕𧜖𧜗𧜘𧜙𧜚𧜛𧜜𧜨𧟼𧟽𧟾𧡡𧡢𧡣𧡤𧡥𧡦𧡧𧡨𧡩𧡪𧡫𧡬𧡭𧡮𧡯𧡰𧡱𧡲𧡳𧡴𧡵𧡶𧤋𧤌𧤍𧤎𧤏𧤐𧤑𧤒𧤓𧤔𧤕𧤖𧤗𧤘𧤙𧤚𧤢𧩣𧩤𧩥𧩦𧩧𧩨𧩩𧩪𧩫𧩬𧩭𧩮𧩯𧩰𧩱𧩲𧩳𧩴𧩵𧩶𧩷𧩸𧩹𧩺𧩻𧩼𧩽𧩾𧩿𧪀𧪁𧪂𧪃𧪄𧪅𧪆𧪇𧪈𧪉𧪊𧪋𧪌𧪍𧪎𧪏𧪐𧪑𧪒𧪓𧪔𧪕𧪖𧪗𧯀𧯁𧯂𧯃𧯄𧯅𧯷𧯸𧯹𧯺𧯻𧱨𧱩𧱪𧱫𧱬𧱭𧱮𧱯𧱰𧱱𧳦𧳧𧳨𧳩𧳪𧳫𧳬𧳭𧳮𧳯𧳰𧳲𧳳𧳴𧶱𧶲𧶳𧶴𧶵𧶶𧶷𧶸𧶹𧶺𧶻𧶼𧶽𧶾𧶿𧷀𧷁𧷂𧷃𧷄𧷆𧷇𧷈𧷉𧷊𧷋𧹬𧹭𧹮𧹯𧹰𧹱𧼟𧼨𧼩𧼪𧼫𧼬𧼭𧼮𧼯𧼰𧼱𧼲𧼳𧼴𧼵𧼶𧼷𧼸𧼹𧼺𧼻𧼼𧼽𧼾𧼿𧽀𧽁𧽂𧽃𧽄𧽅𧽆𧽇𧽈𨂝𨂞𨂠𨂡𨂢𨂣𨂤𨂥𨂦𨂧𨂨𨂩𨂪𨂫𨂬𨂭𨂮𨂯𨂰𨂱𨂲𨂳𨂴𨂵𨂶𨂷𨂸𨂹𨂺𨂻𨂼𨂽𨂾𨂿𨃀𨃁𨃂𨃃𨃄𨃅𨃆𨃇𨃈𨃉𨃊𨃌𨃍𨃎𨃏𨃐𨃑𨃒𨉢𨉣𨉤𨉥𨉧𨉨𨉩𨉪𨉫𨉬𨉭𨍇𨍈𨍉𨍊𨍋𨍌𨍍𨍎𨍏𨍐𨍑𨍒𨍓𨍔𨍕𨍖𨍗𨍘𨍙𨍚𨍛𨍜𨍝𨍞𨍟𨍠𨍡𨍢𨍣𨍤𨍥𨍦𨍧𨍨𨐠𨐡𨐢𨐣𨐤𨐥𨐦𨐧𨑉𨔎𨔝𨔞𨔟𨔡𨔢𨔣𨔤𨔥𨔦𨔧𨔨𨔩𨔪𨔫𨔬𨔭𨔮𨔯𨔰𨔱𨔲𨔳𨔴𨔵𨔶𨔷𨔸𨔹𨔺𨔻𨔼𨔽𨔾𨔿𨕀𨕁𨕂𨕃𨕄𨕅𨕆𨕇𨕈𨕉𨕊𨕋𨕌𨕍𨕎𨕏𨕐𨕑𨕒𨕓𨕔𨕕𨕖𨕗𨕘𨕙𨕚𨕛𨕜𨗓𨜏𨜐𨜑𨜒𨜓𨜔𨜕𨜖𨜘𨜙𨜚𨜛𨜜𨜝𨜞𨜟𨜠𨜡𨜢𨜣𨜤𨜥𨜦𨜧𨜨𨜩𨜪𨜫𨜬𨜭𨜮𨜯𨜰𨜱𨡩𨡪𨡫𨡬𨡭𨡮𨡯𨡰𨡱𨡲𨡳𨡴𨡵𨡶𨡷𨡸𨡹𨡺𨡻𨡼𨡽𨡾𨡿𨢀𨢁𨢂𨢃𨢄𨤘𨤙𨤰𨤱𨧦𨧧𨧨𨧩𨧪𨧫𨧬𨧭𨧮𨧯𨧰𨧱𨧲𨧳𨧴𨧵𨧶𨧷𨧸𨧹𨧺𨧻𨧼𨧽𨧾𨧿𨨀𨨁𨨂𨨃𨨄𨨅𨨆𨨇𨨈𨨉𨨊𨨋𨨌𨨍𨨎𨨏𨨐𨨑𨨒𨨓𨨔𨨕𨨖𨨗𨨘𨨙𨨚𨨛𨨜𨨝𨨞𨨟𨨠𨨡𨨢𨨣𨨤𨨥𨨦𨨧𨨨𨨩𨨪𨨫𨨬𨨭𨨮𨲇𨲈𨲉𨲊𨲋𨲌𨲍𨲎𨲏𨲐𨲑𨲒𨵈𨵉𨵊𨵋𨵌𨵍𨵎𨵏𨵐𨵑𨵒𨵓𨵔𨵕𨵖𨵗𨵘𨵙𨵚𨵛𨵜𨵝𨵞𨵟𨵠𨵡𨵢𨵣𨵤𨹵𨹶𨹷𨹸𨹹𨹺𨹻𨹼𨹽𨹾𨹿𨺀𨺁𨺂𨺃𨺄𨺅𨺆𨺇𨺈𨺉𨺊𨺋𨺌𨺍𨺎𨺏𨺐𨺑𨺒𨺓𨺔𨺕𨺖𨺗𨺘𨺙𨺚𨺛𨺜𨺝𨽼𨽽𨽾𨿠𨿡𨿢𨿣𨿤𨿥𨿦𨿧𨿨𨿩𨿪𨿫𨿬𨿭𨿮𨿯𨿰𨿱𨿲𨿳𨿴𨿵𨿶𨿷𨿸𨿹𨿺𨿻𨿼𨿽𨿾𩃒𩃓𩃔𩃕𩃖𩃗𩃘𩃙𩃚𩃛𩃜𩃝𩃞𩃟𩃠𩃡𩃢𩃣𩃤𩃥𩃦𩃧𩃨𩃩𩃪𩃫𩃬𩃭𩃮𩃯𩃰𩃱𩃲𩃳𩃴𩇝𩇞𩇼𩈡𩈢𩈣𩈤𩈥𩈦𩈧𩈨𩈩𩈪𩊩𩊪𩊫𩊬𩊭𩊮𩊯𩊰𩊱𩊲𩊳𩊴𩊵𩊶𩊷𩊸𩊹𩊺𩊻𩊼𩊽𩊾𩎯𩎰𩎱𩎲𩎳𩎴𩎵𩎶𩎷𩐄𩐧𩐨𩐩𩐪𩐫𩐬𩒮𩒯𩒰𩒱𩒲𩒳𩒴𩒵𩒶𩒷𩒸𩒹𩒺𩒻𩒼𩒽𩒾𩒿𩓀𩓁𩓂𩓃𩓄𩓅𩓆𩓇𩓈𩓉𩓊𩓋𩓌𩓍𩓎𩓏𩓐𩓑𩓒𩓓𩓔𩓕𩓖𩓗𩓘𩓙𩓚𩓛𩓜𩗓𩗔𩗕𩗖𩗗𩗘𩗙𩗚𩗛𩗜𩗝𩗞𩗟𩗠𩗡𩗢𩗣𩗤𩗥𩗦𩗧𩛝𩛞𩛟𩛠𩛡𩛢𩛣𩛤𩛥𩛦𩛧𩛨𩛩𩛪𩛫𩛬𩛭𩛮𩛯𩛰𩛱𩛲𩛳𩛴𩛵𩛶𩛷𩛸𩛹𩠡𩠢𩠣𩠤𩠥𩠦𩠧𩡇𩡈𩢮𩢯𩢰𩢱𩢲𩢳𩢴𩢵𩢶𩢷𩢸𩢹𩢺𩢻𩢼𩢽𩢾𩢿𩣀𩣁𩣂𩣃𩣄𩣅𩣆𩣇𩣈𩣉𩣊𩣋𩣌𩣍𩣎𩣏𩣐𩣑𩣒𩣓𩣔𩣕𩨽𩨾𩨿𩩀𩩁𩩂𩩃𩩄𩩅𩩆𩩇𩩈𩫎𩫏𩫐𩫑𩫒𩫓𩫔𩬰𩬱𩬲𩬳𩬴𩬵𩬶𩬷𩬸𩬹𩬺𩬻𩬼𩬽𩬾𩬿𩭀𩭁𩭂𩭃𩭄𩭅𩭆𩰑𩰢𩰱𩰲𩰳𩰴𩰵𩰶𩰷𩰸𩲺𩲻𩲼𩲽𩲾𩲿𩳀𩳁𩳂𩳃𩳄𩳅𩳆𩳇𩳈𩳉𩳊𩳋𩶁𩶂𩶃𩶄𩶅𩶆𩶇𩶈𩶉𩶊𩶋𩶌𩶍𩶎𩶏𩶐𩶑𩶒𩶓𩶔𩶕𩶖𩶗𩶘𩶙𩶚𩶛𩶜𩶝𩶞𩶟𩶠𩾀𩿜𩿝𩿞𩿟𩿠𩿡𩿢𩿣𩿤𩿥𩿦𩿧𩿨𩿩𩿪𩿫𩿬𩿭𩿮𩿯𩿰𩿱𩿲𩿳𩿴𩿵𩿶𩿷𩿸𩿹𩿺𩿻𩿼𩿽𩿾𩿿𪀀𪀁𪀂𪀃𪀄𪀅𪀆𪀇𪀈𪀉𪀊𪀋𪀌𪀍𪀎𪀏𪀐𪀑𪉜𪉝𪉞𪉟𪉠𪉡𪊛𪊜𪊝𪊞𪊟𪊠𪊡𪊢𪊣𪊤𪌔𪌕𪌖𪌗𪌘𪌙𪌚𪌜𪌝𪌞𪌟𪌠𪌡𪎛𪎜𪎝𪎞𪎟𪎵𪎶𪎷𪎸𪎹𪏰𪏱𪏲𪏳𪏴𪏵𪐤𪐥𪐦𪐧𪐨𪐩𪐪𪐫𪐬𪐭𪐮𪐯𪐰𪐱𪔄𪔅𪔆𪔋𪔌𪔺𪔻𪔼𪖑𪖒𪗅𪚦𪛉𫋐𫌉𫝥𫻃",
+      17: "㐯㒝㒞㔎㔏㔣㔤㔥㔦㕓㘅㘆㘇㘈㙷㙸㙹㙺㜮㜯㠘㠙㠚㠛㠜㡥㡦㣷㦗㦘㦙㦽㩒㩓㩔㩕㩖㩗㩘㩙㪺㬠㬡㬢㬲㭀㯪㯫㯬㯭㯮㯯㯰㯱㯲㯳㯴㯵㯶㱆㱇㱈㱉㱸㲉㵝㵞㵟㵠㵡㵢㵣㵤㵥㵦㵧㵨㵩㵪㵫㵬㵭㵮㷾㷿㸀㸁㸂㸃㸣㹔㹕㹖㺚㺛㺜㻵㻶㻷㻸㻹㻺㻻㻼㼿㽀㽁㽂㽃㽄㽅㽑㽪㿉㿊䀉䁫䁬䁭䁮䁯䁰䁱䁲䁳䂊䂋䂌䃟䃡䃢䃣䃤䃥䃦䃧䃨䄟䅾䅿䆀䆵䆶䆷䆸䆹䆺䆻䇓䈸䈹䈺䈻䈼䈽䈾䈿䉀䉁䉂䉃䉄䉅䉆䉇䊜䊝䊞䊟䊠䊡䊢䌌䌍䌎䌏䌐䌑䌒䌓䌔䌕䍠䍡䍺䎭䎮䎯䏄䏅䏆䏇䐫䐬䐭䐮䐯䐰䐱䐲䐳䐴䑿䒀䒁䒂䒃䒄䒅䔎䔏䔐䔑䔒䔓䔔䔕䔖䔗䔘䔙䔚䔛䔜䔞䔟䔠䔡䔢䔣䔤䔥䔦䔧䔨䔩䔪䔫䔬䕄䖙䗟䗠䗡䗢䗣䗤䗥䗦䗧䗨䗩䗪䗫䗬䗭䗮䙔䙕䙖䙗䙘䙙䙚䙛䙜䙝䚊䚋䚌䚥䚦䛾䛿䜀䜁䜂䜰䝀䝁䝂䝠䞅䞆䞽䞾䞿䟀䠗䠘䠙䠚䠛䠜䠝䠽䠾䡥䡦䡧䡨䡩䡪䢢䢣䢤䢥䣓䣔䣕䣖䣗䤉䤊䤋䤌䤷䤸䤹䤺䤻䤼䦩䦪䦫䦬䦭䦮䦯䧗䧘䧙䨁䨂䨞䨟䨠䨡䨢䨣䨤䩊䩨䩩䩪䩫䩬䩭䩮䪕䪠䫋䫌䫍䫎䫏䫐䫑䫒䫓䬋䬌䬍䬎䬏䬐䬠䭃䭄䭅䭆䭇䭰䭱䭲䮎䮏䮐䮑䮒䯕䯖䯗䯘䯙䯚䯹䯺䯻䯼䱊䱋䱌䱍䱎䳋䳌䳍䳎䳏䳐䳑䳒䳓䳔䴵䵢䵣䶃䶒䶓償儡儣儧儨優儬儲凟劕勵勶匵厳噽嚀嚅嚇嚈嚉嚊嚋嚎嚏嚐嚑嚒嚺壍壎壐壑壓壕壗嬤嬩嬪嬫嬰嬱嬳嬵嬶嬷孺尶尷屨嶸嶹嶺嶼嶽嶾嶿幫彌徽憷憹憽懀懂懄懇應懋懎懏懐懑懒懓懔懦戲擀擈擊擌擎擑擓擕擘擜擝擞擠擢擦擬擭擰擱斂斃斣斵暩暪暯暰暲暵暷曎曐曑曓曔曕曖曗曙槢槤槥槦槧槫槬槮槱槲槴槶槷槸槻槼槾槿樀樄樆樇樈樉樍樏樔樕樖樗樘樛樝樠樥樦樧橀橽橾檀檂檄檆檈檊檋檏檐檔檗檘檙檜檝檠檢檣檧檩檪櫛歑歜歝歶殢殣殥殦殬殮毚毿氀氁氂氈氊漀漦潁潏潐潒潓潕潗潚潝潡潢潣潧潩潪潫潬潲潶潷潻潽潾潿澀澂澅澇澉澋澌澍澐澒澓澔澕澖澙澟澤澵澷澻澾濅濆濑濒濓濕濖濘濛濟濠濡濩濫濬濮濯濰濱熚熛熜熝熞熠熡熤熥熧熩熪熯熰熲熳熵營燠燣燥燦燧燩燪燫燬燭燮燯燳燴燵燶燷爵牆犘犚犠獒獘獙獚獛獝獞獟獠獡獢獭獰獲瑹瑼瑽璁璅璆璈璉璊璍璏璑璖璙璛璝璤璦璨璩甇甈畾疃瘙瘚瘛瘜瘝瘞瘣瘥瘨癀癁療癄癅癆癋癌癍癎皛皜皝皞皢皣皥皼盨盪瞈瞉瞍瞏瞤瞦瞧瞩瞪瞬瞭瞮瞯瞰瞳矯碻磃磄磈磉磌磍磎磏磑磔磯磰磱磴磵磶磷磸磺礀礁礃禛禜禠禡禢禧禩禪稹穉穓穕穗穙穝穞窲窳窴窿竂竃竲竳竴箬箯箵箷箹箾篊篋篎篠篵篶篷篺篼篾簄簇簈簌簍簒簓簔簖簗糅糈糋糌糙糚糛糜糝糞糟糠糡糢緗緛緟緡緦緧緪緮緰緱緶緷緺縃縫縬縮縯縱縲縴縵縷縹總績縿繁繃繅繆繈繊繍罄罆罶羬羭羰翦翨翪翫翬翭翳翶翼耫聤聧聯聰聱聲聳膒膓膔膕膖膗膙膞膟膡膢膣膺膽膾膿臀臂臃臆臉臨舖艎艏艐艑艒艓艝艱蓧蓨蓩蓪蓫蓭蓮蓯蓰蓲蓳蓴蓵蓶蓷蓸蓹蓺蓻蓼蓽蓾蔀蔁蔂蔃蔄蔅蔈蔉蔊蔋蔌蔍蔎蔏蔐蔒蔓蔕蔖蔘蔙蔚蔛蔜蔝蔞蔟蔠蔡蔢蔣蔤蔥蔦蔧蔨蔩蔪蔫蔬蔭蔮蔯蔰蔱蔲蔳蔴蔵蔶蔷蔸蔹蔺蔻蔼薄薊薑薔薜薨薪薯虢虧蝎蝏蝐蝑蝒蝔蝖蝘蝚蝛蝜蝝蝞蝟蝡蝢蝣蝤蝥蝧蝩蝪蝬蝭蝮蝯蝳蝵蝷蝺蝻螫螱螳螺螻蟀蟁蟆蟇蟈蟋蟍蟎蟏蟐蟑蟒蟡衚褅褆褉褋褌褎褑褔褖褗褘褙褶褸褹褺褻褽褿襀襃襄襅襔覢覣覤覫覬觬觭觰諏謄謉謊謌謎謐謗謙講謝謟謠謡谿豀豁豳貖賶賷賸賺賻購賽趨蹆蹈蹉蹊蹋蹏蹑蹒躿輽輾輿轁轂轄轅辫遙遞遠遣遥邉邍邎鄌鄒鄓鄕鄹醘醜醞醣醤錘錨鍊鍋鍍鍓鍔鍚鍛鍝鍟鍢鍥鍦鍨鍩鍫鍬鍮鍯鍰鍲鍳鍴鍵鍸鍽鍾鍿鎁鎂鎄鎅鎆鎇闄闆闈闊闋闌闎闏陻陽陿隁隂隅隆隊隌階隐隸雖霚霛霜霞鞛鞟鞠韓頿顀顂顇颶颷餜餠餢餣餦餵馢駵駿騀騁骽髿鬀鬂鬴魉鮙鮜鮝鮟鮧鮩鮪鮫鮬鮭鮮鮰鮱鮲鮳鮴鮺鴲鴴鴵鴹鴺鴻鴼鴿鵄鵆鵇鵈鵉麋麯黇黉黏黛黜黝點鼾鼿齋鿫𠁖𠁜𠁞𠄉𠆙𠐈𠐉𠐊𠐋𠐌𠐍𠐎𠐏𠐐𠐑𠐒𠐓𠐔𠐕𠐖𠐗𠐘𠐙𠐚𠐛𠐜𠐝𠐞𠐟𠐠𠐡𠐢𠒿𠓀𠓁𠓂𠓃𠓄𠓅𠓇𠓽𠖢𠘖𠘗𠘘𠘙𠘚𠘛𠘜𠙱𠚞𠠌𠠍𠠎𠠏𠠐𠠑𠠒𠠓𠠔𠠕𠠖𠠗𠠘𠠙𠠚𠢹𠢺𠢻𠢼𠢽𠢾𠢿𠤈𠤉𠤊𠤩𠧅𠧆𠧇𠧈𠨦𠪿𠬕𠬖𠬗𠮍𠮎𠮏𡀽𡀾𡀿𡁀𡁁𡁂𡁃𡁄𡁅𡁆𡁇𡁈𡁉𡁊𡁋𡁌𡁍𡁎𡁏𡁐𡁑𡁒𡁓𡁔𡁕𡁖𡁗𡁘𡁙𡁚𡁛𡁜𡁝𡁞𡁟𡁠𡁡𡁢𡁣𡁤𡁥𡁦𡁧𡁨𡁩𡁪𡁫𡁬𡁭𡁮𡁯𡁰𡁱𡁲𡁳𡁴𡁵𡁶𡁷𡁸𡁹𡁺𡁻𡁼𡁽𡁾𡁿𡂀𡂁𡂂𡂃𡂄𡂅𡂆𡂇𡂈𡂉𡂊𡂋𡂌𡂍𡂎𡈭𡈮𡈯𡈰𡈱𡑺𡒉𡒊𡒋𡒌𡒍𡒎𡒏𡒐𡒑𡒒𡒓𡒔𡒕𡒖𡒗𡒘𡒙𡒚𡒛𡒜𡒝𡒞𡒟𡒠𡒡𡒢𡒣𡒤𡒥𡒦𡒧𡒨𡒩𡒪𡒫𡒬𡒭𡒮𡒯𡕁𡕂𡕃𡕄𡕻𡗆𡗇𡗈𡚏𡚐𡚑𡚒𡚓𡚔𡚕𡚖𡣅𡣆𡣇𡣈𡣉𡣊𡣋𡣌𡣍𡣎𡣏𡣐𡣑𡣒𡣓𡣔𡣕𡣖𡣗𡣘𡣙𡣚𡣛𡣜𡣝𡣞𡣟𡣠𡣡𡣢𡣣𡣤𡣥𡣦𡣧𡣨𡣩𡦩𡫑𡫒𡫓𡫔𡫕𡫖𡫗𡫘𡫙𡫚𡫛𡫜𡫝𡭍𡭎𡭏𡮴𡮵𡮶𡰛𡰜𡳨𡳩𡽉𡽜𡽝𡽞𡽟𡽠𡽡𡽢𡽣𡽤𡽥𡽦𡽧𡽨𡽩𡽪𡽫𡽬𡽭𡽮𡽯𡽰𡽱𡽲𡽳𡽴𡽵𡽶𡽷𡽸𡽹𡽺𡽻𡽼𡽽𡽾𡽿𡾀𡾁𡾻𢀇𢀭𢁎𢅟𢅠𢅡𢅢𢅣𢅤𢅥𢅦𢅧𢅨𢇔𢋑𢋒𢋓𢋔𢋕𢋖𢋗𢋘𢋙𢋚𢋛𢋜𢋝𢋞𢋟𢋠𢍲𢍳𢍴𢎔𢐬𢐭𢐮𢐯𢐰𢐱𢑲𢒴𢖈𢖉𢖊𢖋𢖌𢖍𢖎𢢒𢢓𢢔𢢕𢢖𢢗𢢘𢢙𢢚𢢛𢢜𢢝𢢞𢢟𢢠𢢡𢢢𢢣𢢤𢢥𢢦𢢧𢢨𢢩𢢪𢢫𢢬𢢭𢢮𢢯𢢰𢢱𢢲𢢳𢢴𢢵𢢶𢢷𢢸𢢹𢢺𢢻𢢼𢢽𢢾𢢿𢣀𢣁𢣂𢣃𢣄𢣅𢣆𢣇𢣈𢣉𢣊𢣋𢣌𢣍𢨓𢨔𢨕𢨖𢨗𢩠𢵿𢶀𢶁𢶂𢶃𢶄𢶅𢶆𢶇𢶈𢶉𢶊𢶋𢶌𢶍𢶎𢶏𢶐𢶑𢶒𢶓𢶔𢶕𢶖𢶗𢶘𢶙𢶚𢶛𢶜𢶝𢶞𢶟𢶠𢶡𢶢𢶣𢶤𢶥𢶦𢶧𢶨𢶩𢶪𢶫𢶬𢶭𢶮𢶯𢶰𢶱𢶲𢶳𢶴𢶵𢶶𢶷𢶸𢶹𢶺𢶻𢶼𢶽𢶾𢶿𢷀𢷁𢷂𢷃𢷄𢷆𢷇𢷈𢷉𢷊𢻥𢻦𢻧𢻨𢻩𢿾𢿿𣀀𣀁𣀂𣀃𣀅𣀆𣀇𣀈𣀉𣀊𣀋𣀌𣀍𣀎𣀏𣁤𣂌𣂍𣃇𣃈𣃉𣃊𣃋𣄝𣋉𣋊𣋋𣋌𣋍𣋎𣋏𣋐𣋑𣋒𣋓𣋔𣋕𣋖𣋗𣋘𣋙𣋚𣋛𣋜𣋝𣍏𣍐𣎜𣎣𣎤𣎥𣎦𣎧𣎨𣛰𣛱𣛲𣛳𣛴𣛵𣛶𣛷𣛸𣛹𣛺𣛻𣛼𣛽𣛾𣛿𣜀𣜁𣜂𣜃𣜄𣜅𣜆𣜇𣜈𣜉𣜊𣜋𣜌𣜍𣜎𣜏𣜐𣜑𣜒𣜓𣜔𣜕𣜖𣜗𣜘𣜙𣜚𣜛𣜜𣜝𣜞𣜟𣜠𣜡𣜢𣜣𣜤𣜥𣜦𣜧𣜨𣜩𣜪𣜫𣜬𣜭𣜮𣜯𣜰𣜱𣜲𣜳𣜴𣜵𣜶𣜷𣜸𣜹𣜺𣜻𣜼𣜽𣜾𣜿𣝀𣤠𣤡𣤢𣤣𣤤𣤥𣤦𣤧𣦡𣦢𣦣𣦤𣦥𣩨𣩩𣩪𣩫𣩬𣩭𣩮𣫌𣫍𣫎𣫏𣫿𣬕𣰊𣰋𣰌𣰍𣰎𣰏𣰐𣰑𣰒𣰓𣰔𣰕𣰖𣰗𣰘𣰙𣱒𣱬𣱭𣾩𣿅𣿆𣿇𣿈𣿉𣿊𣿋𣿌𣿍𣿎𣿏𣿐𣿑𣿒𣿓𣿔𣿕𣿖𣿗𣿘𣿙𣿚𣿛𣿜𣿝𣿞𣿟𣿠𣿡𣿢𣿣𣿤𣿥𣿦𣿧𣿨𣿩𣿪𣿫𣿬𣿭𣿮𣿯𣿰𣿱𣿲𣿳𣿴𣿵𣿶𣿷𣿸𣿹𣿺𣿻𣿼𣿽𣿾𣿿𤀀𤀁𤀂𤀃𤀄𤀅𤀆𤀇𤀈𤀉𤀊𤀋𤀌𤀍𤀎𤀏𤀐𤀑𤀒𤀓𤀔𤀕𤀖𤀗𤀘𤀙𤀚𤀛𤀜𤀝𤀞𤀟𤀠𤀡𤏵𤏶𤏷𤏸𤏹𤏺𤏻𤏼𤏽𤏾𤏿𤐀𤐁𤐂𤐃𤐄𤐅𤐆𤐇𤐈𤐉𤐊𤐋𤐌𤐍𤐎𤐏𤐐𤐑𤐒𤐓𤐔𤐕𤐖𤐗𤐘𤐙𤐚𤐛𤐜𤐝𤐞𤐟𤐠𤐡𤐢𤐣𤔲𤔳𤔴𤔵𤔶𤔷𤔸𤔼𤖜𤖝𤖞𤖟𤗺𤗻𤗼𤗽𤗾𤛯𤛰𤛱𤛲𤛳𤛴𤛵𤛶𤛷𤛸𤢌𤢍𤢎𤢏𤢐𤢑𤢒𤢓𤢔𤢕𤢖𤢗𤢘𤢙𤢚𤢛𤢜𤢝𤢞𤢟𤢠𤢡𤢢𤢣𤢤𤢥𤩀𤩂𤩃𤩄𤩅𤩆𤩇𤩈𤩉𤩊𤩋𤩌𤩍𤩎𤩏𤩐𤩑𤩒𤩓𤩔𤩕𤩖𤩗𤩘𤩙𤩚𤩛𤩜𤩝𤩞𤩟𤩠𤩡𤩢𤩣𤩤𤩥𤩦𤩧𤩨𤩩𤩪𤬗𤮎𤮏𤮐𤮑𤮒𤮓𤮔𤮕𤮗𤯍𤯷𤯸𤯹𤳒𤳓𤳔𤳕𤳖𤳗𤳘𤳙𤳚𤳛𤳜𤳝𤳞𤳟𤳠𤳡𤳢𤳣𤺃𤺄𤺅𤺆𤺇𤺈𤺉𤺊𤺋𤺌𤺍𤺎𤺏𤺐𤺑𤺒𤺓𤺔𤺕𤺖𤺗𤺘𤺙𤺚𤺛𤺜𤺝𤺟𤺠𤺡𤺢𤺣𤺤𤺥𤺦𤺧𤺨𤺩𤺪𤺫𤺬𤺭𤺮𤺯𤺰𤺱𤺲𤺳𤺴𤺵𤺶𤺷𤺸𤺹𤾠𤾡𤾢𤾣𤾤𤾥𤾦𥀟𥀠𥀡𥂥𥂦𥂧𥂨𥂩𥂪𥂫𥂬𥂭𥂮𥂯𥂰𥂱𥂲𥂳𥂴𥂵𥂶𥂷𥊪𥊫𥊬𥊭𥊮𥊯𥊰𥊱𥊲𥊳𥊴𥊵𥊶𥊷𥊸𥊹𥊺𥊻𥊼𥊽𥊾𥊿𥋀𥋁𥋂𥋃𥋄𥋅𥋆𥋇𥋈𥋉𥋊𥋋𥋌𥋍𥋎𥋏𥋐𥋑𥋒𥋓𥋔𥋗𥎏𥎐𥎑𥎒𥐀𥐁𥐂𥐃𥐄𥐅𥐆𥕰𥕱𥕲𥕳𥕴𥕵𥕶𥕷𥕸𥕹𥕺𥕻𥕼𥕽𥕾𥕿𥖀𥖁𥖂𥖃𥖄𥖅𥖆𥖇𥖈𥖉𥖊𥖋𥖌𥖍𥖎𥖏𥖐𥖑𥖒𥖓𥖔𥖕𥖖𥛮𥛯𥛰𥛱𥛲𥛳𥛴𥛵𥛶𥛷𥛸𥛹𥛺𥛻𥛼𥛽𥛾𥛿𥜀𥜁𥜂𥢊𥢋𥢌𥢍𥢎𥢏𥢐𥢑𥢒𥢓𥢔𥢕𥢖𥢗𥢘𥢙𥢚𥢛𥢜𥢝𥢞𥢟𥢠𥢡𥢢𥢣𥢤𥢥𥢦𥢧𥢨𥢩𥢪𥢫𥢬𥢭𥢮𥢯𥢰𥢱𥢲𥢳𥧼𥨌𥨍𥨎𥨏𥨐𥨑𥨒𥨓𥨔𥨕𥨖𥨗𥨘𥨙𥨚𥨛𥨜𥨝𥨞𥨟𥨩𥪯𥪲𥪳𥪴𥪵𥪶𥪷𥪸𥪹𥪻𥱵𥱶𥱷𥱸𥱹𥱺𥱻𥱼𥱽𥱾𥱿𥲀𥲁𥲂𥲃𥲄𥲅𥲆𥲇𥲈𥲉𥲊𥲋𥲌𥲍𥲎𥲏𥲐𥲑𥲒𥲓𥲔𥲕𥲖𥲗𥲘𥲙𥲚𥲛𥲜𥲝𥲞𥲟𥲠𥲡𥲢𥲣𥲤𥲥𥲦𥲧𥲨𥲩𥲪𥲫𥲬𥲭𥲮𥲯𥲰𥲱𥲲𥲳𥲴𥲵𥲶𥲷𥲸𥲹𥲺𥲻𥲼𥲽𥲾𥲿𥳀𥳂𥳃𥳄𥳅𥴎𥻿𥼀𥼁𥼂𥼃𥼄𥼅𥼆𥼇𥼈𥼉𥼊𥼋𥼌𥼍𥼎𥼏𥼐𥼑𥼒𥼓𥼔𥼕𥼖𦄂𦄉𦄊𦄋𦄌𦄍𦄎𦄏𦄐𦄑𦄒𦄓𦄔𦄕𦄖𦄗𦄘𦄙𦄚𦄛𦄜𦄝𦄞𦄟𦄠𦄡𦄢𦄣𦄤𦄥𦄦𦄧𦄨𦄩𦄪𦄫𦄬𦄭𦄮𦄯𦄰𦄱𦄲𦄳𦄴𦄵𦄶𦄷𦄸𦄹𦄺𦄻𦉏𦉐𦉑𦉒𦉓𦉔𦋽𦋾𦋿𦌀𦌁𦌂𦌃𦌄𦌅𦌆𦌇𦌈𦌉𦌊𦌋𦌌𦌍𦌎𦌏𦌐𦌑𦎷𦎸𦎹𦎺𦎻𦎼𦎽𦎾𦎿𦏀𦏁𦏂𦏃𦏄𦒃𦒄𦒅𦒆𦒇𦒈𦒉𦒊𦒋𦒌𦓆𦓇𦓟𦓠𦓡𦔓𦔔𦔕𦔖𦔗𦔘𦔙𦔚𦗐𦗑𦗒𦗓𦗔𦗕𦗖𦗗𦗘𦗙𦗚𦗛𦗜𦗝𦗞𦘤𦘥𦘦𦟘𦟙𦟚𦟛𦟜𦟝𦟞𦟟𦟠𦟡𦟢𦟣𦟤𦟥𦟦𦟧𦟨𦟩𦟪𦟫𦟬𦟭𦟮𦟯𦟰𦟱𦟲𦟳𦟴𦟵𦟶𦟷𦟸𦟹𦟺𦟻𦟼𦟽𦟾𦟿𦠀𦠁𦠂𦡖𦡗𦣰𦣱𦤡𦤢𦤣𦤤𦥎𦦘𦦙𦦚𦦛𦦜𦦝𦦞𦦟𦦠𦧱𦧲𦧳𦪆𦪇𦪈𦪉𦪊𦪋𦪌𦪍𦪎𦪏𦪐𦫑𦷿𦸀𦸁𦸂𦸃𦸄𦸅𦸆𦸇𦸈𦸉𦸊𦸋𦸌𦸍𦸎𦸏𦸐𦸑𦸒𦸓𦸔𦸕𦸖𦸗𦸘𦸙𦸚𦸛𦸜𦸝𦸞𦸟𦸠𦸡𦸢𦸣𦸤𦸥𦸦𦸧𦸨𦸩𦸪𦸫𦸬𦸭𦸮𦸯𦸰𦸱𦸲𦸳𦸴𦸵𦸶𦸷𦸸𦸹𦸺𦸻𦸼𦸾𦸿𦹀𦹁𦹂𦹃𦹄𦹅𦹆𦹇𦹈𦹉𦹊𦹋𦹌𦹍𦹎𦹏𦹐𦹑𦹒𦹓𦹔𦹕𦹖𦹗𦹘𦹙𦹚𦹛𦹜𦹝𦹞𦹟𦹠𦹡𦹢𦹣𦹤𦹥𦹦𦹧𦹨𦹩𦹪𦹫𦹬𦹭𦹮𦹯𦹰𦹱𦹲𦹳𦹴𦹵𦹶𦹷𦹸𦹹𦹺𦹻𦹼𦹽𦹾𦹿𦺀𦺁𦺂𦺃𦺄𧇱𧇲𧇳𧇴𧇵𧇶𧇷𧇸𧇹𧇺𧏸𧏹𧏺𧏻𧏼𧏽𧏾𧏿𧐀𧐁𧐂𧐃𧐄𧐅𧐆𧐇𧐈𧐉𧐊𧐋𧐌𧐍𧐎𧐏𧐐𧐑𧐒𧐓𧐔𧐕𧐖𧐗𧐘𧐙𧐚𧐛𧐜𧐝𧐞𧐟𧐠𧐡𧐢𧐣𧐤𧐥𧐦𧐧𧐨𧐩𧐪𧐫𧐬𧐭𧐮𧐯𧐱𧐲𧐳𧐴𧐵𧐶𧐷𧐸𧐹𧐺𧐻𧐼𧐽𧐾𧐿𧑀𧑁𧑂𧑃𧗋𧗌𧗍𧗿𧘀𧘁𧜝𧜞𧜟𧜠𧜡𧜢𧜣𧜤𧜥𧜦𧜧𧜩𧜪𧜫𧜬𧜮𧜯𧜰𧜱𧜲𧜳𧜴𧜵𧜶𧜷𧜸𧜹𧜺𧜻𧜼𧜽𧜾𧜿𧝀𧝁𧟿𧡷𧡸𧡹𧡺𧡻𧡼𧡽𧡾𧡿𧢀𧢁𧤛𧤜𧤝𧤞𧤟𧤠𧤡𧤣𧤤𧤥𧤦𧤧𧤨𧤩𧤪𧤫𧤬𧤭𧤮𧪘𧪙𧪚𧪛𧪜𧪝𧪞𧪟𧪠𧪡𧪢𧪣𧪤𧪥𧪦𧪧𧪨𧪩𧪪𧪫𧪬𧪭𧪮𧪯𧪰𧪱𧪲𧪳𧪴𧪵𧪶𧪷𧪸𧪹𧪺𧪻𧪼𧪽𧪾𧪿𧫀𧫁𧫂𧫃𧫄𧫅𧫆𧫇𧫈𧫉𧫊𧫋𧫌𧫍𧫎𧫏𧫐𧫑𧯆𧯇𧯈𧯉𧯼𧯽𧯾𧯿𧰀𧰁𧰂𧰈𧱲𧱳𧱴𧱵𧱶𧱷𧱸𧱹𧱺𧳵𧳶𧳷𧳸𧳹𧳺𧳻𧳼𧳽𧳾𧳿𧴀𧷌𧷍𧷎𧷏𧷐𧷑𧷒𧷓𧷔𧷕𧷖𧷗𧷘𧷙𧷚𧷛𧷜𧷝𧹲𧹳𧹴𧹵𧽉𧽊𧽋𧽌𧽍𧽎𧽏𧽐𧽑𧽒𧽓𧽔𧽕𧽖𧽗𧽘𧽙𧽚𧽛𧽜𧽝𨃓𨃔𨃕𨃖𨃗𨃘𨃙𨃚𨃛𨃜𨃝𨃞𨃟𨃠𨃡𨃢𨃣𨃤𨃥𨃦𨃧𨃨𨃩𨃪𨃫𨃬𨃭𨃮𨃯𨃰𨃱𨃲𨃳𨃴𨃵𨃶𨃷𨃸𨃹𨃺𨃻𨃼𨃽𨃾𨃿𨄀𨄁𨄂𨄄𨉦𨉮𨉯𨉰𨉱𨉲𨉳𨉴𨉵𨉶𨉷𨉸𨍩𨍪𨍫𨍬𨍭𨍮𨍯𨍰𨍱𨍲𨍳𨍴𨍵𨍶𨍷𨍸𨍹𨍺𨍻𨍼𨍽𨍾𨍿𨎀𨎁𨎂𨎃𨎄𨎅𨎆𨎇𨎈𨎉𨐨𨐩𨐪𨐫𨐬𨐭𨐮𨐯𨕝𨕞𨕟𨕠𨕡𨕢𨕣𨕤𨕥𨕦𨕧𨕨𨕩𨕪𨕫𨕬𨕭𨕮𨕯𨕰𨕱𨕲𨕳𨕴𨕵𨕶𨕷𨕸𨕹𨕺𨕻𨕼𨕽𨕾𨕿𨖀𨖁𨖂𨖃𨖄𨖅𨜗𨜲𨜳𨜴𨜵𨜶𨜷𨜸𨜹𨜺𨜻𨜼𨜽𨜾𨜿𨝀𨝁𨝂𨝃𨝄𨝅𨝆𨝇𨝈𨝉𨝊𨢅𨢆𨢇𨢈𨢉𨢊𨢋𨢌𨢍𨢎𨢏𨢐𨢑𨢒𨢓𨢔𨢕𨢖𨢗𨢘𨢙𨢚𨢛𨢜𨢝𨢞𨢟𨢠𨤚𨤛𨤜𨤲𨤳𨨯𨨰𨨱𨨲𨨳𨨴𨨵𨨶𨨷𨨸𨨹𨨺𨨻𨨼𨨽𨨾𨨿𨩀𨩁𨩂𨩃𨩄𨩅𨩆𨩇𨩈𨩉𨩊𨩋𨩌𨩍𨩎𨩏𨩐𨩑𨩒𨩓𨩔𨩕𨩖𨩗𨩘𨩙𨩚𨩛𨩜𨩝𨩞𨩟𨩠𨩡𨩢𨩣𨩤𨩥𨩦𨩧𨩨𨩩𨩪𨩫𨩬𨩭𨩮𨩯𨩰𨩱𨩲𨩳𨩴𨩵𨩶𨩷𨩸𨩹𨩺𨩻𨩼𨩽𨩾𨩿𨪀𨪁𨪂𨪃𨪄𨪅𨪆𨲓𨲔𨲕𨲖𨲗𨲘𨲙𨲚𨲛𨲜𨲝𨵥𨵦𨵧𨵨𨵩𨵪𨵫𨵬𨵭𨵮𨵯𨵰𨵱𨵲𨵳𨵴𨵵𨵶𨵷𨵸𨵹𨵺𨵻𨵼𨵽𨵾𨵿𨺞𨺟𨺠𨺡𨺢𨺣𨺤𨺥𨺦𨺧𨺨𨺩𨺪𨺫𨺬𨺭𨺮𨺯𨺰𨺱𨺲𨺳𨺴𨺵𨺶𨺷𨺸𨺹𨺺𨺻𨺼𨺽𨺾𨺿𨽿𨿿𩀀𩀁𩀂𩀃𩀄𩀅𩀆𩀇𩀈𩀉𩀊𩀋𩀌𩀍𩀎𩀏𩀐𩀑𩀒𩀓𩀔𩀕𩀖𩃵𩃶𩃷𩃸𩃹𩃺𩃻𩃼𩃽𩃿𩄀𩄁𩄂𩄃𩄄𩄅𩄆𩄇𩄈𩄉𩄊𩄋𩄌𩄍𩄎𩄏𩄐𩄑𩄒𩄓𩄔𩄕𩄖𩇟𩈫𩈬𩈭𩈮𩈯𩈰𩈱𩊿𩋀𩋁𩋂𩋃𩋄𩋅𩋆𩋇𩋈𩋉𩋊𩋋𩋌𩋍𩋎𩋏𩋐𩋑𩋒𩋓𩋔𩋕𩋖𩋗𩋘𩋙𩋚𩋛𩋜𩋝𩋞𩎸𩎹𩎺𩎻𩎼𩎽𩎾𩎿𩏀𩏁𩏂𩏃𩏄𩐅𩐆𩐇𩐭𩐮𩐯𩐰𩓝𩓞𩓟𩓠𩓡𩓢𩓣𩓤𩓥𩓦𩓧𩓨𩓩𩓪𩓫𩓬𩓭𩓮𩓯𩓰𩓱𩓲𩓳𩓴𩓵𩓶𩓷𩓸𩓹𩓺𩓻𩓼𩓽𩓾𩓿𩗨𩗩𩗪𩗫𩗬𩗭𩗮𩗯𩗰𩗱𩗲𩗳𩗴𩗵𩗶𩗷𩗸𩗹𩗺𩗻𩗼𩗽𩗾𩗿𩘀𩘁𩘂𩘃𩘄𩛺𩛻𩛼𩛽𩛾𩛿𩜀𩜁𩜂𩜃𩜄𩜅𩜆𩜇𩜈𩜉𩜊𩜋𩜌𩜍𩜎𩜏𩜐𩜑𩜒𩜓𩜔𩜕𩜖𩜗𩜘𩜙𩜚𩜛𩜜𩜝𩜞𩜟𩜠𩜡𩜢𩜤𩜥𩜦𩜧𩜨𩜩𩜪𩜫𩜬𩠨𩠩𩡉𩡊𩡋𩣖𩣗𩣘𩣙𩣚𩣛𩣜𩣝𩣞𩣟𩣠𩣡𩣢𩣣𩣤𩣥𩣦𩣧𩣨𩣩𩣪𩣫𩣬𩤷𩩉𩩊𩩋𩩌𩩍𩩎𩩏𩩐𩩑𩩒𩩓𩩔𩩕𩩖𩫕𩫖𩫗𩫘𩫙𩭇𩭈𩭉𩭊𩭋𩭌𩭍𩭎𩭏𩭐𩭑𩭒𩭓𩭔𩭕𩭖𩭗𩭘𩭙𩭚𩭛𩭜𩭝𩰒𩰹𩰺𩰻𩰼𩰽𩳌𩳍𩳎𩳏𩳐𩳑𩳒𩳓𩳔𩳕𩳖𩳗𩳘𩳙𩳚𩳛𩳜𩳝𩳞𩳟𩳠𩳡𩶡𩶢𩶣𩶤𩶥𩶦𩶧𩶨𩶩𩶪𩶫𩶬𩶭𩶮𩶯𩶰𩶱𩶲𩶳𩶴𩶵𩶶𩶸𩶹𩶺𩶻𩶼𩶽𩶾𩶿𩷀𩷁𩷂𩷃𩷄𩷅𩷆𩷇𩷈𩷉𩷊𩷋𩷌𪀒𪀓𪀔𪀕𪀖𪀗𪀘𪀙𪀚𪀛𪀜𪀝𪀞𪀟𪀠𪀡𪀢𪀣𪀤𪀥𪀦𪀧𪀨𪀩𪀪𪀫𪀬𪀭𪀮𪀯𪀰𪀱𪀲𪀳𪀴𪀵𪀶𪀷𪀸𪀹𪀺𪀻𪀼𪀽𪀾𪀿𪁀𪁁𪁂𪁃𪁄𪁅𪁆𪁇𪁈𪁉𪉢𪊥𪊦𪊧𪊨𪊩𪊪𪊫𪊬𪊭𪊮𪊯𪊰𪊱𪊲𪊳𪌢𪌣𪌤𪌥𪌦𪌧𪌨𪌩𪌪𪌫𪌬𪎠𪎡𪎢𪎺𪏶𪏷𪏸𪏹𪏺𪏻𪏼𪏽𪏾𪐲𪐳𪐴𪐵𪐶𪐷𪐸𪐹𪐺𪐻𪐼𪐽𪐾𪓔𪓕𪓖𪓗𪓘𪓙𪔇𪔍𪔎𪔏𪔽𪔾𪔿𪕀𪕁𪕂𪕃𪕄𪕅𪕆𪕇𪕈𪖓𪖔𪗆𪗔𪗕𪗖𪗗𪼟𫂙𫉋𫒶𫝜𬰇",
+      18: "㒟㒠㒯㔐㔧㘉㘊㘋㘌㘍㘎㘏㙻㙼㙽㚍㜰㜱㝰㠝㠞㠟㦚㦛㦜㦝㦞㦟㦠㩚㩛㩜㩝㩞㩟㪫㪬㬣㬤㬥㬦㬧㬨㯷㯸㯹㯺㯻㯼㯽㱘㲊㲯㲰㵯㵰㵱㵲㵳㵴㵵㵶㵷㵸㵹㵺㵻㵼㸄㸅㸤㹗㹘㺝㺞㺟㻽㻾㻿㼀㼁㼂㼕㽆㽇㽫㽬㿋㿌㿍㿎㿏㿐㿹䁴䁵䁶䁷䁸䁹䁺䃩䃪䃫䃬䃭䃮䃯䄠䄡䆁䆂䆃䆄䆅䆆䆇䆼䆽䇔䉈䉉䉊䉋䉌䉍䉎䉐䉑䉒䉓䉔䉕䉖䉗䉘䉙䉚䉣䊣䊤䊥䊦䊧䊨䊩䌖䌗䌘䌙䌚䌛䍢䍻䍼䎖䎗䎘䎰䏈䐵䐶䐷䐸䐹䐺䐻䐼䐽䑑䒆䒇䒈䒎䒏䔝䔭䔮䔯䔰䔱䔲䔳䔴䔵䔶䔷䔸䔹䔺䔻䔽䔾䔿䕀䕁䕃䕅䖚䖛䗯䗰䗱䗲䗳䙞䙟䙠䙡䙢䙣䚍䚎䚧䜃䜄䜅䜆䜇䜈䜉䜊䜱䝏䝡䝢䞇䟁䟂䟃䟄䟅䟆䠞䠟䠠䠡䠢䡫䡬䡭䡮䡯䡰䡱䢦䢧䢨䢩䣘䣙䣚䣛䣜䤍䤽䤾䤿䥀䥁䥂䥃䥄䥅䥆䥇䧚䧛䧜䧝䧞䧟䨃䨥䨦䨧䨨䨩䨪䩯䩰䩱䩲䩳䩴䩵䪖䪗䪘䪭䫔䫕䫖䫗䫘䫙䫚䫛䫜䫝䬑䬒䬓䬔䬕䬖䬗䬡䭈䭉䭊䭋䭌䭍䭎䭏䭭䮓䮔䮕䮖䮗䮘䮙䮚䮛䯛䯜䯽䯾䯿䰀䰁䰂䰃䰤䰥䰦䰧䱏䱐䱑䱒䱓䱔䱕䱖䱗䱘䳕䳖䳗䳘䳙䳚䳛䳜䴛䴦䴶䴷䴸䵋䵤䵥䵦䵧䵶䵽䵾䵿䶄䶊䶋䶔儑儓儗儚儜儯冁凞匴叡叢噞噠噣噦噭噮噰噲噳噷嚔嚕嚖嚛嚞嚟嚠嚡嚢嚣嚤嚮圛圜墺墼墽墿壂壆壈壉壘壙夑夓嬐嬓嬔嬖嬗嬙嬚嬛嬞嬠嬡嬨嬸嬺嬻寯嶧嶨嶩嶪嶬嶭嶮嶯嶰嶱嶲嶴嶵巁幦幧幨幯廥廦廧廨廩廫彋彍彝彞徼憌憖憝憨憴憸憺憻憿懁懅懆懌懕懗懙懚懛懜懝懡懢懣戳戴撉撽擃擉擏擐擖擗擙擛擟擡擧擪擮擲擳擴擷擺擻擾攆攳敼敿斢斷暺暻暽暾曀曈曊曋曌曏曜朣朥朦樨樲樴樻樼樾樿橁橆橉橍橎橏橐橑橔橕橖橚橛橝橞橠橤橦橧橨橩橪橭橯橶檫檬檮檯檰檱檲檳檵檸檻檼檾檿櫀櫁櫂櫃櫄櫈櫉櫊歔歕歖歟歸殧殪殫殯毇毈氃氄濗濙濚濤濥濪濵濶濸濺濾瀆瀉瀋瀏瀑燸燺燻燼燾爀獱獴獵獷璢璧璬璮環璳璴璿甕疅癏癑癒癔癕癖癘癛癝癞皧皨盫瞸瞹瞻瞼瞽瞾瞿矀矁礆礇礈礊礋礍礎礏礕礖禚禮禯穠穡穢穣竄竅竵簘簚簛簞簡簣簤簧簪簫簮簯簱簲糣糤糥糦糧繎繏繛繝繤繥繧繱罇罉羀羁羴翺耭耮聮聴膥膪膭膯膶舊舙艠蔽蔾蔿蕀蕁蕂蕃蕄蕅蕆蕇蕈蕉蕊蕋蕌蕍蕎蕏蕐蕑蕒蕓蕔蕕蕖蕘蕙蕚蕛蕜蕝蕞蕟蕠蕡蕢蕣蕤蕥蕦蕧蕨蕩蕪蕫蕬蕭蕮蕯蕰蕱蕲蕳蕴蕵蟕蟖蟚蟩蟮蟰蟱蟲蟵蠎襇襈襊襍襎襕覆覰覱観誸誺誻誽誾諀諃諅諆諑諓諔諕諗諘諙謩謭謲謴謸謹谾豍豐豴貏賙賚賝賟賥賧賨賿贁贃趛趜趠趡踑踒踓踔踕踖踗踘踙踚踛踜踠踣踤踥踦踧踮蹘蹮躀軁輖輗輘輚輠輣輤輬轉轊轌辬適遭遮鄥鄦鄩鄪鄫鄮鄯鄲醀醁醂醄醅醆醊醦醩醫醬釐銴銵銶鋀鋂鋃鋄鋆鋈鋉鋊鋌鋍鋎鋏鋐鋑鋓鋕鋗鋘鋙鋝鋞鋟鋠鋡鋦鋧鋨鋩鋯鋱鎋鎐鎓鎖鎜鎠鎫鎭鎮鎶鎸鎹鎺鎻鎼鎽鎾鎿镼閫閬閮閰闕闗闘随隔隖隢隤雓雙雜雞雠霂霅霈霡靚靝鞈鞊鞎鞧鞩鞭鞯鞰韏韐韚頛頝頞頠頦頧頨頩頾顋題額顏顔顕颲颹飺餈餑餔餕餖餗餴餷馤馥駉駋駌駍駎駏駓駔駖駗駘駜駳騈騌騎騐騒験骳髫髬髱髲髳鬆鬶魃魆魏魤魦魧魨魬魰魱魴魵魶鮷鮻鮼鮾鯂鯅鯉鯋鯌鯍鯎鯏鯐鯑鯒鳷鳹鳺鳻鳼鳽鳿鴀鴄鴅鴇鴈鵍鵎鵐鵕鵝鵞鵢鵣鵤鵥麃麏麐麱麲麿黊黋黓黡鼂鼏鼐鼦鼧龎﨩𠁟𠁹𠆚𠆛𠆜𠐣𠐤𠐥𠐦𠐧𠐨𠐩𠐪𠐫𠐬𠐭𠐮𠐯𠐰𠐱𠐲𠐳𠐴𠐵𠐶𠐷𠐸𠐹𠐺𠓆𠓈𠓉𠓊𠓾𠔶𠔷𠕯𠕰𠖣𠖤𠖥𠘝𠘞𠘟𠘠𠘡𠠛𠠜𠠝𠠞𠠟𠠠𠣀𠣁𠣂𠣃𠤪𠥤𠥥𠧉𠧊𠧋𠧌𠧍𠨧𠨨𠨩𠨪𠫀𠫁𠫂𠫃𠫄𠫅𠫆𠮐𡂏𡂐𡂑𡂒𡂓𡂔𡂕𡂖𡂗𡂘𡂙𡂚𡂛𡂜𡂝𡂞𡂟𡂠𡂡𡂢𡂣𡂤𡂥𡂦𡂧𡂨𡂩𡂪𡂫𡂬𡂭𡂮𡂯𡂰𡂱𡂲𡂳𡂴𡂵𡂶𡂷𡂸𡂹𡂺𡂻𡂼𡂽𡂾𡂿𡃀𡃁𡃂𡃃𡃄𡃅𡃆𡃇𡃈𡃉𡃊𡃋𡃌𡃍𡃎𡃏𡃐𡃑𡃒𡃓𡃔𡃕𡃖𡃗𡃘𡃙𡃚𡃛𡃜𡃝𡃞𡃟𡃰𡈲𡒰𡒱𡒲𡒳𡒴𡒵𡒶𡒷𡒸𡒹𡒺𡒻𡒼𡒽𡒾𡒿𡓁𡓂𡓃𡓄𡓅𡓆𡓇𡓈𡓉𡓊𡓋𡓍𡓎𡓏𡕅𡕆𡕇𡕈𡕉𡕊𡕼𡕽𡕾𡕿𡗉𡗊𡚗𡣪𡣫𡣬𡣭𡣮𡣯𡣰𡣱𡣲𡣳𡣴𡣵𡣶𡣷𡣸𡣹𡣺𡣻𡣼𡦪𡦫𡦬𡫞𡫟𡫠𡫡𡫢𡫣𡫤𡫥𡫦𡫧𡫨𡫩𡫪𡫫𡭐𡮷𡮸𡮹𡮺𡮻𡳪𡳫𡴪𡾂𡾃𡾄𡾅𡾆𡾇𡾈𡾉𡾊𡾋𡾌𡾍𡾎𡾏𡾐𡾑𡾒𡾓𡾔𡾕𡾖𡾗𡾠𢀈𢀮𢁐𢅩𢅪𢅫𢅬𢆪𢇕𢋡𢋢𢋣𢋤𢋥𢋦𢋧𢋨𢋩𢋪𢋫𢋬𢋭𢎕𢐲𢐳𢐴𢐵𢐶𢐷𢑳𢑴𢑵𢑶𢒵𢖏𢖐𢖑𢖒𢖓𢖔𢖕𢖖𢖗𢣎𢣏𢣐𢣑𢣒𢣓𢣔𢣕𢣖𢣗𢣘𢣙𢣚𢣛𢣜𢣝𢣞𢣟𢣠𢣡𢣢𢣣𢣤𢣥𢣦𢣧𢣨𢣩𢣪𢣫𢣬𢣭𢣮𢣯𢣰𢣱𢣲𢣳𢣴𢣵𢣶𢣷𢣸𢣹𢣺𢨘𢨙𢩡𢷋𢷌𢷍𢷎𢷏𢷐𢷑𢷒𢷓𢷔𢷕𢷖𢷗𢷘𢷙𢷚𢷛𢷜𢷝𢷞𢷟𢷠𢷡𢷢𢷣𢷤𢷥𢷦𢷧𢷨𢷩𢷪𢷫𢷬𢷭𢷮𢷯𢷰𢷱𢷲𢷳𢷴𢷵𣀄𣀐𣀑𣀒𣀓𣀔𣀕𣀖𣀗𣀘𣀙𣀚𣁥𣁦𣂎𣃌𣃍𣃎𣃏𣃐𣄞𣄟𣄠𣄡𣄢𣄣𣋞𣋟𣋠𣋡𣋢𣋣𣋤𣋥𣋦𣋧𣋨𣋩𣋪𣋫𣋬𣋭𣋮𣋯𣋱𣍑𣍒𣍓𣍔𣍕𣎩𣎪𣎫𣎬𣎭𣝁𣝂𣝃𣝄𣝅𣝆𣝇𣝈𣝉𣝊𣝋𣝌𣝍𣝎𣝏𣝐𣝑𣝒𣝓𣝔𣝕𣝖𣝗𣝘𣝚𣝛𣝜𣝝𣝞𣝟𣝠𣝡𣝢𣝣𣝤𣝥𣝦𣝧𣝨𣝩𣝪𣝫𣝬𣝭𣝮𣝯𣝰𣝱𣝲𣝳𣝴𣝵𣝶𣝷𣝸𣝹𣝺𣝻𣝼𣝽𣝾𣝿𣞀𣞁𣞂𣞃𣞄𣞅𣞆𣞇𣞈𣞉𣞊𣞋𣞌𣞍𣞎𣞏𣤨𣤩𣤪𣤫𣦦𣦧𣦨𣦩𣦪𣦫𣩯𣩰𣩱𣩲𣩳𣩴𣩵𣩶𣫐𣫑𣫒𣫓𣫔𣫕𣫖𣫗𣰚𣰛𣰜𣰝𣰞𣰟𣰠𣰡𣰢𣰣𣰤𣰥𣰦𣰧𣰨𣰩𣰪𣱓𣱔𣱮𣿀𤀣𤀤𤀥𤀦𤀧𤀨𤀩𤀪𤀫𤀬𤀭𤀮𤀯𤀰𤀱𤀲𤀳𤀴𤀵𤀶𤀷𤀸𤀹𤀺𤀻𤀼𤀽𤀾𤀿𤁀𤁁𤁂𤁃𤁄𤁅𤁆𤁇𤁈𤁉𤁊𤁋𤁌𤁍𤁎𤁏𤁐𤁑𤁒𤁓𤁔𤁕𤁖𤁗𤁘𤁙𤁚𤁛𤁜𤁝𤁟𤁠𤐤𤐥𤐦𤐧𤐨𤐩𤐪𤐫𤐬𤐭𤐮𤐯𤐰𤐱𤐲𤐳𤐴𤐵𤐶𤐷𤐸𤐹𤐺𤐻𤐼𤐽𤐾𤐿𤑀𤑁𤑂𤑄𤑅𤑆𤑇𤑈𤑉𤑊𤑋𤑌𤑍𤑎𤑏𤑐𤑑𤔹𤔻𤔽𤔾𤗿𤘀𤘁𤘂𤘓𤛹𤛺𤢦𤢧𤢨𤢩𤢪𤢫𤢬𤢭𤢮𤢯𤢰𤢱𤢲𤢳𤩫𤩬𤩭𤩮𤩯𤩰𤩱𤩲𤩳𤩴𤩵𤩶𤩷𤩸𤩹𤩺𤩻𤩼𤩽𤩾𤩿𤪀𤪁𤪂𤪃𤪄𤪅𤪆𤪇𤪈𤪉𤪊𤬘𤬙𤬚𤮘𤮙𤮚𤮛𤮜𤮝𤮞𤮟𤯎𤯏𤯺𤰍𤳤𤳥𤳦𤳧𤳨𤴣𤺺𤺻𤺼𤺽𤺾𤺿𤻀𤻁𤻂𤻃𤻄𤻅𤻆𤻇𤻈𤻉𤻊𤻋𤻌𤻍𤻎𤻏𤻐𤻑𤻒𤻓𤻔𤾧𤾨𤾩𤾪𥀢𥀣𥀤𥀥𥀦𥀧𥀨𥀩𥀪𥂸𥂹𥂺𥂼𥂽𥂾𥂿𥃀𥋘𥋙𥋚𥋛𥋜𥋝𥋞𥋟𥋠𥋡𥋢𥋣𥋤𥋥𥋦𥋧𥋨𥋩𥋪𥋫𥋬𥋭𥋮𥋯𥋰𥋱𥋲𥋳𥋴𥋵𥋶𥋷𥋸𥋹𥋺𥋻𥋼𥋽𥋾𥎎𥎓𥎔𥎕𥐇𥐈𥐉𥐊𥐋𥖗𥖘𥖙𥖚𥖛𥖜𥖝𥖞𥖟𥖠𥖡𥖢𥖣𥖤𥖥𥖦𥖧𥖨𥖩𥜃𥜄𥜅𥜆𥜇𥜈𥜉𥜊𥜋𥜌𥜍𥜎𥜏𥜐𥜑𥝈𥝉𥢴𥢵𥢶𥢷𥢸𥢹𥢺𥢻𥢼𥢽𥢾𥢿𥣀𥣁𥣂𥣃𥣄𥣅𥣆𥣇𥣈𥣉𥣋𥣌𥣍𥣎𥣏𥣐𥣑𥣒𥣓𥣔𥨠𥨡𥨢𥨣𥨤𥨥𥨦𥨧𥨨𥪼𥪽𥪾𥪿𥫀𥫁𥫂𥫃𥫄𥳁𥳆𥳇𥳈𥳉𥳊𥳋𥳌𥳍𥳎𥳏𥳐𥳑𥳒𥳓𥳔𥳕𥳖𥳗𥳘𥳙𥳚𥳛𥳜𥳝𥳞𥳟𥳠𥳡𥳢𥳣𥳤𥳥𥳦𥳧𥳨𥳩𥳪𥳫𥳬𥳭𥳮𥳯𥳰𥳱𥳲𥳳𥳴𥳵𥳶𥳷𥳸𥳹𥳺𥳻𥳼𥳽𥳾𥳿𥴀𥴁𥴂𥴃𥴄𥴅𥴆𥴇𥴈𥴉𥴊𥴋𥴌𥴍𥴏𥴐𥴑𥴒𥴓𥴔𥴕𥴖𥴗𥴘𥴙𥴚𥴛𥴜𥴝𥴞𥴟𥴠𥼗𥼘𥼙𥼚𥼛𥼜𥼝𥼞𥼟𥼠𥼡𥼢𥼣𥼤𥼥𥼦𥼧𥼨𥼩𥼪𥼫𥼬𥼭𥼮𥼯𥼰𥼱𥼲𥼳𥼴𥼵𦄼𦄽𦄾𦄿𦅀𦅁𦅂𦅃𦅄𦅅𦅆𦅇𦅈𦅉𦅊𦅋𦅌𦅍𦅎𦅏𦅐𦅑𦅒𦅓𦅔𦅕𦅖𦅗𦅘𦅙𦅚𦅛𦅜𦅝𦅞𦅟𦅠𦅡𦅢𦅣𦅤𦅥𦅦𦅧𦅨𦅩𦅪𦅫𦅬𦅭𦅮𦅯𦅰𦅱𦅲𦅳𦅴𦉕𦉖𦉗𦉘𦌒𦌓𦌔𦌕𦌖𦌗𦌘𦌙𦌚𦌛𦌜𦌝𦌞𦌩𦏅𦏆𦏇𦏈𦏉𦏊𦏋𦏌𦏍𦏎𦏏𦏐𦏑𦏒𦏓𦏔𦒍𦒎𦒏𦒐𦒑𦒒𦒓𦒔𦒕𦒖𦒗𦒘𦒙𦒚𦒛𦒟𦓃𦓈𦓉𦔛𦔜𦔝𦔞𦔠𦔡𦔢𦔣𦔤𦗟𦗠𦗡𦗢𦗣𦗤𦗥𦗦𦗧𦗨𦗩𦗪𦗫𦗬𦗭𦗮𦗯𦗰𦗱𦗲𦠃𦠄𦠅𦠆𦠇𦠈𦠉𦠊𦠋𦠌𦠍𦠎𦠏𦠐𦠑𦠒𦠓𦠔𦠕𦠖𦠗𦠘𦠙𦠚𦠛𦠜𦠝𦠞𦠟𦠠𦠡𦠢𦠣𦠤𦠥𦠦𦠧𦠨𦠩𦠪𦠫𦠬𦠭𦠮𦠯𦠰𦠱𦠲𦠳𦠴𦠵𦠶𦠷𦠸𦠹𦠺𦠻𦠼𦠽𦡄𦡮𦣲𦣳𦤥𦥏𦥐𦦡𦦢𦦣𦦤𦦥𦦦𦦧𦦨𦧴𦧵𦧶𦨀𦪑𦪒𦪓𦪔𦪕𦪖𦪗𦪘𦪙𦪚𦪛𦪜𦪝𦪞𦪟𦪠𦪡𦪢𦪣𦪤𦪥𦪦𦪧𦸽𦺆𦺇𦺈𦺉𦺊𦺋𦺌𦺍𦺎𦺏𦺐𦺑𦺒𦺓𦺔𦺕𦺖𦺗𦺘𦺙𦺚𦺛𦺜𦺝𦺞𦺟𦺠𦺡𦺢𦺣𦺤𦺥𦺦𦺧𦺨𦺩𦺪𦺫𦺬𦺭𦺮𦺯𦺰𦺱𦺲𦺳𦺴𦺵𦺶𦺷𦺸𦺹𦺺𦺻𦺼𦺽𦺾𦺿𦻀𦻁𦻂𦻃𦻄𦻅𦻆𦻇𦻈𦻉𦻊𦻋𦻌𦻍𦻎𦻏𦻐𦻑𦻒𦻓𦻔𦻕𦻖𦻗𦻘𦻙𦻚𦻛𦻜𦻝𦻞𦻟𦻠𦻡𦻢𦻣𦻤𦻥𦻦𦻧𦻨𦻩𦻪𦻫𦻬𦻭𦻮𦻯𦻰𦻱𦻲𦻳𦻴𦻵𦻶𦻷𦻸𦻹𦻺𦻻𦻼𦻽𦻿𦼀𦼁𦼂𦼃𦼄𦼅𦼆𦼇𦼈𦼉𦼊𦼋𦼌𦼍𦼎𦼏𦼐𦼑𦼒𦼓𦼔𦼕𦼖𦼗𦼘𦼙𦼚𦼛𦼜𦼝𦼞𦼟𦼠𦼡𦼢𦼣𦼤𦼥𦼦𦼧𦽭𧇻𧇼𧇽𧇾𧇿𧈀𧈁𧈃𧈄𧑄𧑅𧑆𧑇𧑈𧑉𧑊𧑋𧑌𧑍𧑎𧑏𧑐𧑑𧑒𧑓𧑔𧑕𧑖𧑗𧑘𧑙𧑚𧑛𧑜𧑝𧑞𧑟𧑠𧑡𧑢𧑣𧑤𧑥𧑦𧑧𧑨𧑩𧑪𧑫𧑬𧑭𧑮𧑯𧑰𧑱𧑲𧑳𧑴𧑵𧑶𧑷𧑸𧑹𧑺𧑻𧑼𧑽𧑾𧑿𧒀𧒁𧒂𧒃𧒄𧒅𧒆𧒇𧒈𧒉𧒊𧒋𧒌𧒍𧗎𧗏𧗐𧗑𧗒𧗓𧘂𧘃𧜭𧝂𧝃𧝄𧝅𧝆𧝇𧝈𧝉𧝊𧝋𧝌𧝍𧝎𧝏𧝐𧝑𧝒𧝓𧝔𧝕𧝖𧝗𧝘𧝙𧝚𧝛𧝜𧝝𧝞𧝟𧝠𧝡𧝢𧝣𧝤𧝥𧝦𧝧𧝨𧝩𧝪𧝫𧝬𧝭𧝮𧝯𧝰𧠀𧠁𧢂𧢃𧢄𧢅𧢆𧢇𧢈𧢉𧢊𧢋𧤯𧤰𧤱𧤲𧤳𧤴𧤵𧤶𧤷𧤸𧤹𧫒𧫓𧫔𧫕𧫖𧫗𧫘𧫙𧫚𧫛𧫜𧫝𧫞𧫟𧫠𧫡𧫢𧫣𧫤𧫥𧫦𧫧𧫨𧫩𧫪𧫫𧫬𧫭𧫮𧫯𧫰𧫱𧫲𧫳𧫴𧫵𧫶𧫷𧫸𧫹𧫺𧫻𧫼𧫽𧯊𧰃𧰄𧰅𧰆𧰇𧱻𧱼𧱽𧱾𧱿𧲀𧲁𧴁𧴂𧴃𧴄𧴅𧴇𧴈𧴉𧴊𧴋𧷅𧷞𧷟𧷠𧷡𧷢𧷣𧷤𧷥𧷦𧷧𧷨𧷩𧷪𧷫𧷬𧷭𧷮𧷯𧷰𧷱𧷲𧷳𧷴𧷵𧷶𧷷𧷸𧷹𧷺𧷻𧹶𧹷𧽞𧽟𧽠𧽡𧽢𧽣𧽤𧽥𧽦𧽧𧽨𧽩𧽪𧽫𧽬𧽭𧽮𧽯𧽰𧽱𧽲𧽳𧽴𧽵𨄃𨄅𨄆𨄇𨄈𨄉𨄊𨄋𨄌𨄍𨄎𨄏𨄐𨄑𨄒𨄓𨄔𨄕𨄖𨄗𨄘𨄙𨄚𨄛𨄜𨄝𨄞𨄟𨄠𨄡𨄢𨄣𨄤𨄥𨄦𨄧𨄨𨄩𨄪𨄫𨄬𨄭𨄮𨄯𨄰𨄱𨄲𨄳𨄴𨄵𨄶𨄷𨄸𨄹𨄺𨄻𨄼𨄽𨄾𨄿𨅀𨅁𨅂𨅃𨅄𨅅𨅆𨅇𨅈𨅉𨅚𨉹𨉺𨉻𨉼𨉽𨉾𨎊𨎋𨎌𨎍𨎎𨎏𨎐𨎑𨎒𨎓𨎔𨎕𨎖𨎗𨎘𨎙𨎚𨎛𨎜𨎝𨎞𨎟𨎠𨎡𨎢𨎣𨐰𨐱𨐲𨐳𨐴𨖆𨖇𨖈𨖉𨖊𨖋𨖌𨖍𨖎𨖏𨖐𨖑𨖒𨖓𨖔𨖕𨖖𨖗𨖘𨖙𨖚𨖛𨖜𨖝𨖞𨖟𨖠𨖡𨖢𨖣𨖤𨖥𨖦𨖧𨖨𨖩𨖪𨖫𨖬𨖭𨖮𨖯𨖰𨖱𨖲𨖳𨝋𨝌𨝍𨝎𨝏𨝐𨝑𨝒𨝓𨝔𨝕𨝖𨝗𨝘𨝙𨝚𨝛𨝜𨝝𨝞𨝟𨝠𨝡𨝢𨝣𨝤𨝥𨝦𨝧𨝨𨝩𨝪𨝹𨢡𨢢𨢣𨢤𨢥𨢦𨢧𨢨𨢩𨢪𨢫𨢬𨢭𨢮𨢯𨢰𨢱𨢲𨢳𨢴𨢵𨢶𨢷𨢸𨢹𨢺𨢻𨢼𨤝𨤴𨤵𨤶𨤷𨪇𨪈𨪉𨪊𨪋𨪌𨪍𨪎𨪏𨪐𨪑𨪒𨪓𨪔𨪕𨪖𨪗𨪘𨪙𨪚𨪛𨪜𨪝𨪞𨪟𨪠𨪡𨪢𨪣𨪤𨪥𨪦𨪧𨪨𨪩𨪪𨪫𨪬𨪭𨪮𨪯𨪰𨪱𨪲𨪳𨪴𨪵𨪶𨪷𨪸𨪹𨪺𨪻𨪼𨪽𨪾𨪿𨫀𨫁𨫂𨫃𨫄𨫅𨫆𨫇𨫈𨫉𨫊𨫋𨫌𨫍𨫎𨲞𨲟𨲠𨲡𨲢𨲣𨲤𨶀𨶁𨶂𨶃𨶄𨶅𨶆𨶇𨶈𨶉𨶊𨶋𨶌𨶍𨶎𨶏𨶐𨶑𨶒𨶓𨶔𨶕𨶖𨶗𨶘𨶙𨶚𨶛𨻀𨻁𨻂𨻃𨻄𨻅𨻆𨻇𨻈𨻉𨻊𨻋𨻌𨻍𨻎𨻏𨻐𨻑𨻒𨻓𨻔𨻕𨻖𨻗𨻘𨻙𨻚𨻛𨻜𨻝𨻞𨻟𨻠𨻡𨻢𨻣𨻤𨻥𨻦𨻧𨻨𨻩𨻪𨻫𨻬𨻭𨾀𨾁𩀗𩀘𩀙𩀚𩀛𩀜𩀝𩀞𩀟𩀠𩀡𩀢𩀣𩃾𩄗𩄘𩄙𩄚𩄛𩄜𩄝𩄞𩄟𩄠𩄡𩄢𩄣𩄤𩄥𩄦𩄧𩄨𩄩𩄪𩄫𩄬𩄭𩄯𩄰𩄱𩄲𩄳𩄴𩄵𩄶𩄷𩄸𩄹𩄺𩇠𩇽𩈲𩈳𩈴𩈵𩈶𩈷𩋟𩋠𩋡𩋢𩋣𩋤𩋥𩋦𩋧𩋨𩋩𩋪𩋫𩋬𩋭𩋮𩋯𩋰𩋱𩋲𩋳𩋴𩋵𩋶𩋷𩋸𩋹𩋺𩋻𩋼𩋽𩋾𩋿𩌀𩌁𩌂𩏅𩏆𩏇𩏈𩏉𩏊𩏋𩏌𩏍𩏎𩐈𩐱𩐲𩐳𩐴𩔀𩔁𩔂𩔃𩔄𩔅𩔆𩔇𩔈𩔉𩔊𩔋𩔌𩔍𩔎𩔏𩔐𩔑𩔒𩔓𩔔𩔕𩔖𩔗𩔘𩘅𩘆𩘇𩘈𩘉𩘊𩘋𩘌𩘍𩘏𩘐𩘑𩘒𩘓𩘔𩘕𩘖𩘗𩘘𩘙𩘚𩘛𩙵𩜣𩜭𩜮𩜯𩜰𩜱𩜲𩜳𩜴𩜵𩜶𩜷𩜸𩜹𩜺𩜻𩜼𩜽𩜾𩜿𩝀𩝁𩝂𩝃𩝄𩝅𩝆𩝇𩝈𩝉𩝊𩝋𩝌𩝍𩝎𩝏𩝐𩝑𩝒𩝓𩝔𩝕𩝖𩝗𩝘𩠪𩠫𩠬𩠭𩡌𩡍𩡎𩡏𩡐𩡑𩡒𩣭𩣮𩣯𩣰𩣱𩣲𩣳𩣴𩣵𩣶𩣷𩣸𩣹𩣺𩣻𩣼𩣽𩣾𩣿𩤀𩤁𩤂𩤃𩤄𩤅𩤆𩤇𩤈𩤉𩤊𩤋𩤌𩤍𩤎𩤏𩤐𩤑𩤒𩤓𩤔𩤕𩤖𩤞𩩗𩩘𩩙𩩚𩩛𩩜𩩝𩩞𩩟𩩠𩩡𩩢𩩣𩩤𩩥𩩦𩩧𩩨𩩩𩩪𩩫𩩬𩫚𩫛𩫜𩫝𩭞𩭟𩭠𩭡𩭢𩭣𩭤𩭥𩭦𩭧𩭨𩭩𩭪𩭫𩭬𩭭𩭮𩭯𩭰𩭱𩭲𩭳𩭴𩭵𩭶𩭷𩭸𩭹𩰓𩰔𩰣𩰾𩰿𩱀𩱁𩱂𩳢𩳣𩳤𩳥𩳦𩳧𩳨𩳩𩳪𩳫𩳬𩳭𩳮𩳯𩳰𩳱𩳲𩳳𩳴𩷍𩷎𩷏𩷐𩷑𩷒𩷓𩷔𩷕𩷖𩷗𩷘𩷙𩷚𩷛𩷜𩷝𩷞𩷟𩷠𩷡𩷢𩷣𩷤𩷥𩷦𩷧𩷨𩷩𩷪𩷫𩷬𩷭𩷮𩷯𩷰𩷱𩷲𩷳𩷴𩷵𩷶𩾉𪁊𪁋𪁌𪁍𪁎𪁏𪁐𪁑𪁒𪁓𪁔𪁕𪁖𪁗𪁘𪁙𪁚𪁛𪁜𪁝𪁞𪁟𪁠𪁡𪁢𪁣𪁤𪁥𪁦𪁧𪁨𪁩𪁪𪁫𪁬𪁭𪁮𪁯𪁰𪁱𪁲𪁳𪁴𪁵𪁶𪉣𪉤𪉥𪊴𪊵𪊶𪊷𪊸𪊹𪊺𪊻𪊼𪊽𪊾𪊿𪋀𪋁𪋂𪋃𪌭𪌮𪌯𪌰𪌱𪌲𪌳𪌴𪌵𪌶𪌷𪌸𪌹𪌺𪌻𪎣𪎤𪎻𪎼𪎽𪎾𪎿𪏀𪏁𪏿𪐀𪐿𪑀𪑁𪑂𪑃𪑄𪑅𪑆𪑇𪓋𪓚𪓛𪓜𪓝𪓞𪓟𪓠𪔐𪔑𪔒𪔓𪕉𪕊𪕋𪕌𪕍𪕎𪕏𪕐𪕑𪖕𪖖𪖗𪖘𪖙𪗇𪗈𪗘𪗙𪗚𪚨𪫇𫤳",
+      19: "㐦㒡㒢㒣㔑㘐㘑㘒㙾㙿㜲㜳㜴㜵㞡㠠㠡㠢㠣㢝㣸㦡㦢㩠㩡㩢㩣㩤㩥㩦㩧㩨㩩㩪㩫㬩㬪㯾㯿㰀㰁㰂㰃㰄㰅㰆㰇㰈㱊㲱㵽㵾㵿㶀㶁㶂㶃㸆㸇㸉㹙㺠㽈㽉㽭㿑㿒㿓㿧䀊䃰䄢䆾䆿䇕䉏䉛䉜䉝䉞䉟䉠䉡䉢䉤䊪䊫䊬䌜䌝䌞䌟䌠䌡䌢䍣䐾䐿䑀䑁䕂䕆䕇䕈䕉䕊䕋䕌䕍䕎䕏䕐䕑䖜䗴䗵䗶䗷䗸䗹䗺䗻䙤䙥䚏䚐䚑䚒䚓䚨䚩䚬䜋䜌䜍䜎䜏䜐䜑䝐䝑䝣䝤䝥䝦䞈䟇䠣䠤䠥䠦䠧䠿䡲䡳䡴䡵䢪䢫䢬䢭䣝䣞䣟䣠䤎䤏䤐䤑䤒䥈䥉䥊䥋䥌䥍䥎䥏䥐䥑䥒䥓䦋䦰䧠䧡䧢䧣䨄䨫䨬䨭䨮䨯䩶䩷䩸䩹䩺䩻䪙䪚䪡䪢䪮䪯䫞䫟䫠䫡䫢䫣䫤䫥䫦䫧䬘䬙䬚䭐䭑䭒䭓䭔䭮䮜䮝䮞䮟䮠䮡䮢䯝䯞䯟䯠䯪䰄䰅䰆䰇䰨䰩䱙䱚䱛䱜䱝䱞䱟䱠䱡䱢䱣䱤䱥䱦䱧䱨䱩䱪䳝䳞䳟䳠䳡䳢䳣䳤䳥䴧䴹䴺䴻䴼䴽䵌䵨䵩䵷䶀䶅䶌䶕䶖䶯儳匶嚥嚩嚯嚰壜壞壟壠壡壢嬹孼寳寴寵屫嶻巄巅廭彟懬懯懳懴擥擵擶擹攂攅旜曟曠曡曢櫎櫒櫔櫕櫖櫗櫘櫢櫣櫤櫦櫭殱氆潞澞澢澣澥澨澪澫澬澭澮澯澰澲澸澺澼澽澿濄濇濈濉濊濋濍濎濏濹濽瀂瀃瀄瀈瀐瀒瀓熸熼熽熿燀燁燂燅燆燇燊燋燏燔燖燘燚燛爄爈爉爎爕犝犞獥獦獧獩獪獫獬瑿璒璔璕璚璠璡璹璼璽甋疀瘭瘯瘰瘱瘲瘳瘵瘼瘽癣皩皻盦瞕瞗瞙瞚瞛瞜瞝瞡瞢瞣矃矅矆矈磛磝磞磟磠磡磢磣磥磩磪磭礘礚礟礠禤穄穇穈穤穥穦穪窱窵窶窷窸竆篔篕篘篚篜篝篞篟篢篣篥篧篨篪篫篹簴簵簶簺籁籂糐糑糒糔糗糩糫糭縋縌縍縎縏縒縓縔縕縖縗縚縜縟縠縡縢縤縥繋繒織繕繙繚繞繡繦繬繮罃罈罺罻罼羂羱翯翹翻耩耪聬聶職膦膧膫膬膮膰膱膲膴膵膷膸膹臁臈臋臍臏臲舚艕艖艗艢艥艶蕽蕾蕿薇薌薒薓薗薛薥薦薩薫薬薮薰薹薺藉藏藐虣虤虥蝹螁螄螅螇螈螉螏螐螑螒螓螔螖螗螘螚螛螜螝螣蟠蟬蟯蟸蟹蟻蟽蠄蠇蠏褞褟褢褣褦褧褩褬褭褮褯褰褱覇覲覴覵覸觱觴觵諈諝諞諟諠諡諢諤諨諯諰諲諴諵諻諿謔謨謫謬謿譃譄證譌識譚譛譜貐貑貒賮賰賱賳賵贅贈贊贋贌赬赮趥趧趩踰踳踶踸踼踽踾踿蹀蹁蹅蹕蹙蹟蹣蹤蹦蹨蹫蹰蹱蹵蹷蹹蹽蹾蹿躽軀軃軄軅輮輲輴輵輶輷輹轍辭遲遵遷選遺遼郺鄧鄭鄰鄳鄵鄶醍醏醐醑醓鋋鋷鋹鋺鋿錁錂錆錈錍錎錏錒錓錛錝錞錟錣錤錥錧錩錭錴錸錹錼鍆鍺鎊鎔鎗鎘鎚鎢鎬鎰鎳鏁鏅鏆鏈鏉鏋鏓鏛鏠鏡鏥鏩鏪鏫鏭鏯鏰鏱鏲闐闔闖闙關闝隚際障隝隟隠雛離難霤霧霭鞣鞦鞱鞲鞴鞵韲韹韻韼顎顓顖願顚類颺餮餶餸餹餻餽餾餿饀饂騗騘騙騟騡騦騨髁髃髄髅鬃鬉鬏魍魎鯀鯈鯊鯘鯝鯟鯣鯨鯩鯭鯮鯯鯱鯲鯳鯴鯵鯻鯽鵑鵠鵦鵬鵭鵮鵶鵺鵼鵾鶃鶍鶎鶏鶑鹸麒麕麖麗麳黠黢黣鼃鼄鼕鼗鼬龏龐𠁺𠄊𠆝𠐻𠐼𠐽𠐾𠐿𠑀𠑁𠑂𠑃𠑄𠑅𠑆𠑇𠑈𠑉𠑊𠑋𠑌𠓋𠓌𠓎𠔸𠔹𠔺𠘢𠘣𠚟𠠡𠠢𠠣𠣄𠣅𠤫𠥦𠥧𠧎𠬔𠬘𠬙𠮑𠮒𡃠𡃡𡃢𡃣𡃤𡃥𡃦𡃧𡃨𡃩𡃪𡃫𡃬𡃭𡃮𡃯𡃱𡃲𡃳𡃴𡃵𡃶𡃷𡃸𡃹𡃺𡃻𡃼𡃽𡃾𡃿𡄀𡄁𡄂𡄃𡄄𡄅𡄆𡄇𡄈𡄉𡄊𡄋𡄌𡄍𡄎𡄏𡄐𡈳𡈴𡓀𡓌𡓐𡓑𡓒𡓓𡓔𡓕𡓖𡓗𡓘𡓙𡓚𡓛𡓜𡓝𡓞𡓟𡓠𡓡𡓢𡓣𡓤𡓥𡕋𡕌𡖀𡗋𡗌𡗐𡚘𡚙𡚚𡣽𡣾𡣿𡤀𡤁𡤂𡤃𡤄𡤅𡤆𡤇𡤈𡤉𡤊𡤋𡤌𡤍𡤞𡦭𡦮𡦯𡦰𡫬𡫭𡫮𡫯𡫰𡫱𡫲𡫳𡫴𡫵𡫶𡭑𡮼𡮽𡮾𡳬𡳭𡳮𡳯𡳰𡾘𡾙𡾚𡾛𡾜𡾝𡾞𡾟𡾡𡾢𡾣𡾤𡾥𡾦𡾧𡾨𡾩𡾪𡾫𡾬𡾭𢀉𢀊𢀯𢅭𢅮𢅯𢅰𢅱𢅲𢅳𢅴𢅵𢅶𢅷𢆫𢋮𢋯𢋰𢋱𢋲𢋳𢋴𢋵𢋶𢋷𢋸𢋹𢋺𢍵𢐸𢐹𢐺𢐻𢐼𢐽𢐾𢑷𢑸𢑹𢑺𢖘𢖙𢖚𢖛𢖜𢣻𢣼𢣽𢣾𢣿𢤀𢤁𢤂𢤃𢤄𢤅𢤆𢤇𢤈𢤉𢤊𢤋𢤌𢤍𢤎𢤏𢤐𢤑𢤒𢤓𢤔𢤕𢤖𢤗𢤘𢤙𢤚𢤛𢤜𢤝𢤞𢤟𢤠𢤡𢤢𢤣𢤤𢤥𢨚𢨛𢨜𢨝𢷶𢷷𢷸𢷹𢷺𢷻𢷼𢷽𢷾𢷿𢸀𢸁𢸂𢸃𢸄𢸅𢸆𢸇𢸈𢸉𢸊𢸋𢸌𢸍𢸎𢸏𢸐𢸑𢸒𢸓𢸔𢸕𢸖𢸗𢸘𢸙𢸚𢸛𢸜𢸝𢸞𢸟𢸠𢸡𢸢𣀛𣀜𣀝𣀞𣀟𣀠𣀡𣀢𣁧𣂏𣃑𣃒𣃓𣄤𣋲𣋳𣋴𣋵𣋶𣋷𣋸𣋹𣋺𣋻𣋼𣋽𣋾𣍖𣍗𣝙𣞐𣞑𣞒𣞓𣞔𣞕𣞖𣞗𣞘𣞙𣞚𣞛𣞜𣞝𣞞𣞟𣞠𣞡𣞢𣞣𣞤𣞥𣞦𣞧𣞨𣞩𣞪𣞫𣞬𣞭𣞮𣞯𣞰𣞱𣞲𣞳𣞴𣞵𣞶𣞷𣞸𣞹𣞺𣞻𣞼𣞽𣞾𣞿𣟀𣟁𣟂𣟃𣟑𣤬𣤭𣤮𣤯𣤰𣦬𣦭𣩷𣩸𣫘𣫙𣫚𣫛𣫜𣫝𣬀𣬖𣰫𣰬𣰭𣰮𣰯𣰰𤁞𤁡𤁢𤁣𤁤𤁥𤁦𤁧𤁨𤁩𤁪𤁫𤁬𤁭𤁮𤁯𤁰𤁱𤁲𤁳𤁴𤁵𤁶𤁷𤁸𤁹𤁺𤁻𤁼𤁽𤁾𤁿𤂀𤂁𤂂𤂃𤂄𤂅𤂆𤂇𤂈𤂉𤂊𤂋𤂌𤂍𤂎𤂏𤂐𤂑𤂒𤂓𤂔𤂕𤂖𤂗𤂘𤂙𤂚𤂛𤂜𤂞𤂟𤂠𤂢𤂣𤂤𤂥𤂦𤂧𤂨𤂩𤂪𤂫𤂬𤂭𤂮𤂯𤂰𤂱𤂲𤑒𤑓𤑔𤑕𤑖𤑗𤑘𤑙𤑚𤑛𤑜𤑝𤑞𤑟𤑠𤑡𤑢𤑣𤑤𤑥𤑦𤑧𤑨𤑩𤑪𤑫𤑬𤑭𤑮𤑯𤑰𤑱𤑲𤔺𤔿𤕀𤕁𤖠𤖡𤛻𤛼𤛽𤛾𤛿𤜀𤜁𤢴𤢵𤢶𤢷𤢸𤢹𤢺𤢻𤢼𤢽𤢾𤢿𤣀𤣁𤣂𤣃𤣄𤪋𤪌𤪍𤪎𤪏𤪐𤪑𤪒𤪓𤪔𤪕𤪖𤪗𤪘𤪙𤪚𤪛𤪜𤪝𤪞𤪟𤪠𤪡𤪢𤪣𤪤𤪥𤪦𤪧𤪨𤪴𤮠𤮡𤯻𤯼𤯽𤯾𤯿𤰎𤳩𤳪𤳫𤳬𤳭𤳮𤳯𤳰𤳲𤻕𤻖𤻗𤻘𤻙𤻚𤻛𤻜𤻝𤻞𤻟𤻠𤻡𤻢𤻣𤻤𤻥𤻦𤻧𤻨𤻩𤻪𤻫𤻬𤻭𤻮𤻯𤾫𤾬𤾭𤾮𤾯𤾰𤾱𤾲𤾳𥀫𥀬𥀭𥀮𥂻𥃁𥃂𥃃𥃄𥃅𥃆𥋿𥌀𥌁𥌂𥌃𥌄𥌅𥌆𥌇𥌈𥌉𥌊𥌋𥌌𥌍𥌎𥌏𥌐𥌑𥌒𥌓𥌔𥌕𥌖𥌗𥌘𥌙𥎖𥎗𥎘𥎙𥎚𥎛𥎜𥐌𥐍𥐎𥐏𥖪𥖫𥖬𥖭𥖮𥖯𥖰𥖱𥖲𥖳𥖴𥖵𥖶𥖷𥖸𥖹𥖺𥜒𥜓𥜔𥜕𥜖𥜗𥜘𥜙𥣊𥣕𥣖𥣗𥣘𥣙𥣚𥣛𥣜𥣝𥣞𥣟𥣠𥣡𥣣𥣤𥣥𥣦𥣧𥨪𥨫𥨬𥨭𥨮𥨯𥨲𥪺𥫅𥫆𥫇𥴡𥴢𥴣𥴤𥴥𥴦𥴧𥴨𥴩𥴪𥴫𥴬𥴭𥴮𥴯𥴰𥴱𥴲𥴳𥴴𥴵𥴶𥴷𥴸𥴹𥴺𥴻𥴼𥴽𥴾𥴿𥵀𥵁𥵂𥵃𥵄𥵅𥵆𥵇𥵈𥵉𥵊𥵋𥵌𥵍𥵎𥵏𥵐𥵑𥵒𥵓𥵔𥵕𥵖𥵗𥵘𥵙𥵚𥵛𥼶𥼷𥼸𥼹𥼺𥼻𥼼𥼽𥼾𥼿𥽀𥽁𥽂𥽃𥽄𥽅𥽆𥽇𥽈𥽉𥽊𥽋𥽌𥽍𥽎𦅵𦅶𦅷𦅸𦅹𦅺𦅻𦅼𦅽𦅾𦅿𦆀𦆁𦆂𦆃𦆄𦆅𦆆𦆇𦆈𦆉𦆊𦆋𦆌𦆍𦆎𦆏𦆐𦆑𦆒𦆓𦆔𦆕𦆖𦆗𦆘𦆙𦆚𦆛𦆥𦉙𦉚𦉛𦉜𦌟𦌠𦌡𦌢𦌣𦌤𦌥𦌦𦌧𦌨𦏕𦏖𦏗𦏘𦏙𦏚𦏛𦒜𦒝𦒠𦒡𦓊𦔟𦔥𦔦𦔧𦔨𦗳𦗴𦗵𦗶𦗷𦗸𦗹𦗺𦗻𦗼𦗽𦘧𦠾𦠿𦡀𦡁𦡂𦡃𦡅𦡆𦡇𦡈𦡉𦡊𦡋𦡌𦡍𦡏𦡐𦡑𦡒𦡓𦡔𦡕𦡘𦡙𦡚𦡛𦡜𦡝𦡞𦡟𦡠𦡡𦡢𦡣𦡤𦡥𦡦𦡧𦡨𦡩𦡪𦡫𦡬𦡭𦡯𦤦𦤧𦤨𦤩𦤪𦦩𦦪𦦫𦦬𦦯𦧷𦪨𦪩𦪪𦪫𦪬𦪭𦪮𦪯𦪰𦻾𦼨𦼩𦼪𦼫𦼬𦼭𦼮𦼯𦼰𦼱𦼲𦼳𦼴𦼵𦼶𦼷𦼸𦼹𦼺𦼻𦼼𦼽𦼾𦼿𦽀𦽁𦽂𦽃𦽄𦽅𦽆𦽇𦽈𦽉𦽊𦽋𦽌𦽍𦽎𦽏𦽐𦽑𦽒𦽓𦽔𦽕𦽖𦽗𦽘𦽙𦽚𦽛𦽜𦽝𦽞𦽟𦽠𦽡𦽢𦽣𦽤𦽥𦽦𦽧𦽨𦽩𦽪𦽫𦽬𦽮𦽯𦽰𦽱𦽲𦽳𦽴𦽵𦽶𦽷𦽸𦽹𦽺𦽻𦽼𦽽𦽾𦽿𦾀𦾁𦾂𦾃𦾄𦾅𦾆𦾇𦾈𦾉𦾊𦾋𦾌𦾍𦾎𦾏𦾐𦾑𦾒𦾓𦾔𦾕𦾖𦾗𦾘𦾙𦾚𦾛𦾜𦾝𦾞𦾟𦾠𦾡𦾢𦾣𦾤𦾥𦾦𦾧𦾨𦾩𦿡𦿸𧈂𧈅𧈆𧈇𧈈𧈉𧈊𧐰𧒎𧒏𧒐𧒑𧒒𧒓𧒔𧒕𧒖𧒗𧒘𧒙𧒚𧒛𧒜𧒝𧒞𧒟𧒠𧒡𧒢𧒣𧒤𧒥𧒦𧒧𧒨𧒩𧒪𧒫𧒬𧒭𧒮𧒯𧒰𧒱𧒲𧒳𧒴𧒵𧒶𧒷𧒸𧒹𧒺𧒻𧒼𧒽𧒾𧒿𧓀𧓁𧓂𧓃𧓄𧓅𧓆𧓇𧓈𧗔𧗕𧘄𧝱𧝲𧝳𧝴𧝵𧝶𧝷𧝸𧝹𧝺𧝻𧝼𧝽𧝾𧝿𧞀𧞁𧞂𧞃𧞄𧞅𧞆𧞇𧞈𧞉𧞊𧞋𧞌𧠂𧢌𧢍𧢎𧢏𧢐𧢑𧤺𧤻𧤼𧤽𧤾𧤿𧥀𧥁𧥂𧥃𧫾𧫿𧬀𧬁𧬂𧬃𧬄𧬅𧬆𧬇𧬈𧬉𧬊𧬋𧬌𧬍𧬎𧬏𧬐𧬑𧬒𧬓𧬔𧬕𧬖𧬗𧬘𧬙𧬚𧬛𧬜𧬝𧬞𧬟𧬠𧬡𧬢𧬣𧬤𧬥𧬦𧯋𧯌𧯍𧯎𧯏𧯐𧯑𧯒𧰉𧰊𧰋𧰌𧰍𧰎𧰏𧰐𧲂𧲃𧲄𧲅𧲆𧴆𧴌𧴍𧴎𧴏𧴑𧴒𧴓𧴔𧴕𧷼𧷽𧷾𧷿𧸀𧸁𧸂𧸃𧸄𧸅𧸆𧸇𧸈𧸉𧸊𧸋𧸌𧸍𧸎𧸏𧸐𧸑𧸒𧸓𧸔𧸕𧹸𧹹𧹺𧹻𧹼𧽶𧽷𧽸𧽹𧽺𧽻𧽼𧽽𧽾𧽿𧾀𧾁𧾂𧾃𧾄𧾅𧾆𧾇𧾈𧾉𧾊𧾋𧾌𨅊𨅋𨅌𨅍𨅎𨅏𨅐𨅑𨅒𨅓𨅔𨅕𨅖𨅗𨅘𨅙𨅛𨅜𨅝𨅞𨅟𨅠𨅡𨅢𨅣𨅤𨅥𨅦𨅧𨅨𨅩𨅪𨅫𨅬𨅭𨅮𨅯𨅰𨅱𨅲𨅳𨅴𨅵𨅶𨅷𨅸𨅹𨅺𨅻𨅼𨅽𨅾𨅿𨆀𨉿𨊀𨊁𨊂𨊃𨊄𨊅𨊆𨊇𨊈𨊉𨊊𨊋𨊌𨎤𨎥𨎦𨎧𨎨𨎩𨎪𨎫𨎬𨎭𨎮𨎯𨎰𨎱𨐵𨐶𨐷𨐸𨐹𨑊𨖴𨖵𨖶𨖷𨖸𨖹𨖺𨖻𨖼𨖽𨖾𨖿𨗀𨗁𨗂𨗃𨗄𨗅𨗆𨗇𨗈𨗉𨗊𨗋𨗌𨗍𨗎𨗏𨗐𨗑𨗒𨗔𨗕𨗖𨗗𨗘𨗙𨗚𨗛𨗜𨗝𨗞𨗟𨗠𨗡𨗢𨗣𨗤𨝫𨝬𨝭𨝮𨝯𨝰𨝱𨝲𨝳𨝴𨝵𨝶𨝷𨝸𨝺𨝻𨝼𨝽𨝾𨝿𨞀𨞁𨞂𨞃𨞄𨞅𨞆𨞇𨞈𨞉𨞊𨞋𨞌𨞍𨞎𨞏𨞐𨢽𨢾𨢿𨣀𨣁𨣂𨣃𨣄𨣅𨣆𨣇𨣈𨣉𨣊𨣋𨣌𨣍𨣎𨣏𨣐𨣑𨣒𨣓𨣔𨣕𨫏𨫐𨫑𨫒𨫓𨫔𨫕𨫖𨫗𨫘𨫙𨫚𨫛𨫜𨫝𨫞𨫟𨫠𨫡𨫢𨫣𨫤𨫥𨫦𨫧𨫨𨫩𨫪𨫫𨫬𨫭𨫮𨫯𨫰𨫱𨫲𨫳𨫴𨫵𨫶𨫷𨫸𨫹𨫺𨫻𨫼𨫽𨫾𨫿𨬀𨬁𨬂𨬃𨬄𨬅𨬆𨬇𨬈𨬉𨬊𨬋𨬌𨲥𨲦𨲧𨲨𨲩𨲪𨲫𨲬𨶜𨶝𨶞𨶟𨶠𨶡𨶢𨶣𨶤𨶥𨶦𨶧𨶨𨶩𨶪𨶫𨻮𨻯𨻰𨻱𨻲𨻳𨻴𨻵𨻶𨻷𨻸𨻹𨻺𨻻𨻼𨻽𨻾𨻿𨼀𨼁𨼂𨼃𨼄𨼅𨼆𨼇𨼈𨼉𩀤𩀥𩀦𩀧𩀨𩀩𩀪𩀫𩀬𩀭𩀮𩀯𩀰𩀱𩀲𩀳𩄻𩄼𩄽𩄾𩄿𩅀𩅁𩅂𩅃𩅄𩅅𩅆𩅇𩅈𩅉𩅊𩅋𩅌𩅍𩅎𩅏𩅐𩅑𩅒𩅓𩅔𩅕𩅖𩅗𩅘𩅙𩅚𩅛𩅜𩇡𩈸𩈹𩈺𩌃𩌄𩌅𩌆𩌇𩌈𩌉𩌊𩌋𩌌𩌍𩌎𩌏𩌐𩌑𩌒𩌓𩌔𩌕𩌖𩌗𩌘𩌙𩌚𩌛𩌜𩌝𩌞𩌟𩌠𩌡𩌢𩌣𩌤𩌥𩏏𩏐𩏑𩏒𩏓𩏔𩏕𩏖𩏗𩐉𩐊𩐵𩐶𩐷𩐸𩔙𩔚𩔛𩔜𩔝𩔞𩔟𩔠𩔡𩔢𩔣𩔤𩔥𩔦𩔧𩔨𩔩𩔪𩔫𩔬𩔭𩔮𩔯𩔰𩔱𩔲𩘎𩘜𩘝𩘞𩘟𩘠𩘡𩘢𩘣𩘤𩘥𩘦𩘧𩘨𩘩𩘪𩘫𩘬𩙶𩙷𩙸𩝙𩝚𩝛𩝜𩝝𩝞𩝟𩝠𩝡𩝢𩝣𩝤𩝥𩝦𩝧𩝨𩝩𩝪𩝫𩝬𩝭𩝮𩝯𩝰𩝱𩝲𩝳𩝵𩝶𩝷𩝸𩝹𩝺𩝻𩝼𩠮𩠯𩠱𩡓𩡔𩡕𩡖𩡗𩡘𩤗𩤘𩤙𩤚𩤛𩤜𩤝𩤟𩤠𩤡𩤢𩤣𩤤𩤥𩤦𩤧𩤨𩤩𩤪𩤫𩤬𩤭𩤮𩤯𩤰𩤱𩤲𩤳𩤴𩤵𩤶𩤸𩤹𩤺𩤻𩤼𩩭𩩮𩩯𩩰𩩱𩩲𩩳𩩴𩩵𩩶𩩷𩩸𩩹𩩺𩩻𩩼𩩽𩩾𩩿𩫞𩫟𩭺𩭻𩭼𩭽𩭾𩭿𩮀𩮁𩮂𩮃𩮄𩮅𩮆𩮇𩮈𩮉𩮊𩮋𩮌𩮍𩮎𩮏𩮐𩮑𩮒𩮓𩮔𩮕𩱃𩱄𩱅𩱆𩳵𩳶𩳷𩳸𩳹𩳺𩳻𩳼𩳽𩳾𩳿𩴀𩴁𩴂𩴃𩴄𩴅𩷷𩷸𩷹𩷺𩷻𩷼𩷽𩷾𩷿𩸀𩸁𩸂𩸃𩸄𩸅𩸆𩸇𩸈𩸉𩸊𩸋𩸌𩸍𩸎𩸏𩸐𩸑𩸒𩸓𩸔𩸕𩸖𩸗𩸘𩸙𩸚𩸛𩸜𩸝𩸞𩸟𩸠𩸡𩸢𩸣𩸤𩸥𩸦𩸧𩸨𩸩𩸪𩸫𩸬𩸭𩸮𩸯𩸰𩸱𩸲𩸳𩸴𩸵𩸶𩸷𩸸𩸹𩸺𩸻𩸼𩸽𪁷𪁸𪁹𪁺𪁻𪁼𪁽𪁾𪁿𪂀𪂁𪂂𪂃𪂄𪂅𪂆𪂇𪂈𪂉𪂊𪂋𪂌𪂍𪂎𪂏𪂐𪂑𪂒𪂓𪂔𪂕𪂖𪂗𪂘𪂙𪂚𪂛𪂜𪂝𪂞𪂟𪂠𪂡𪂢𪂣𪂤𪂥𪂦𪂧𪂨𪂩𪂪𪂫𪂬𪂭𪂮𪂯𪂰𪂱𪂲𪂳𪂴𪂵𪉦𪉧𪉨𪉩𪉪𪉫𪉬𪋄𪋅𪋆𪋇𪋈𪋉𪋊𪋋𪋌𪋍𪌼𪌽𪌾𪌿𪍀𪍁𪍂𪍃𪍄𪍅𪍆𪍇𪍈𪍉𪍊𪍋𪎥𪎦𪎧𪏂𪏃𪏄𪏅𪐁𪑈𪑉𪑊𪑋𪑌𪑍𪑎𪑏𪑐𪑑𪓡𪓢𪓣𪓤𪓥𪓦𪔈𪔔𪔕𪔖𪔗𪔘𪔙𪔚𪔛𪕒𪕓𪕔𪕕𪕖𪕗𪕘𪕙𪕟𪖚𪖛𪖜𪖝𪖞𪖟𪖠𪗉𪗊𪗛𪗜𪗝𪗞𪗟𪗠𪗡𪗢𪗣𪗤𪚑𪚒𪚓𪚔𪚩𪚪𬋖𬜀𬞤",
+      20: "㒤㒥㒦㒹㔒㘓㘔㘥㚀㜶㜷㜸㠤㡧㡨㢞㣹㦣㦤㦥㦦㦧㩬㩭㪭㬫㰉㰊㰋㰌㰍㰎㰏㰐㰑㰒㰓㰖㱋㱹㱺㶄㶅㶆㶇㶈㶉㶊㶋㸈㸊㸋㸌㺡㺢㼃㼄㼅㼆㽮㿔㿺䁻䁼䁽䁾䂍䃱䃲䃳䄣䆈䆉䇀䉥䊭䊮䌣䌤䌥䌦䌧䍤䎙䏉䑂䑃䑄䑅䒉䔼䕒䕓䕔䕕䕖䕗䕘䕙䕚䕛䕜䕝䗼䗽䗾䗿䘀䘁䘙䙦䙧䙨䙩䚪䚫䜒䜓䜔䜕䜖䜗䜘䞉䟈䟉䟊䟋䠨䠩䡀䡶䢄䢈䢉䢮䣡䥔䥕䥖䥗䥘䥙䥚䥛䥜䦱䧤䧥䧦䧩䨅䨆䨇䨰䨱䩁䩋䩼䩽䩾䪣䫨䫩䫪䫫䬛䬜䭕䭖䭗䮣䮤䮥䮦䮧䮨䮩䯡䰈䰉䰊䰋䰗䰪䱫䱬䱭䱮䱯䱰䱱䱲䱳䱴䳦䳧䳨䳩䳪䳫䳬䳭䳮䳯䳰䵈䵉䵍䵔䵕䵖䵪䵫䵬䶍䶎䶗䶘䶙䶰儠儢儤儥儦儩儶勴勸噾噿嚁嚂嚃嚄嚆嚌嚍嚓嚨嚱嚴嚶嚷嚸嚹嚼壏壒壔壖壤壥嬣嬥嬦嬧嬬嬭嬮嬯嬲孀孁孂孃孄孆孻孽孾寱寲寶嶷巈巉巊巌幪幬幱廬廰徻徾憵憼懃懞懠懤懥懧懨懲懵懶懷懸懺擣擤擨擩擫擯攀攈攊攋攏攒攔攘攙斀斁斅斆斶旚曒曝曥曦曧朧橿檁檃檅檇檉檌檍檎檑檒檓檕檖檚檛檞檟檡檤檥檦檨櫓櫚櫝櫥櫩櫬櫲櫴櫵櫶歛殭氉澩濌濔濜濝濞濢濣濦濧濨濭濲濳濴瀕瀘瀚瀛瀝瀞瀟瀥瀨瀬瀭瀮瀰瀲瀾燡燢燤燨燰燱燲爆爋爍爏爐爑爒爖爗爘牘犢獮獯獳獸獹獺獻璐璗璥璪璫璭璯璱璲瓄瓆瓇瓈瓉瓊瓏瓣甏甐甑甒疄疆疇疈癃癇癈癉癟癡癢癥癦皤盩瞨瞫瞱瞲瞴瞵瞶瞷矇矋矰磲磳磹磻磼磽磾礂礄礅礙礢礦礪礫礬禨禫禱穔穖穘穚穛穜穩穫穯窾竀竁竇競篰篱篲篳篴篸篻篽篿簀簁簂簃簅簆簉簊簋簎簏簐簷簸簽簾簿籀籃籄籆籋籌籍籎籏籕籖糨糯糰縩縪縭縰縳縶縸縺縻縼繀繂繄繇繉繌繩繪繫繭繳繹繼繽繿纂纃罅罌罽罾罿羄羅羶羸羹翲翴耀耬耯聺聻聼膻膼臄臅臇臊臌臎臓臘臚臩艚艛艜艦艧蕗蕷蕸蕺蕻蕼薀薁薃薆薉薋薍薎薏薕薖薙薚薝薞薠薡薣薤薧薭薲薻薼藁藊藌藍藓藹蘑蟾蠅蠍蠒蠔蠕蠘襖襞襟襠襤襥襧襨覺覻觸觹譁譆譍譎譏譙譞譟譡譢譤警譩譫譬譮譯議譱譲豑贍贎贏蹬蹲蹴蹶蹺蹼躁躂躃躅躇躉軆轎轔辮邁還邋鄷醮醱醴醶醸釋鋻鋾錀錉錋錌錔錖錪錵鏃鏍鏑鏖鏗鏘鏜鏝鏟鏢鏤鏨鏳鏽鐁鐂鐃鐄鐅鐈鐗鐘鐚鐛鐜鐝鐞鐟鐡鐢鐣鐤鐥鐦鐧閵閶閹閺閼閽閾閿闍闡隣隥隩隴雔霋霐霒霪霰霱露霳霴靡鞔鞗鞙鞸鞺韛韜韠韰韸響頯頲頵顈顛顡颼飃飄餟餤餧餩饄饅饆饉饑饒馞馨駣駤駥駧駩駪駬駮駰騖騫騯騰騳騵騷骴骹骻骿髈髉髋髌髶髷髹髺鬍鬓鬪鬳鬸魐魺魻魼魽魾鮀鮂鮅鮇鮈鮐鮒鮓鮕鯖鯛鯧鯶鯹鯺鯼鯾鯿鰀鰁鰂鰃鰄鰊鰌鰍鰏鰐鰑鰓鰕鰖鰘鰙鰚鰛鰠鴐鴔鴗鴘鴙鴝鴞鴟鴠鴢鴥鴩鵡鵪鵲鶉鶓鶕鶥鶫鹹麆麇麈麓麘麭麮麴麵黁黕黖黨黩黪黺鼒鼯鼽齚齟齡齣𠁠𠄋𠎜𠑍𠑎𠑏𠑐𠑑𠑒𠑓𠑔𠑕𠑖𠑞𠓍𠓏𠓐𠓿𠕱𠖦𠖧𠖨𠙲𠚠𠠤𠠦𠠧𠠨𠠩𠣆𠤋𠤌𠤍𠥨𠥩𠥸𠫇𠫈𡄑𡄒𡄓𡄔𡄕𡄖𡄗𡄘𡄙𡄚𡄛𡄜𡄝𡄞𡄟𡄠𡄡𡄢𡄣𡄤𡄥𡄦𡄧𡄨𡄩𡄪𡄫𡄬𡄭𡄮𡄯𡄰𡈵𡈶𡈷𡓦𡓧𡓨𡓩𡓪𡓫𡓬𡓭𡓮𡓯𡓰𡕍𡕎𡖁𡚛𡤎𡤏𡤐𡤑𡤒𡤓𡤔𡤕𡤖𡤗𡦱𡦲𡦳𡦴𡦵𡦶𡫷𡫸𡫹𡫺𡫻𡭒𡳱𡳲𡳳𡳴𡾮𡾯𡾰𡾱𡾲𡾳𡾴𡾵𡾶𡾷𡾸𡾹𡾺𢀋𢁑𢅸𢅹𢅺𢆬𢋻𢋼𢋽𢋾𢋿𢌀𢌁𢌂𢌃𢐿𢑀𢑁𢑂𢑃𢑄𢑅𢑻𢑼𢒷𢖝𢖞𢖟𢖠𢖡𢖢𢤦𢤧𢤨𢤩𢤪𢤫𢤬𢤭𢤮𢤯𢤰𢤱𢤲𢤳𢤴𢤵𢤶𢤷𢤸𢤹𢤺𢤻𢤼𢤽𢤾𢤿𢥀𢥁𢥂𢥃𢥄𢥅𢥆𢥇𢥈𢥉𢥊𢨞𢨟𢨠𢸣𢸤𢸥𢸦𢸧𢸨𢸩𢸪𢸫𢸬𢸭𢸮𢸯𢸰𢸱𢸲𢸳𢸴𢸵𢸶𢸷𢸸𢸹𢸺𢸻𢸼𢸽𢸾𢸿𢹀𢹁𢹂𢹃𢹄𢹅𢹆𢹇𢹈𢹉𢹊𢹋𢹌𢻪𣀣𣀤𣀥𣀦𣀧𣀨𣀩𣀪𣀫𣀬𣀭𣁨𣂐𣃔𣃕𣄥𣋿𣌀𣌁𣌂𣌃𣌄𣌅𣌆𣌇𣍘𣍙𣎮𣎯𣟄𣟅𣟆𣟇𣟈𣟉𣟊𣟋𣟌𣟍𣟎𣟏𣟐𣟒𣟓𣟔𣟕𣟖𣟗𣟘𣟙𣟚𣟛𣟜𣟝𣟞𣟟𣟠𣟡𣟢𣟣𣟤𣟥𣟦𣟧𣟨𣟩𣟪𣟫𣟬𣟭𣟮𣤱𣤲𣤳𣩹𣩺𣩻𣫞𣫟𣬗𣬘𣰱𣰲𣰳𣰴𣰵𤂝𤂡𤂳𤂴𤂵𤂶𤂷𤂸𤂹𤂺𤂻𤂼𤂽𤂾𤂿𤃀𤃁𤃂𤃃𤃄𤃅𤃆𤃇𤃈𤃉𤃊𤃋𤃌𤃍𤃎𤃏𤃐𤃑𤃒𤃓𤃔𤃕𤃖𤃗𤃘𤃙𤃚𤃛𤃜𤃝𤃞𤃟𤃠𤃡𤃢𤃣𤃤𤃥𤃦𤃧𤑃𤑳𤑴𤑵𤑶𤑷𤑸𤑹𤑺𤑻𤑼𤑽𤑾𤑿𤒀𤒁𤒂𤒃𤒄𤒅𤒆𤒇𤒈𤒉𤒊𤒋𤒌𤒍𤒎𤒏𤒐𤒑𤒒𤒓𤒔𤒕𤒖𤒗𤒘𤒙𤒚𤒛𤒜𤒝𤒞𤒟𤒠𤒨𤕂𤕃𤕄𤕅𤕆𤖢𤘃𤜂𤜃𤜄𤜅𤜆𤣅𤣆𤣇𤣈𤣉𤣊𤣋𤣌𤪩𤪪𤪫𤪬𤪭𤪮𤪯𤪰𤪱𤪲𤪳𤪵𤪶𤪷𤪸𤪹𤪺𤪻𤪼𤪽𤮢𤮣𤮤𤮥𤳱𤳳𤳴𤳵𤳶𤳷𤳸𤻰𤻱𤻲𤻳𤻴𤻵𤻶𤻷𤻸𤻹𤻺𤻻𤻼𤻽𤻾𤻿𤼻𤾴𤾵𤾶𤾷𥀯𥀰𥀱𥀲𥀳𥃇𥃈𥃉𥃊𥃋𥃌𥃍𥃎𥃏𥃐𥃑𥌚𥌛𥌜𥌝𥌞𥌟𥌠𥌡𥌢𥌣𥌤𥌥𥌦𥌧𥌨𥌩𥌪𥌫𥌬𥎞𥎟𥎠𥖻𥖼𥖽𥖾𥖿𥗀𥗁𥗂𥗃𥗄𥗅𥗆𥗇𥗈𥗉𥗊𥗋𥗌𥗍𥗎𥗏𥗐𥗑𥜚𥜛𥜜𥜝𥜞𥜟𥣢𥣨𥣩𥣪𥣫𥣬𥣭𥣮𥣯𥣰𥣱𥣲𥣳𥣴𥣵𥣶𥣷𥣸𥣹𥣺𥣻𥣼𥣽𥣾𥣿𥨰𥨱𥨳𥨴𥨶𥨷𥨸𥨹𥨺𥫈𥫉𥫊𥫋𥫌𥫍𥵜𥵝𥵞𥵟𥵠𥵡𥵢𥵣𥵤𥵥𥵦𥵧𥵨𥵩𥵪𥵫𥵬𥵭𥵮𥵯𥵰𥵱𥵲𥵳𥵴𥵵𥵶𥵷𥵸𥵹𥵺𥵻𥵼𥵽𥵾𥵿𥶀𥶁𥶂𥶃𥶄𥽏𥽐𥽑𥽒𥽓𥽔𥽕𥽖𦆜𦆝𦆞𦆟𦆠𦆡𦆢𦆣𦆦𦆧𦆩𦆪𦆬𦆭𦆮𦆯𦆰𦆱𦆲𦆳𦆴𦆵𦆶𦆷𦆸𦆹𦆺𦉝𦉞𦌪𦌫𦌬𦌭𦌮𦌯𦌰𦌱𦌲𦌳𦌴𦏜𦏝𦏞𦏟𦏠𦏡𦒢𦒣𦒤𦒥𦒪𦒫𦗾𦗿𦘀𦘁𦘂𦘃𦘄𦘨𦡎𦡰𦡱𦡲𦡳𦡴𦡵𦡶𦡷𦡸𦡹𦡺𦡻𦡼𦡽𦡾𦡿𦢀𦢁𦢂𦢃𦢄𦢅𦢆𦢇𦢈𦢉𦤫𦤬𦤭𦤮𦦭𦦮𦦰𦦱𦦲𦦳𦦴𦦵𦧸𦨁𦪱𦪲𦪳𦪴𦪵𦫒𦫯𦫰𦫱𦾪𦾫𦾬𦾭𦾮𦾯𦾰𦾱𦾲𦾳𦾴𦾵𦾶𦾷𦾸𦾹𦾺𦾻𦾼𦾽𦾾𦾿𦿀𦿁𦿂𦿃𦿄𦿅𦿆𦿇𦿈𦿉𦿊𦿋𦿌𦿍𦿎𦿏𦿐𦿑𦿒𦿓𦿖𦿗𦿘𦿙𦿚𦿛𦿜𦿞𦿟𦿠𦿢𦿣𦿤𦿥𦿦𦿧𦿨𦿩𦿪𦿫𦿬𦿭𦿮𦿯𦿰𦿱𦿲𦿳𦿴𦿵𦿶𦿷𦿹𦿺𦿻𦿼𦿽𦿾𦿿𧀀𧀁𧀂𧀃𧀄𧀅𧀆𧀇𧀈𧀉𧀊𧀋𧀌𧀍𧀎𧀏𧀐𧀑𧀒𧀓𧀔𧀕𧀖𧀗𧀘𧀙𧀚𧀛𧀜𧀝𧀞𧀟𧈋𧈌𧈍𧈎𧈏𧈐𧓉𧓊𧓋𧓌𧓍𧓎𧓏𧓐𧓑𧓒𧓓𧓔𧓕𧓖𧓗𧓘𧓙𧓚𧓛𧓜𧓝𧓞𧓟𧓠𧓡𧓢𧓣𧓤𧓥𧓦𧓧𧓨𧓩𧓪𧓫𧓬𧓭𧓮𧓯𧓰𧗖𧗗𧞍𧞎𧞏𧞐𧞑𧞒𧞓𧞔𧞕𧞖𧞘𧞙𧞚𧞛𧞜𧞝𧞞𧞟𧞠𧞡𧞢𧞣𧞤𧞥𧞦𧠃𧢒𧢓𧢔𧢕𧢖𧢗𧥄𧥅𧥆𧥇𧬧𧬨𧬩𧬪𧬫𧬬𧬭𧬮𧬯𧬰𧬱𧬲𧬳𧬴𧬵𧬶𧬷𧬸𧬹𧬺𧬻𧬼𧬽𧬾𧬿𧭀𧭁𧯓𧯔𧰑𧰒𧰓𧰔𧰕𧰖𧲇𧲈𧲉𧲊𧲋𧴐𧴖𧴗𧴘𧴙𧴚𧴛𧴜𧸖𧸗𧸘𧸙𧸚𧸛𧸜𧸝𧸞𧸟𧸠𧸡𧸢𧸣𧸤𧸥𧾍𧾎𧾏𧾐𧾑𧾒𧾓𧾔𧾕𧾖𧾗𧾘𨆁𨆂𨆃𨆄𨆅𨆆𨆇𨆈𨆉𨆊𨆋𨆌𨆍𨆎𨆏𨆐𨆑𨆒𨆓𨆔𨆕𨆖𨆗𨆘𨆙𨆚𨆛𨆜𨆝𨆞𨆟𨆠𨆡𨆢𨆣𨆤𨆥𨆦𨆧𨆨𨆩𨊍𨊎𨊏𨊐𨊑𨊒𨎲𨎳𨎴𨎵𨎶𨎷𨎸𨎹𨎺𨎻𨎼𨎽𨎾𨎿𨏀𨏁𨏂𨏃𨏄𨏅𨏆𨏇𨐺𨐻𨐼𨗥𨗦𨗧𨗨𨗩𨗪𨗫𨗬𨗭𨗮𨗯𨗰𨗱𨗲𨗳𨗴𨗵𨗶𨗷𨗸𨗹𨗺𨗻𨗼𨗽𨗾𨗿𨘀𨘁𨘂𨘃𨘄𨘅𨘆𨘼𨞑𨞒𨞓𨞔𨞕𨞖𨞗𨞘𨞙𨞚𨞛𨞜𨞝𨞞𨞟𨞠𨞡𨞢𨞣𨞤𨞥𨞦𨣖𨣗𨣘𨣙𨣚𨣛𨣜𨣝𨣞𨣟𨣠𨣡𨣢𨣣𨣤𨣥𨤞𨤸𨬍𨬎𨬏𨬐𨬑𨬒𨬓𨬔𨬖𨬗𨬘𨬙𨬚𨬛𨬜𨬝𨬞𨬟𨬠𨬡𨬢𨬣𨬤𨬥𨬦𨬧𨬨𨬩𨬪𨬫𨬬𨬭𨬮𨬯𨬰𨬱𨬲𨬳𨬴𨬵𨬶𨬷𨬸𨬹𨬺𨬻𨬼𨬽𨬾𨬿𨭀𨭁𨭂𨭃𨭄𨭅𨭆𨭇𨭈𨭉𨭊𨭋𨭌𨭍𨭎𨭏𨭐𨭑𨭒𨭓𨭔𨲭𨲮𨲯𨲰𨲱𨲲𨶬𨶭𨶮𨶯𨶰𨶱𨶲𨶳𨶴𨶵𨶶𨶷𨶸𨶹𨶺𨶻𨶼𨶽𨶾𨶿𨷀𨷁𨷂𨼊𨼋𨼌𨼍𨼎𨼏𨼐𨼑𨼒𨼓𨼔𨼕𨼖𨼗𨼘𨼙𨼚𨼛𨼜𨼝𨼞𨼟𨼠𨼡𨼢𨼣𨼤𨼥𨼦𨼧𨼨𨼩𨾂𨾃𩀴𩀵𩀶𩀷𩀸𩀹𩀺𩀻𩀼𩀽𩀾𩀿𩁀𩁁𩁂𩁃𩁄𩁅𩁆𩅝𩅞𩅟𩅠𩅡𩅢𩅣𩅤𩅥𩅦𩅧𩅨𩅩𩅪𩅫𩅬𩅭𩅮𩅯𩅰𩅱𩅲𩅳𩅴𩅵𩅶𩅷𩅸𩅹𩅺𩅻𩇢𩇾𩇿𩈀𩈁𩈻𩈼𩈽𩈾𩈿𩉀𩌦𩌧𩌨𩌩𩌪𩌫𩌬𩌭𩌮𩌯𩌰𩌱𩌲𩌳𩌴𩌵𩌶𩌷𩌸𩌹𩌺𩌻𩌼𩌽𩌾𩌿𩍀𩍁𩍂𩏘𩏙𩏚𩏛𩏜𩏝𩏞𩏟𩐋𩐍𩐎𩐹𩐺𩐻𩐼𩐽𩐾𩔳𩔴𩔵𩔶𩔷𩔸𩔹𩔺𩔻𩔼𩔽𩔾𩔿𩕀𩕁𩕂𩕃𩕄𩕅𩕆𩕇𩕈𩘭𩘮𩘯𩘰𩘱𩘲𩘳𩘴𩘵𩘶𩘷𩙹𩝴𩝽𩝾𩝿𩞀𩞁𩞂𩞃𩞄𩞅𩞆𩞇𩞈𩞉𩞊𩞋𩞌𩞍𩞎𩞏𩞐𩞑𩞒𩞓𩞔𩞕𩞖𩞗𩞘𩞙𩞚𩞛𩞜𩞝𩞞𩞟𩞠𩠰𩠲𩡙𩡚𩡛𩡜𩤽𩤾𩤿𩥀𩥁𩥂𩥃𩥄𩥅𩥆𩥇𩥈𩥉𩥊𩥋𩥌𩥍𩥎𩥏𩥐𩥑𩥒𩥓𩥔𩥕𩥖𩥗𩥘𩥙𩥚𩥛𩥜𩥝𩥞𩥟𩥠𩥡𩥢𩥣𩥤𩥥𩥦𩥧𩥨𩥩𩥪𩪀𩪁𩪂𩪃𩪄𩪅𩪆𩪇𩪈𩫠𩫡𩫢𩫣𩫤𩮖𩮗𩮘𩮙𩮚𩮛𩮜𩮝𩮞𩮟𩮠𩮡𩮢𩮣𩮤𩮥𩮦𩮧𩮨𩮩𩮪𩮫𩮬𩮭𩮮𩰕𩰤𩱇𩱈𩱉𩱊𩱋𩴆𩴇𩴈𩴉𩴊𩴋𩴌𩴍𩴎𩴏𩸾𩸿𩹀𩹁𩹂𩹃𩹄𩹅𩹆𩹇𩹈𩹉𩹊𩹋𩹌𩹍𩹎𩹏𩹐𩹑𩹒𩹓𩹔𩹕𩹖𩹗𩹘𩹙𩹚𩹛𩹜𩹝𩹞𩹟𩹠𩹡𩹢𩹣𩹤𩹥𩹦𩹧𩹨𩹩𩹪𩹫𩹬𩹭𩹮𩹯𩹰𪂶𪂷𪂸𪂹𪂺𪂻𪂼𪂽𪂾𪂿𪃀𪃁𪃂𪃃𪃄𪃅𪃆𪃇𪃈𪃉𪃊𪃋𪃌𪃍𪃎𪃏𪃐𪃑𪃒𪃓𪃔𪃕𪃖𪃗𪃘𪃙𪃚𪃛𪃜𪃝𪃞𪃟𪃠𪃡𪃢𪃣𪃤𪃥𪃦𪃧𪃨𪃩𪃪𪃫𪃬𪃭𪃮𪃯𪃰𪃱𪃲𪃳𪃴𪃵𪃶𪃷𪃸𪃹𪉭𪉮𪉯𪉰𪉱𪉲𪉳𪉴𪋎𪋏𪋐𪋑𪋒𪋓𪋔𪋕𪋖𪍌𪍍𪍎𪍏𪍐𪍑𪍒𪍓𪍔𪍕𪍖𪍗𪍘𪍙𪍚𪎨𪎩𪏆𪏇𪏈𪏉𪏊𪏋𪏌𪏍𪏎𪏏𪏐𪏑𪏒𪐂𪐃𪐄𪐅𪐆𪑒𪑓𪑔𪑕𪑖𪑗𪑘𪑙𪑚𪑛𪑜𪑝𪑞𪑟𪑠𪑡𪑢𪑤𪓌𪓧𪓨𪓩𪓪𪓫𪔜𪔝𪔞𪔟𪔠𪔡𪕚𪕛𪕜𪕝𪕞𪕠𪕡𪕢𪕣𪕤𪕥𪕦𪕧𪖡𪖢𪖣𪖤𪗋𪗌𪗥𪗦𪗧𪗨𪗩𪗪𪗫𪗬𪗭𪗮𪗯𪗰𪗲𪗳𪗴𪗵𪗶𪚕𪚖𪚗𪚘𪚚𪚛𪚫𪚬𪚭𪚮𪚯𪚰𪚱𪚳𪚴𪚵𪷼𫐁𫬯𦾱",
+      21: "㒧㒨㘕㘖㘗㜹㝱㠥㠦㣆㦨㦩㦪㩮㩯㩰㪮㰔㰕㶌㶍㶎㶏㶐㶑㸍㸥㹚㺣㺤㺥㺦㼇㿕㿖㿗㿨䀋䁿䂀䃴䃵䃶䃷䄤䆊䆋䆌䆍䉦䉧䉨䉩䉪䉫䉬䉭䊯䌨䌩䎚䎱䑆䑇䑈䑟䕞䕟䕡䕢䕣䕤䕥䘂䘃䘄䙪䚔䜙䜚䜛䜜䜝䜞䝃䝒䞕䟌䠪䠫䡷䡸䡹䢯䢰䣢䤓䤔䥝䥞䥟䥠䥡䥢䥣䥤䥥䥦䦲䦳䦴䧧䧨䧪䩌䩍䩿䪀䪁䪂䪃䪄䪛䪤䫬䫭䫮䫯䫰䫱䬝䭘䭙䭚䭛䭜䮪䮫䮬䮭䮮䮯䮰䮱䯢䰌䰍䰘䱵䱶䱷䱸䱹䱺䱻䱼䱽䳱䳲䳳䳴䳵䳶䴜䴨䴾䴿䵀䵎䵗䵘䵙䵭䵮䵯䶁䶆䶏䶚䶛䶱䶲䶳儭儮儱儷儸兤卛嚗嚘嚙嚚嚜嚝嚻嚿囀囁囂囄壦夔奰嬼孉寷屩屪屬巀巍巐幭幮忂懖懘懟懩懪懫懭懮懰懱懼懾擸擼擽擿攁攃攄攑攚攜攝斔斕旛曘曚曛曩朇檭檴檶檷檹檺檽櫅櫆櫇櫡櫺櫻櫽櫾櫿欁欄欅欌歞殲毉氋濷濻濼濿瀀瀁瀅瀇瀊瀌瀍瀎瀔瀦瀶瀽灌燹燽燿爁爃爛犧獶璵璶璸璻璾瓀瓁瓂瓌瓍瓎瓐瓑瓒瓔瓖甓甔癐癓癗癙癚癜癤癧癨癩癫皦皬皽盬瞺矂矑矒矓磿礉礌礐礑礒礓礔礮礰礲礳礴禬禭穟竈竉籐籑籒纄纅纉續纎纏纐羼翵臔艪蕶蕹薂薅薈薐薘薟薢藔藕藖藗藘藙藚藛藜藝藞藟藠藡藢藣藤藥藦藧藨藩藪藫藬藭藮藯藰藱藲藳藴藵藶藷蘗蘚虨螪螬螭螮螯螰螲螴螵螶螷螸螹螼螽螾螿蟂蟃蟄蟅蟉蟊蟌蟞蠚蠞蠟蠡蠢蠣蠴褳褵褷褼褾襁襂襒襪襬覭覮覯覼覽觲觳謅謆謇謈謋謍謏謑謒謓謕謖謘謚謜謞謢譳譴譵譶護譼譽豏豯豰豱豲貔貕賹贑贒贓赯趰蹇蹌蹍蹎蹐蹓躊躋躍躏軇轀轃轜轟辯邅鄸醙醚醛醝醟醠醡醢醺醻鍇鍉鍌鍎鍏鍐鍑鍒鍕鍖鍗鍘鍙鍜鍞鍠鍡鍣鍤鍧鍪鍭鍱鍶鍷鍹鍻鍼鎀鎃鎏鎡鎯鏴鐫鐭鐮鐯鐲鐳鐴鐵鐸鐺鐾鑁閷闀闃闅闇闉闢闦隦隨險隫隬隮隰雤霘霙霝霟霠霶霷霸霹霻靧鞚鞜鞝鞞鞡鞼鞽鞾韔韕韢韱顁顃顄顅顉顊顥顦顧顨飅飇飈飊飜餥餪餫餬餭餯餰餱餲餳饊饍饏饗馘馡馣馩駴駶駷駸駹駺駻駼駽駾騂騃騻騼騾驀驃驅驇骾髎髏髼髽髾鬁鬔鬝鬹魈魑魓魔鮆鮚鮛鮞鮠鮡鮢鮤鮥鮦鮨鮯鰞鰟鰢鰥鰦鰧鰪鰭鰮鰯鰰鴭鴮鴯鴰鴱鴳鴶鴷鴸鴽鴾鵀鵁鵂鵃鵅鵧鶮鶯鶰鶴鶽鷀鷄鷆鷉鹻麉麊麍麰黈黚黬黻黿鼅鼢鼣鼤齔齨齩龝龠龡𠆞𠑗𠑘𠑙𠑚𠑛𠑜𠑝𠑟𠑠𠑡𠑢𠑣𠓑𠓒𠖩𠘤𠙳𠚡𠠥𠠪𠠫𠠬𠠭𠣇𠧏𠫉𠫊𠮓𠮔𡄱𡄲𡄳𡄴𡄵𡄶𡄷𡄸𡄹𡄺𡄻𡄼𡄽𡄾𡄿𡅀𡅁𡅂𡅃𡅄𡅅𡅆𡅇𡅈𡅉𡅊𡅋𡅌𡅍𡅎𡅏𡅐𡅑𡅒𡅓𡅔𡅕𡅖𡅣𡈸𡈹𡈺𡓱𡓲𡓳𡓴𡓵𡓶𡓷𡓸𡓹𡓻𡓼𡓽𡓾𡓿𡔀𡔁𡗍𡗎𡚜𡚝𡤘𡤙𡤚𡤛𡤜𡤝𡤟𡤠𡫼𡫽𡫾𡫿𡬀𡬁𡬂𡬃𡭓𡮿𡰝𡰞𡳵𡳶𡳷𡴫𡾼𡾽𡾾𡾿𡿀𡿁𡿂𡿃𡿄𡿅𡿆𢀰𢀱𢀲𢅻𢅼𢅽𢆭𢌄𢌅𢌆𢎖𢑆𢑇𢑈𢑉𢒶𢖣𢖤𢥋𢥌𢥍𢥎𢥏𢥐𢥑𢥒𢥓𢥔𢥕𢥖𢨡𢨢𢨣𢩢𢹍𢹎𢹏𢹐𢹑𢹒𢹓𢹔𢹕𢹖𢹗𢹘𢹙𢹚𢹛𢹜𢹝𢹞𢹟𢹠𢹡𢹣𢹤𢹥𢹦𢹧𢹨𢹩𢹪𢹫𣀮𣀯𣀰𣀱𣀲𣁩𣁪𣄦𣌈𣌉𣌊𣌋𣌌𣟯𣟰𣟱𣟲𣟳𣟴𣟵𣟶𣟷𣟸𣟹𣟺𣟻𣟼𣟽𣟾𣟿𣠀𣠁𣠃𣠄𣠅𣠆𣠇𣠈𣠉𣠊𣠋𣠌𣠍𣠎𣠏𣠐𣠑𣠒𣠓𣠔𣠕𣠖𣠗𣠘𣤴𣤵𣤷𣤸𣦮𣩼𣩽𣫠𣫡𣰶𣰷𣰸𣰹𣰺𣱯𣱰𤃨𤃩𤃪𤃫𤃬𤃭𤃮𤃯𤃰𤃱𤃲𤃳𤃴𤃵𤃶𤃷𤃸𤃹𤃺𤃻𤃼𤃽𤃾𤃿𤄀𤄁𤄂𤄃𤄄𤄅𤄆𤄇𤄈𤄉𤄊𤄋𤄌𤄍𤒡𤒢𤒣𤒤𤒥𤒦𤒧𤒪𤒫𤒬𤒭𤒮𤒯𤒰𤒱𤒲𤒳𤒴𤒵𤒶𤒷𤒸𤒹𤕇𤘄𤜇𤜈𤜉𤜊𤜋𤣍𤣎𤣏𤣐𤪾𤪿𤫀𤫁𤫂𤫃𤫄𤫅𤫆𤫇𤫈𤬛𤬜𤬝𤮦𤮧𤮨𤮩𤮪𤮫𤮬𤯐𤰀𤳹𤳺𤳻𤳼𤳽𤳾𤼀𤼁𤼂𤼃𤼄𤼅𤼆𤼇𤼈𤼉𤼊𤾸𤾹𤾺𥀴𥀵𥃒𥌭𥌮𥌯𥌰𥌱𥌲𥌳𥌴𥌵𥌶𥌷𥌸𥌹𥍂𥎝𥗒𥗓𥗔𥗕𥗖𥗗𥗘𥗙𥗚𥗛𥗜𥜠𥜡𥜢𥜣𥜤𥤀𥤁𥤂𥤃𥤄𥤅𥨵𥨻𥨼𥨽𥨾𥨿𥩀𥩁𥩂𥩃𥩄𥩅𥩆𥩇𥩈𥫎𥫏𥶅𥶆𥶇𥶈𥶉𥶊𥶋𥶌𥶍𥶎𥶏𥶐𥶑𥶒𥶓𥶔𥶕𥶖𥶗𥶘𥶙𥶚𥶛𥶜𥶝𥶞𥶟𥶠𥶡𥶢𥶣𥶤𥶥𥶦𥶧𥶨𥶩𥶪𥶫𥶬𥶭𥶮𥶯𥶰𥶱𥶲𥶳𥶴𥽗𥽘𥽙𥽚𥽛𥽜𥽝𥽞𥽟𥽠𥽢𥽣𦆤𦆨𦆫𦆻𦆼𦆽𦆾𦆿𦇀𦇁𦇃𦇄𦇅𦇆𦇇𦇈𦇉𦇊𦇋𦇌𦇍𦇎𦇏𦇐𦇑𦇒𦇓𦉟𦉠𦌵𦌶𦌷𦌸𦌹𦌺𦏢𦏣𦏤𦏥𦏦𦏧𦒦𦒨𦒩𦒬𦔩𦔪𦘅𦘆𦘇𦘈𦘉𦢊𦢋𦢌𦢍𦢎𦢏𦢐𦢑𦢒𦢓𦢔𦢕𦢖𦢗𦢘𦢙𦢚𦢛𦢜𦢝𦢞𦢟𦢠𦢡𦢢𦢣𦢤𦣴𦣵𦤯𦤰𦦶𦦷𦦸𦧹𦪶𦪷𦪸𦪹𦪺𦪻𦪼𦿔𦿕𦿝𧀠𧀡𧀢𧀣𧀤𧀥𧀦𧀧𧀨𧀩𧀪𧀫𧀬𧀭𧀮𧀯𧀰𧀱𧀲𧀳𧀴𧀵𧀶𧀷𧀸𧀹𧀺𧀻𧀼𧀽𧀾𧀿𧁀𧁁𧁂𧁃𧁄𧁅𧁆𧁇𧁈𧁉𧁊𧁋𧁌𧁍𧁎𧁏𧁐𧁑𧁒𧁓𧁔𧁕𧁖𧁗𧁘𧁙𧁚𧁛𧁜𧁝𧁞𧁟𧁠𧁡𧁢𧁣𧁤𧁥𧁦𧁧𧁨𧁩𧁪𧁫𧁬𧁭𧁮𧁯𧁰𧁱𧁲𧁳𧁴𧁵𧁶𧁷𧁸𧁹𧁺𧃌𧈑𧈒𧈓𧈔𧈕𧈖𧈗𧓱𧓲𧓳𧓴𧓵𧓶𧓷𧓸𧓹𧓺𧓻𧓼𧓽𧓾𧓿𧔀𧔁𧔂𧔃𧔄𧔅𧔆𧔇𧔈𧔉𧔊𧔋𧔌𧔍𧔎𧔏𧔐𧔑𧔒𧔓𧔔𧔕𧔖𧔗𧔘𧔙𧔚𧔛𧔜𧗘𧘅𧞗𧞧𧞨𧞩𧞪𧞫𧞬𧞭𧞮𧞯𧞰𧞱𧞳𧞴𧞵𧠄𧢘𧢙𧢚𧢛𧥈𧥉𧥊𧥋𧭂𧭃𧭄𧭅𧭆𧭇𧭈𧭉𧭊𧭋𧭌𧭍𧭎𧭏𧭐𧭒𧭓𧭔𧭕𧭖𧭗𧭘𧭙𧭚𧭛𧯕𧯖𧰗𧰘𧲌𧲍𧲎𧲏𧴝𧴞𧸦𧸧𧸨𧸩𧸪𧸫𧸬𧸭𧸮𧸯𧸰𧹽𧹾𧹿𧾙𧾚𧾛𧾜𧾝𧾞𧾟𧾠𨆪𨆫𨆬𨆭𨆮𨆯𨆰𨆱𨆲𨆳𨆴𨆵𨆶𨆷𨆸𨆹𨆺𨆻𨆼𨆽𨆾𨆿𨇀𨊓𨊔𨊕𨊖𨊗𨏈𨏉𨏊𨏋𨏌𨏍𨏎𨏏𨏐𨐽𨑋𨘇𨘈𨘉𨘊𨘋𨘌𨘍𨘎𨘏𨘐𨘑𨘒𨘓𨘔𨘕𨘖𨘗𨘘𨘙𨘚𨘛𨘜𨘝𨘞𨘟𨘠𨞧𨞨𨞩𨞪𨞫𨞬𨞭𨞮𨞯𨞰𨞱𨞲𨞳𨞴𨞵𨞶𨞷𨞸𨞹𨣦𨣧𨣨𨣩𨣪𨣫𨣬𨣭𨤟𨤠𨤹𨤺𨬕𨭕𨭖𨭗𨭘𨭙𨭚𨭛𨭜𨭝𨭞𨭟𨭠𨭡𨭢𨭣𨭤𨭥𨭦𨭧𨭨𨭩𨭪𨭫𨭬𨭭𨭮𨭯𨭰𨭱𨭲𨭳𨭴𨭵𨭶𨭷𨭸𨭹𨭺𨭻𨭼𨭽𨭾𨭿𨮀𨮁𨮂𨮃𨮄𨮅𨮆𨮇𨮈𨮉𨮊𨮋𨮌𨮍𨮎𨮏𨮐𨮑𨲳𨲴𨲵𨲶𨲷𨷃𨷄𨷅𨷆𨷇𨷈𨷉𨷊𨷋𨷌𨷍𨷎𨷏𨷐𨷑𨷒𨷓𨷕𨷖𨷗𨼪𨼫𨼬𨼭𨼮𨼯𨼰𨼱𨼲𨼳𨼴𨼵𨼶𨼷𨼸𨼹𨼺𨼻𨼼𨼽𨼾𩁇𩁈𩁉𩁊𩁋𩁌𩁍𩁎𩁏𩁐𩁑𩁒𩄮𩅼𩅽𩅾𩅿𩆀𩆁𩆂𩆃𩆄𩆅𩆆𩆇𩆈𩆉𩆊𩆋𩆌𩆍𩆎𩆏𩆐𩇣𩉁𩉂𩉃𩉄𩉅𩉆𩉇𩉈𩉉𩍃𩍄𩍅𩍆𩍇𩍈𩍉𩍊𩍋𩍌𩍍𩍎𩍏𩍐𩍑𩍒𩏠𩏡𩏢𩏣𩏤𩏥𩏦𩏧𩐌𩐏𩐐𩐿𩑀𩑁𩕉𩕊𩕋𩕌𩕍𩕎𩕏𩕐𩕑𩕒𩕓𩕔𩕕𩕖𩕗𩕘𩕙𩕚𩕛𩕜𩕝𩕞𩘸𩘹𩘺𩘻𩘼𩘽𩘾𩘿𩙀𩙁𩙂𩙃𩙄𩙅𩙆𩙇𩙺𩙻𩞡𩞢𩞣𩞤𩞥𩞦𩞧𩞨𩞩𩞪𩞫𩞬𩞭𩞮𩞯𩞰𩞱𩞲𩞳𩞴𩞵𩞷𩞸𩞹𩞺𩞻𩞼𩞽𩠳𩡝𩡞𩡟𩡠𩡡𩥫𩥬𩥭𩥮𩥯𩥰𩥱𩥲𩥳𩥴𩥵𩥶𩥷𩥸𩥹𩥺𩥻𩥼𩥽𩥾𩥿𩦀𩦁𩪉𩪊𩪋𩪌𩪍𩪎𩪏𩪐𩪑𩪒𩪓𩪔𩪕𩪖𩫥𩫦𩮯𩮰𩮱𩮲𩮳𩮴𩮵𩮶𩮷𩮸𩮹𩮺𩮻𩮼𩮽𩮾𩮿𩯀𩯁𩯂𩰖𩰗𩰘𩰥𩰦𩱌𩱍𩱎𩱏𩱐𩱑𩴐𩴑𩴒𩴓𩴔𩴕𩴖𩴗𩴘𩴙𩴚𩴛𩹱𩹲𩹳𩹴𩹵𩹶𩹷𩹸𩹹𩹺𩹻𩹼𩹽𩹾𩹿𩺀𩺁𩺂𩺃𩺄𩺅𩺆𩺇𩺈𩺉𩺊𩺋𩺌𩺍𩺎𩺏𩺐𩺑𩺒𩺓𩺔𩺕𩺖𩺗𩺘𩺙𩺚𩺛𩺜𩺝𩺞𩺟𩺠𩺡𩺢𩺣𩺤𩺥𩺦𩺧𩺨𩺩𩺪𩺫𩺬𪃺𪃻𪃼𪃽𪃾𪃿𪄀𪄁𪄂𪄃𪄄𪄅𪄆𪄇𪄈𪄉𪄊𪄋𪄌𪄍𪄎𪄏𪄐𪄑𪄒𪄓𪄔𪄕𪄖𪄗𪄘𪄙𪄚𪄛𪄜𪄝𪄞𪄟𪄠𪄡𪄢𪄣𪄤𪄥𪄦𪄧𪄨𪄩𪄪𪄫𪄬𪉵𪉶𪉷𪉸𪉹𪋗𪋘𪋙𪋚𪋛𪍛𪍜𪍝𪍞𪍟𪍠𪍡𪍢𪎪𪎫𪏓𪏔𪏕𪏖𪏗𪏘𪐇𪐈𪐉𪐊𪑣𪑥𪑦𪑧𪑨𪑩𪑪𪑫𪑬𪑭𪑮𪑯𪑰𪑱𪑲𪑳𪑴𪑵𪑶𪑷𪑸𪑹𪑺𪑻𪑼𪑽𪓍𪓎𪓏𪓬𪓭𪔢𪔣𪔤𪔥𪕨𪕩𪕪𪖥𪖦𪖧𪖨𪖩𪖪𪖫𪖬𪗎𪗷𪗸𪗹𪗺𪗻𪗼𪗽𪗾𪗿𪘀𪘁𪘃𪘄𪘅𪘆𪘇𪘈𪘉𪘊𪘋𪘌𪘍𪚙𪚧𪚶𪚷𪚸𪚹𪚺𪚻𪚼𪚽𪛊𫠍𬹵",
+      22: "㒿㘘㜺㠧㡩㡪㩱㩲㩳㩴㬬㬭㰗㰘㱌㶒㶓㶔㶕㶖㶗㶘㸎㹛㽊㿘䀌䂁䃸䃹䆎䆏䇁䉮䉯䉰䉱䊰䌪䌫䌬䌭䍥䍽䏊䑉䑊䒐䕠䕦䕧䕨䕩䕪䕫䕬䕭䕮䕯䕰䕱䕲䘅䘆䘇䘈䘉䙫䜟䜠䜡䜲䝓䞊䟍䟎䟏䠬䡺䡻䢱䤕䤖䥧䥨䥩䥪䥫䥬䥭䥮䦵䧫䧬䧭䨈䨲䨳䨴䨼䩎䪅䪆䪜䪰䫲䫳䫴䭝䭞䭟䭠䮲䮳䮴䮵䮶䯣䯫䰎䰝䰫䰬䰭䱾䱿䲀䲁䲂䲃䲄䲅䲆䲇䲈䳷䳸䳹䳺䳻䳼䳽䴩䵁䵂䵅䵚䵸䶇䶜䶝䶬儴儵儻儼劖勷厴嚦嚧嚪嚫嚬嚭囇囈囉囊囎圝壚壛壝夒嬽嬾嬿孊孿巂巃巎巒巓巔巗幰彎彲徿懻懿戵攇攉攌攍攎攐攤斄旝旞曞櫋櫌櫍櫏櫐櫑櫙櫜櫞櫟櫠櫧櫫櫷欆欇權欍欎歠歡殰氌瀖瀗瀙瀜瀠瀡瀢瀣瀤瀧瀩瀪瀫灇灋灍灏灐灑灘爂爅爇爊爌爜爠犡犣犤犥犦玀瓓瓤疉疊癬癮禳穳竸簙簜簝簟簠簢簥簦簨簩簭簰籘籝籞籟籠籡糳繐繑繓繖繗繘繜繟繠繢繣纒罎羳羵翷翸耱耲聵聽聾臐臑臒臖臜臟艞艟薱薳薴薵薶薷薸薽薾薿藀藂藃藄藅藆藇藈藋藎藒藺藻藼蘂蘃蘆蘇蘈蘊蘋蘍蘎蘏蘐蘓蘔蘤虩螤蟓蟔蟗蟘蟙蟛蟜蟝蟟蟢蟣蟤蟥蟦蟧蟨蟪蟫蟭蟳蟴蠁蠧襆襉襋襌襏襐襑襓襯襰襲觼謣謤謥謦謧謪謮謯謰謱謳謵謶謷謺謻謼謽謾譇讀讁讃豂豄豵貗貘貙賾贀贂贄贖贗贘蹔蹖蹗蹚蹛蹜蹝蹞蹠蹡蹢蹥蹧蹩躑躓轆轇轈轋轡邊邌鄨鄺鄻鄼鄽鄾酈醥醧醨醪醯鎈鎉鎌鎍鎎鎑鎒鎕鎙鎛鎝鎞鎟鎣鎤鎥鎦鎧鎨鎪鎱鎲鎴鎵鎷鑂鑃鑄鑍鑎鑑鑒鑓鑔鑧镾闑闒闓闧隭隯隱隲隳雗雘雚雝雟霢霣霥霼霽霾靀鞢鞤鞥鞨鞪鞫鞬鞮韀韁韂韃韖韗韘韙韺顐顑顒顫颸餺餼饁饕騄騅騆騇騉騊騋騍騏騑驋驍驑驕髀髒髜髝鬄鬅鬈鬚鬛鬜鬩鬵魊魋魌鮵鮶鮸鮹鮽鮿鯁鯃鯄鯆鯇鯓鰱鰵鰸鰺鰻鰾鱂鱃鱅鱇鱉鵊鵋鵌鵏鵒鵓鵔鵖鵗鵘鵙鵚鵛鵜鵟鶸鷂鷓鷔鷗鷠麌麎麝麞黟黯黱鼀鼁鼖鼙鼥鼨鼩鼪鼫鼴齌齕齜齦齧齪齬龓龔𠁻𠑤𠑥𠑦𠑧𠑨𠑩𠓓𠓔𠕲𠖪𠘥𠥪𠥹𠥺𠫋𠮕𡅗𡅘𡅙𡅚𡅛𡅜𡅝𡅞𡅟𡅠𡅡𡅢𡅤𡅥𡅦𡅧𡅨𡅩𡅪𡅫𡅬𡅭𡅮𡅯𡓺𡔂𡔃𡔄𡔅𡔆𡔇𡔈𡔉𡕏𡕐𡕑𡚞𡚟𡤡𡤢𡤣𡤤𡤥𡤦𡤧𡤨𡤩𡤪𡦷𡬄𡬅𡬆𡬇𡬈𡬉𡬊𡬋𡰟𡰠𡳸𡳹𡳺𡴬𡿇𡿈𡿉𡿊𡿋𡿌𡿍𡿎𡿏𡿐𡿑𢀌𢀍𢅾𢅿𢆀𢆁𢇖𢌇𢌈𢌉𢌊𢌋𢌌𢍶𢑊𢑽𢒸𢒹𢒺𢖥𢥗𢥘𢥙𢥚𢥛𢥜𢥝𢥞𢥟𢥠𢥡𢥢𢥣𢥤𢹢𢹬𢹭𢹮𢹯𢹰𢹱𢹲𢹳𢹴𢹵𢹶𢹷𢹸𢹹𢹺𢹻𢹼𢹽𢹾𢹿𢺀𢺁𣀳𣀴𣃖𣄧𣄨𣌍𣌎𣌏𣌐𣌑𣌒𣌓𣌔𣌕𣎰𣠂𣠙𣠚𣠛𣠜𣠝𣠞𣠟𣠠𣠡𣠢𣠣𣠤𣠥𣠦𣠧𣠨𣠩𣠪𣠫𣠬𣠭𣠮𣠯𣠰𣠱𣠲𣠳𣠴𣠵𣠶𣤶𣤹𣤺𣤻𣤼𣦯𣦰𣩾𣬁𣬙𣰻𣰼𣰽𣰾𤄎𤄏𤄐𤄑𤄒𤄓𤄔𤄕𤄖𤄗𤄘𤄙𤄚𤄛𤄜𤄝𤄞𤄟𤄠𤄡𤄢𤄣𤄤𤄥𤄦𤄧𤄨𤄩𤄪𤄫𤄬𤄭𤄮𤄯𤄰𤄱𤄲𤄳𤄴𤄵𤒩𤒺𤒻𤒽𤒾𤒿𤓀𤓁𤓂𤓃𤓄𤓅𤓆𤓇𤖣𤜌𤜍𤜎𤜏𤜐𤣑𤣒𤣓𤣔𤣕𤣖𤫉𤫊𤫋𤫌𤫍𤫎𤫏𤫐𤫑𤫒𤫓𤬞𤬟𤮭𤮮𤮯𤯑𤰁𤰂𤰏𤳿𤴀𤴁𤴤𤼋𤼌𤼍𤼎𤼏𤾻𤾼𤾽𥀶𥀷𥀸𥃓𥃔𥃕𥃖𥃗𥌺𥌻𥌼𥌽𥌾𥌿𥍀𥍁𥍃𥍄𥍅𥍆𥍇𥐑𥐒𥗝𥗞𥗟𥗠𥗡𥗢𥗣𥗤𥗥𥗦𥗧𥗨𥗩𥗪𥜥𥜦𥜧𥜨𥜩𥝊𥤆𥤇𥤈𥤉𥩉𥫐𥫑𥶵𥶶𥶷𥶸𥶹𥶺𥶻𥶼𥶽𥶾𥶿𥷀𥷁𥷂𥷃𥷄𥷅𥷆𥷇𥷈𥷉𥷊𥷋𥷌𥷍𥷎𥷏𥷐𥷑𥷒𥷓𥽡𥽤𥽥𥽦𥽧𥽨𥽩𥽪𥽫𦇂𦇔𦇕𦇖𦇗𦇘𦇙𦇚𦇛𦇜𦇝𦇞𦇟𦇠𦇡𦇢𦇣𦇤𦇥𦇦𦉡𦌻𦌼𦏨𦏩𦒧𦒭𦒮𦒯𦓢𦘊𦘋𦘌𦢥𦢦𦢧𦢨𦢩𦢪𦢫𦢬𦢭𦢮𦢯𦢰𦢱𦢲𦢳𦢴𦢵𦢶𦢷𦣶𦦹𦧺𦨃𦪽𦪾𦪿𦫀𦫁𦫂𧁻𧁼𧁽𧁾𧁿𧂀𧂁𧂂𧂃𧂄𧂅𧂆𧂇𧂈𧂉𧂊𧂋𧂌𧂍𧂎𧂏𧂐𧂑𧂒𧂓𧂔𧂕𧂖𧂗𧂘𧂙𧂚𧂛𧂜𧂝𧂞𧂟𧂠𧂡𧂢𧂣𧂤𧂥𧂦𧂧𧂨𧂩𧂪𧂫𧂬𧂭𧂮𧂯𧂰𧂱𧂲𧂳𧂴𧂵𧂶𧂷𧂸𧂹𧂺𧂻𧂼𧂽𧂾𧂿𧃀𧃁𧃂𧃃𧃄𧃅𧃆𧃇𧃈𧃉𧃊𧃋𧃎𧈘𧈙𧔝𧔞𧔟𧔠𧔡𧔢𧔣𧔤𧔥𧔦𧔧𧔨𧔩𧔪𧔫𧔬𧔭𧔮𧔯𧔰𧔱𧔲𧔳𧔴𧔵𧔶𧔷𧔸𧔹𧔺𧔻𧔼𧔽𧔾𧔿𧕀𧕁𧕂𧗙𧗚𧘆𧞲𧞶𧞷𧞸𧞹𧞺𧞻𧞼𧞽𧞾𧞿𧟀𧟁𧟂𧢜𧢝𧢞𧢟𧢠𧢡𧥌𧥍𧥎𧥏𧥐𧭑𧭜𧭝𧭞𧭟𧭠𧭡𧭢𧭣𧭤𧭥𧭦𧭧𧭨𧭩𧭪𧭫𧭬𧭭𧭮𧭯𧭰𧭱𧭲𧭳𧭴𧭵𧭶𧭷𧰙𧰚𧰛𧰜𧲐𧲑𧲒𧲓𧲗𧴟𧸱𧸲𧸳𧸴𧸵𧸶𧸷𧸸𧸹𧸺𧸻𧸼𧸿𧺀𧺁𧾡𧾢𧾣𧾤𧾥𧾦𧾧𨇁𨇂𨇃𨇄𨇅𨇆𨇇𨇈𨇉𨇊𨇋𨇌𨇍𨇎𨇏𨇐𨇑𨇒𨇓𨇔𨇕𨊘𨊙𨊚𨏑𨏒𨏓𨏔𨏕𨏖𨏗𨏘𨏙𨏚𨏛𨏜𨏝𨐾𨐿𨑌𨘡𨘢𨘣𨘤𨘥𨘦𨘧𨘨𨘩𨘪𨘫𨘬𨘭𨘮𨘯𨘰𨘱𨘲𨘳𨘴𨘵𨘶𨞺𨞻𨞼𨞽𨞾𨞿𨟀𨟁𨟂𨟃𨟄𨟅𨟆𨟇𨟈𨟉𨟊𨟋𨟌𨣮𨣯𨣰𨣱𨣲𨣳𨣴𨣵𨤡𨮒𨮓𨮔𨮕𨮖𨮗𨮘𨮙𨮚𨮛𨮜𨮝𨮞𨮟𨮠𨮡𨮢𨮣𨮤𨮥𨮦𨮧𨮨𨮩𨮪𨮫𨮬𨮭𨮮𨮯𨮰𨮱𨮲𨮳𨮴𨮵𨮶𨮷𨲸𨲹𨲺𨷔𨷘𨷙𨷚𨷛𨷜𨷝𨷞𨼿𨽀𨽁𨽂𨽃𨽄𨽅𨽆𨽇𨽈𨽉𨽊𨽋𨽌𨾄𩁓𩁔𩁕𩁖𩁗𩁘𩁙𩁚𩁛𩆑𩆒𩆓𩆔𩆕𩆖𩆗𩆘𩆙𩆚𩆛𩆜𩆝𩆞𩆟𩆠𩆡𩆢𩆣𩆬𩉊𩉋𩍓𩍔𩍕𩍖𩍗𩍘𩍙𩍚𩍛𩍜𩍝𩍞𩍟𩍠𩍡𩍢𩍣𩍤𩏨𩏩𩏪𩏫𩏬𩏭𩐑𩐒𩐓𩑂𩑃𩑄𩑅𩑆𩕟𩕠𩕡𩕢𩕣𩕤𩕥𩕦𩕧𩕨𩕩𩕪𩕫𩙈𩙉𩙊𩙋𩙍𩙼𩙽𩞶𩞾𩞿𩟀𩟁𩟂𩟃𩟄𩟅𩟆𩟇𩟈𩟉𩟊𩟋𩟌𩟍𩟎𩟏𩟐𩟑𩟒𩠴𩡢𩡣𩦂𩦃𩦄𩦅𩦆𩦇𩦈𩦉𩦊𩦋𩦌𩦍𩦎𩦏𩦐𩦑𩦒𩦓𩦔𩦕𩦖𩦗𩦘𩦙𩦚𩦛𩦜𩦝𩪗𩪘𩪙𩪚𩪛𩪜𩪝𩪞𩪟𩫧𩯃𩯄𩯅𩯆𩯇𩯈𩯉𩯊𩯋𩯌𩯍𩯎𩯏𩯐𩯑𩯒𩯓𩯔𩯕𩯖𩯗𩯘𩯙𩯚𩰙𩰚𩰧𩱒𩱓𩱔𩱕𩴜𩴝𩴞𩴟𩴠𩴡𩴢𩴣𩴤𩴥𩴦𩴧𩴨𩴩𩴪𩴫𩴬𩴭𩺭𩺮𩺯𩺰𩺱𩺲𩺳𩺴𩺵𩺶𩺷𩺸𩺹𩺺𩺻𩺼𩺽𩺾𩺿𩻀𩻁𩻂𩻃𩻄𩻅𩻆𩻇𩻈𩻉𩻊𩻋𩻌𩻍𩻎𩻏𩻐𩻑𩻒𩻓𩻔𩻕𩻖𩻗𪄭𪄮𪄯𪄰𪄱𪄲𪄳𪄴𪄵𪄶𪄷𪄸𪄹𪄺𪄻𪄼𪄽𪄾𪄿𪅀𪅁𪅂𪅃𪅄𪅅𪅆𪅇𪅈𪅉𪅊𪅋𪅌𪅍𪅎𪅏𪅐𪅑𪅒𪅓𪅔𪅕𪅖𪅗𪅘𪅙𪅚𪅛𪅜𪅝𪅞𪅟𪅠𪅡𪅢𪅣𪅤𪅥𪅦𪅧𪅨𪅩𪅪𪅫𪅬𪅭𪅮𪉺𪉻𪉼𪉽𪉾𪋜𪋝𪋞𪋟𪋠𪍣𪍤𪍥𪍦𪍧𪍨𪍩𪍪𪍫𪍬𪍭𪍮𪍯𪍰𪍱𪎬𪏙𪏚𪏛𪏜𪏝𪏞𪐋𪑾𪑿𪒀𪒁𪒂𪒃𪒄𪒅𪒆𪒇𪒈𪒉𪒊𪒋𪒌𪒍𪒎𪓮𪓯𪓰𪓱𪓲𪓳𪓴𪓵𪓶𪔦𪔧𪔨𪔩𪔪𪔫𪔬𪔭𪕫𪕬𪕭𪕮𪕯𪕰𪕱𪕲𪕳𪕴𪖭𪖮𪗍𪘎𪘏𪘐𪘑𪘒𪘓𪘔𪘕𪘖𪘗𪘘𪘙𪘛𪘜𪘝𪘞𪘟𪘠𪘡𪘢𪘣𪘤𪚜𪚝𪚞𪚟",
+      23: "㒩㔮㘙㘚㦫㦬㪻㬮㰙㰚㰛㰜㱍㱻㶙㶚㸏㸐㽯㿙䂂䂃䉲䉳䉴䉵䊱䊲䌮䍎䑋䑌䑍䑎䕳䕴䕵䕶䕷䘊䘋䘌䙬䙭䜢䞋䟐䠭䠮䡁䥯䥰䥱䥲䥳䥴䨵䨶䪇䪈䪝䪥䬞䭡䭢䭣䭤䮷䮸䮹䯤䰮䲉䲊䲋䲌䲍䲎䲏䳾䳿䴀䴁䴂䴃䴄䴅䴆䴝䵃䵏䵛䵰䶈䶉䶞䶟劚匷嚲嚳嚵囌囏囐壣孅巆巇巖巙巚廮廯忀忁懹戀戂攓攕攖攗攞攟攣攧攪攫旟曣曤曨曪曬櫨櫪櫮櫯櫰櫱櫳櫹欐瀯瀱瀳瀴瀵瀷瀸瀹瀺瀻瀼瀿灀灁灂灓灔爓爔爡犨獼獽璷璺瓃瓅瓋瓚甖癠癯皪皫皾盭矄矉矊矌矍矎矏矱矲礗礛礜礝礞礡礣礤礥礧礨礩礶礷禰禲禵穧穨穬穭穮竊竷簬簳簹簻簼籈籉籢籣籤籥籨糪糬糵繨繯繰繲繴繵繶繷繸繺纓纔纖罊罋羃羆羷翽翾聸臕臗臢艡艣艤藑藸蘒蘕蘖蘝蘨蘫蘭蘮蘯蘰蘱蘲蘳蘴蘵蘶蘷蘸蘹蘺蘻蘼蘽蘾虀虁虂虃虄虅虆虇虈虉虊虋虌蟶蟷蟺蟼蟿蠀蠂蠃蠆蠈蠉蠊蠋蠌蠭蠱襗襘襙襚襛襜襝襡襢襽覈覉覶覷觶觽譀譂譈譊譋譐譑譒譓譔譕譖譗讇讉變讍讏讐豃豶豷貚贆贇贉贚趪趫趬趭趱蹪蹭蹯蹳蹸蹻躙躛躜軂轏轐轑轒轓辴邐鄿酀酂醭醰鎩鏀鏂鏄鏇鏊鏌鏎鏏鏐鏒鏔鏕鏙鏚鏞鏣鏦鏧鏬鏮鏹鑖鑘鑙鑚鑛鑜鑟鑠鑡鑣鑤鑥鑦镽闚闛雡霦霨霩霫霬靁靨鞳鞶鞷韝韞韟顗顙顜顝顬顭顮顯颻颽颾颿饃饇饈饚饜馦馧馪騔騕騚騛騜騝騞騠騢騣騤騥騧驗驘驚驛驜髂髑髓髞鬊鬋鬌鬎鬷鯔鯕鯗鯙鯚鯜鯞鯠鯡鯢鯤鯥鯦鯪鯫鯬鯰鱏鱑鱓鱔鱖鱗鱚鱛鵨鵩鵫鵯鵰鵱鵳鵴鵵鵷鵸鵹鵻鵽鵿鶀鶁鶂鶄鶅鶆鶇鶈鶊鶋鶌鷥鷧鷪鷱鷼麑麔麟黀黼鼭鼹齀齁齄齍齖齗齘齭𠃈𠑪𠑫𠑬𠑭𠑮𠑯𠓕𠓖𠖫𠠮𠣈𠣉𠫌𠫍𠫎𠮖𡅰𡅱𡅲𡅳𡅴𡅵𡅶𡅷𡅸𡔊𡔋𡔌𡔍𡔎𡖂𡚠𡚡𡚢𡤫𡤬𡤭𡬌𡿒𡿓𢆂𢆮𢌍𢌎𢌏𢌐𢌑𢑾𢖦𢥥𢥦𢥧𢥨𢥩𢥪𢥫𢥬𢥭𢥮𢩣𢩤𢺂𢺃𢺄𢺅𢺆𢺇𢺈𢺉𢺊𢺋𢺌𢺍𢺎𢺏𢺐𢺑𢺒𢺓𢺔𢺕𣀵𣀶𣀷𣀸𣀹𣀺𣁫𣄩𣌖𣎱𣠷𣠸𣠹𣠺𣠻𣠼𣠽𣠾𣠿𣡀𣡁𣡂𣡃𣡄𣡅𣡆𣡇𣡈𣡉𣡊𣤽𣦱𣦲𣩿𣪀𣪁𣫢𣫣𣫤𣫥𣰿𣱀𣱁𤄶𤄷𤄸𤄹𤄺𤄻𤄼𤄽𤄾𤄿𤅀𤅁𤅂𤅃𤅄𤅅𤅆𤅇𤅈𤅉𤒼𤓈𤓉𤓊𤓋𤓌𤓍𤓎𤓐𤓑𤓒𤓓𤓔𤓕𤓖𤕈𤕉𤕊𤖤𤜑𤜒𤜓𤣗𤣘𤣙𤣚𤫔𤫕𤫖𤫗𤫘𤬠𤬡𤮰𤮱𤮲𤮳𤮴𤮵𤰑𤴂𤴃𤴄𤼐𤼑𤼒𤼓𤼔𤼕𤼖𤼗𤾾𤾿𥃘𥃙𥃞𥍈𥍉𥍊𥍋𥍌𥍍𥍎𥎡𥎢𥎣𥐐𥐓𥐔𥗫𥗬𥗭𥗮𥗯𥗰𥗱𥗲𥗳𥜪𥜫𥜬𥜭𥜮𥜯𥤊𥤋𥤌𥤍𥤎𥤏𥤐𥤑𥤒𥩊𥩋𥫓𥷔𥷕𥷖𥷗𥷘𥷙𥷚𥷛𥷜𥷝𥷞𥷟𥷠𥷡𥷢𥷣𥷤𥷥𥷦𥷧𥽬𥽭𥽮𥽯𥽰𦇧𦇨𦇩𦇪𦇫𦇬𦇭𦇮𦇯𦉢𦉣𦉤𦏪𦏫𦘍𦘎𦢸𦢹𦢺𦢻𦢼𦢽𦢾𦦺𦦻𦧻𦧼𦨂𦫃𦫄𧃍𧃏𧃐𧃑𧃒𧃓𧃔𧃕𧃖𧃗𧃘𧃙𧃚𧃛𧃜𧃝𧃞𧃟𧃠𧃡𧃢𧃣𧃤𧃥𧃦𧃧𧃨𧃩𧃪𧃫𧃬𧃭𧃮𧃯𧃰𧃱𧃲𧃳𧃴𧃵𧃶𧃷𧃸𧃹𧃺𧃻𧃼𧃽𧃾𧃿𧄀𧄁𧄂𧄃𧄄𧄅𧄆𧄇𧄈𧄉𧄊𧄋𧄌𧈚𧈛𧕃𧕄𧕅𧕆𧕇𧕈𧕉𧕊𧕋𧕌𧕍𧕎𧕏𧕐𧕑𧕒𧕔𧕕𧕖𧕗𧕘𧕙𧕚𧗛𧟃𧟄𧟅𧟆𧟇𧥑𧥒𧭸𧭹𧭺𧭻𧭼𧭽𧭾𧭿𧮀𧮁𧮂𧮃𧮄𧰝𧰞𧰟𧲔𧲕𧲖𧴠𧴡𧸽𧸾𧹀𧹁𧹂𧹃𧹄𧹅𧹆𧹇𧺂𧺃𧺄𧺅𧾨𧾩𧾪𧾫𧾬𧾭𨇖𨇗𨇘𨇙𨇚𨇛𨇜𨇝𨇞𨇟𨇠𨇡𨇢𨇣𨊛𨊜𨏞𨏟𨏠𨏡𨏢𨏣𨏤𨏥𨏦𨏧𨏨𨘷𨘸𨘹𨘺𨘻𨘽𨘾𨘿𨙀𨙁𨟍𨟎𨟏𨟐𨟑𨟒𨟓𨟔𨟕𨟖𨟗𨟘𨣶𨣷𨣸𨣹𨣺𨣻𨣼𨣽𨮸𨮹𨮺𨮻𨮼𨮽𨮾𨮿𨯀𨯁𨯂𨯃𨯄𨯅𨯆𨯇𨯈𨯉𨯊𨯋𨯌𨯍𨯎𨯏𨯐𨯑𨯒𨯓𨯔𨯕𨯖𨯗𨯘𨯙𨯚𨯛𨯜𨲻𨲼𨲽𨲾𨲿𨷟𨷠𨷡𨷢𨷣𨷤𨷥𨽍𨽎𨽏𨽐𨽑𨽒𨽓𨽔𨽕𩁜𩁝𩁞𩁟𩁠𩁡𩁢𩁣𩁤𩁥𩁦𩆤𩆥𩆦𩆧𩆨𩆩𩆪𩆫𩉌𩉍𩉎𩉏𩉐𩍥𩍦𩍧𩍨𩍩𩍪𩍫𩍬𩍭𩍮𩍯𩍰𩍱𩏮𩏯𩏰𩏱𩐔𩐕𩑇𩕬𩕭𩕮𩕯𩕰𩕱𩕲𩕳𩕴𩕵𩕶𩕷𩕸𩕹𩕺𩕻𩕼𩕽𩙎𩙏𩙐𩟓𩟔𩟕𩟖𩟗𩟘𩟙𩟚𩟛𩟜𩟝𩟞𩟟𩟠𩟡𩟢𩟣𩠵𩠶𩡤𩦞𩦟𩦠𩦡𩦢𩦣𩦤𩦥𩦦𩦧𩦨𩦩𩦪𩦫𩦬𩦭𩦮𩦯𩦰𩦱𩦲𩦳𩦴𩦵𩪠𩪡𩪢𩪣𩪤𩪥𩪦𩪧𩪨𩪩𩪪𩪫𩫨𩫩𩫪𩯛𩯜𩯝𩯞𩯟𩯠𩯡𩯢𩯣𩯤𩯥𩰛𩰨𩱖𩱗𩱘𩱙𩱚𩱛𩱜𩱝𩱞𩱟𩴮𩴯𩴰𩻘𩻙𩻚𩻛𩻜𩻝𩻞𩻟𩻠𩻡𩻢𩻣𩻤𩻥𩻦𩻧𩻨𩻩𩻪𩻫𩻬𩻭𩻮𩻯𩻰𩻱𩻲𩻳𩻴𩻵𩻶𩻷𩻸𩻹𩻺𩻻𩻼𩻽𩻾𩻿𩼀𩼁𪅯𪅰𪅱𪅲𪅳𪅴𪅵𪅶𪅷𪅸𪅹𪅺𪅻𪅼𪅽𪅾𪅿𪆀𪆁𪆂𪆃𪆄𪆅𪆆𪆇𪆈𪆉𪆊𪆋𪆌𪆍𪆎𪆏𪆐𪆑𪆒𪆓𪆔𪆕𪆖𪆗𪆘𪆙𪆚𪆛𪆜𪆝𪆞𪆟𪆠𪆡𪆢𪆣𪆤𪆥𪆦𪆧𪆨𪆩𪆪𪆫𪆭𪉿𪊀𪊁𪊂𪋡𪋢𪋣𪋤𪋥𪋦𪋧𪋨𪋩𪍲𪍳𪍴𪍵𪍶𪍷𪎭𪎮𪎯𪏟𪏠𪏡𪏢𪏣𪐌𪐍𪐎𪐏𪒏𪒐𪒑𪒒𪒓𪒔𪒕𪒖𪒗𪓐𪓷𪓸𪔉𪔮𪕵𪕶𪕷𪕸𪕹𪕺𪕻𪕼𪕽𪕾𪖯𪖰𪖱𪖲𪘥𪘦𪘧𪘨𪘩𪘪𪘫𪘬𪘭𪘮𪘯𪘰𪘱𪘲𪘳𪘴𪘵𪘶𪘷𪘸𪚠𪚡𪚾𪚿",
+      24: "㕔㚁㩵㩶㩷㶛㶜㶝㼈㽋㿚㿛䂎䃺䉶䌯䌰䌱䌲䑏䕸䕹䕺䙮䙯䟑䠯䡼䤗䤘䥵䥶䥷䧮䨷䩏䪉䫵䫶䬟䭥䮺䮻䮼䯥䰏䰐䰑䰒䰯䰰䲐䲑䲒䲓䲔䲕䴇䴈䴉䴊䴋䴪䴫䵄䵐䵱䵹䵻䵼䶠䶡䶢儹儺儾劗劘嚽嚾囃囑囒壩孇孈孏巋巏廱懽攛攨攬櫸櫼欀欂欃欔欕灃灄灅灆灈灉灊灙灜灞爙爚爝獾甗癪癱癲矐矗礭礯礱穲籅籇籊籓籔糮糲繻繾纀纁纆纇纈纊纋纍罍罐羈羺羻翿耰聹臙臛臝舋艨艩艷藽藾藿蘀蘁蘄蘅蘉蘌蘘蘙蘛蘜蘞蘟蘠蘡蘢蘣蘥蘦蘧蘩蘪蠐蠑蠓蠖蠗蠙蠛蠜蠝蠠蠤蠩蠫蠶蠹蠺衊衢襣襦襩襫襭襮襵襷覹觷觺譅譝譠譣譥譧譨譪譭譸譹譺譻讑讒讓讖贐贔贛趮趯躄躆躈躌躎軈轕轖轗轘轙轚轛轝轞酁酃酄酅酆醲醳醵醷醹醿釀鏵鏶鏷鏸鏺鏻鏼鏾鏿鐀鐆鐇鐉鐊鐋鐌鐍鐎鐏鐐鐑鐒鐓鐔鐕鐖鐙鐠鐨鐩鐪鐬鐰鐱鐶鐷鐹鐻鐼鐽鐿鑀鑪鑬闞闟闠闣闤闥雦霮霯霵霺靂靄靅靈鞹鞻鞿韆韈韡韤韽韾顟顠顢顣顤顰飀飁飂飆飉饋饌饎饐饓饖饘饙騩騪騬騭騮騱騲騴騶騸騹騺騽騿驁驂驄驆驝驟髆髇髊髍鬐鬑鬒鬕鬖鬗鬘鬡鬢鬬鬭鬺魒魗魘鯷鯸鰅鰆鰇鰈鰉鰋鰎鰒鰔鰗鰜鰝鰡鰣鰤鰨鰩鰫鰬鱀鱜鱝鱟鱡鱤鱥鱩鱪鱫鶐鶒鶔鶖鶗鶘鶙鶚鶛鶜鶝鶞鶟鶠鶡鶢鶣鶤鶦鶧鶨鶩鶪鶶鶷鶼鶾鶿鷁鷅鷇鷊鷏鷹鸈鸊麙麚麛黤黥黦黧黴鼝鼮鼰齅齙齛齝齞齠齳龑𠆟𠑰𠓗𠓘𠓙𠚢𠠯𠫏𠮗𠮘𡅹𡅺𡅻𡅼𡅽𡅾𡅿𡆀𡆁𡆂𡆃𡆄𡆅𡔏𡔐𡔑𡔒𡔓𡔔𡔕𡚣𡚤𡤮𡤯𡤰𡤱𡤲𡤳𡬍𡬏𡬐𡳻𡿔𡿕𡿖𡿗𡿘𡿙𡿚𡿛𡿜𢀎𢆃𢆄𢆅𢆆𢌒𢑋𢥯𢥰𢥱𢥲𢥳𢥴𢥵𢥶𢥷𢥸𢥹𢥺𢺖𢺗𢺘𢺙𢺚𢺛𢺜𢺝𣄪𣌗𣌘𣌙𣌚𣌛𣍚𣎲𣡋𣡌𣡍𣡎𣡏𣡐𣡑𣡒𣡓𣡔𣡕𣡖𣡗𣡘𣡙𣡚𣡛𣡜𣡝𣤾𣦳𣦴𣫦𣫧𣫨𤅊𤅋𤅌𤅍𤅎𤅏𤅐𤅑𤅒𤅓𤅔𤅕𤅖𤅗𤅘𤅙𤅚𤅛𤅜𤅝𤅞𤅟𤓗𤓘𤓙𤓚𤓛𤓟𤕋𤜔𤜕𤣛𤣜𤣝𤣞𤫙𤫚𤫛𤫜𤫝𤫞𤫟𤫡𤬢𤮶𤴅𤼘𤼙𤼚𤼛𤿀𤿁𤿂𤿃𥀹𥀺𥃚𥃛𥃜𥃝𥍏𥍐𥍑𥍒𥗴𥗵𥗶𥗷𥗸𥜰𥜱𥜲𥜳𥤓𥤔𥤕𥤖𥩌𥩍𥩏𥩐𥩑𥫔𥷨𥷩𥷪𥷫𥷬𥷭𥷮𥷯𥷰𥷱𥷲𥷳𥷴𥷵𥷶𥷷𥷸𥷹𥷺𥷻𥽱𥽲𥽳𥽴𥽵𦇰𦇱𦇲𦇳𦇴𦇵𦇶𦇷𦇹𦉥𦉦𦌽𦏬𦒰𦓋𦓌𦓣𦔫𦔬𦘏𦢿𦣀𦣁𦣂𦣃𦣄𦣅𦤱𦦼𦨄𧄍𧄎𧄏𧄐𧄑𧄒𧄓𧄔𧄕𧄖𧄗𧄘𧄙𧄚𧄛𧄜𧄝𧄞𧄟𧄠𧄡𧄢𧄣𧄤𧄥𧄦𧄧𧄨𧄩𧄪𧄫𧄬𧄭𧄮𧄯𧄰𧄱𧄲𧄳𧄴𧄵𧕓𧕛𧕜𧕝𧕞𧕟𧕠𧕡𧕢𧕣𧕤𧕥𧕦𧕧𧕨𧕩𧕪𧕫𧕬𧕭𧕮𧟈𧟉𧟊𧟋𧢢𧢣𧢤𧢥𧥓𧥔𧮅𧮆𧮇𧮈𧮉𧮊𧮋𧮌𧮍𧮎𧮏𧮐𧰠𧲘𧲙𧴢𧹈𧹉𧹊𧹋𧾮𧾯𨇤𨇥𨇦𨇧𨇨𨇩𨇪𨇫𨇬𨇭𨏩𨏪𨏫𨏬𨏭𨏮𨏯𨏰𨏱𨏲𨑀𨙂𨙃𨙄𨙅𨙆𨙇𨙈𨙉𨙊𨙋𨙌𨙍𨙎𨙏𨙐𨙑𨟙𨟚𨟛𨟜𨟝𨟞𨟟𨣾𨣿𨤀𨤁𨤂𨯝𨯞𨯟𨯠𨯡𨯢𨯣𨯤𨯥𨯦𨯧𨯨𨯩𨯪𨯫𨯬𨯭𨯮𨯯𨯰𨯱𨯲𨯳𨯴𨯵𨯶𨯷𨯸𨯹𨳀𨳁𨷦𨷧𨷨𨷩𨷪𨷫𨷬𨷭𨷮𨷶𨽖𨽗𨽘𨽙𨽚𨽛𨽜𨽝𨽞𨽟𨽠𨽡𩁧𩁨𩁩𩁪𩁫𩆭𩆮𩆯𩆰𩆱𩆲𩆳𩆴𩇤𩉑𩉒𩍲𩍳𩍴𩍵𩍶𩍷𩏲𩏳𩑈𩕾𩕿𩖀𩖁𩖂𩖃𩖄𩖅𩙑𩙒𩙓𩙔𩙕𩟤𩟥𩟦𩟧𩟨𩟩𩟪𩟫𩟬𩠷𩦶𩦷𩦸𩦹𩦺𩦻𩦼𩦽𩦾𩦿𩧀𩧁𩪬𩪭𩪮𩪯𩪰𩪱𩫫𩫬𩯦𩯧𩯨𩯩𩯪𩯫𩯬𩯭𩯮𩯯𩰜𩰝𩰞𩱠𩱡𩱢𩱣𩴱𩴲𩴳𩴴𩴵𩴶𩴷𩴸𩴹𩼂𩼃𩼄𩼅𩼆𩼇𩼈𩼉𩼊𩼋𩼌𩼍𩼎𩼏𩼐𩼑𩼒𩼓𩼔𩼕𩼖𩼗𩼘𩼙𩼚𩼛𩼜𩼝𩼞𩼟𩼠𩼡𩼢𩼣𩼤𩾍𪆬𪆮𪆯𪆰𪆱𪆲𪆳𪆴𪆵𪆶𪆷𪆸𪆹𪆺𪆻𪆼𪆽𪆾𪆿𪇀𪇁𪇂𪇃𪇄𪇅𪇆𪇇𪇈𪇉𪇊𪇋𪇌𪇍𪇎𪇏𪇐𪊃𪊄𪊅𪋪𪋫𪋬𪋭𪍸𪍹𪍺𪍻𪍼𪍽𪍾𪎰𪏤𪏥𪏦𪐐𪒘𪒙𪒚𪒛𪒜𪒝𪒞𪒟𪒠𪒡𪒢𪒣𪒤𪒥𪒦𪒧𪒨𪓹𪔯𪔰𪔱𪔲𪕿𪖀𪖁𪖂𪖃𪖄𪖳𪖴𪖵𪘹𪘺𪘻𪘼𪘽𪘾𪘿𪙀𪙁𪙂𪙃𪙄𪙅𪙆𪙇𪙈𪛀",
+      25: "㘛㚂㝈㬯㱎㶞㶟㺧㽌㿩䂄䊳䊴䌳䌴䍦䕻䕼䘍䙰䚭䝄䝔䝕䟒䠰䥸䧯䨉䨸䪊䪋䫷䮽䯦䯬䰓䰔䰞䲖䲗䲘䴌䴍䴞䵆䵜䵲䵳䵴䶣䶤䶴亹儽劙囅囆囋囍囓囕壧壨壪奱奲孋孌孍孎屭巑巕巘廲廳彏戁戃戄戅戆攠攡攢攥攦攩攭斖曫曭曮曯欈欉欋欏欑欒欓欖欛毊氍灒灕灖灗灚灛灝灟灠灡爞爟爢爣爤爥犩獿玁玂玃瓕瓗瓘瓙瓛瓥癭癰皭矔矕矡礵礸禴禶禷穰穱籗籙籚籛籜籦籧籪籬籭籮糱糴纑纕纗罏羇羉臞艫艬艭蘬蘿蠥蠦蠨蠪蠬蠮蠯蠰蠲蠳蠵蠷蠸蠻衋襱襳襴襶襸覊覾覿觀觻觾譾譿讂讄讅讆讈讋讌讎讔讕讗豅豒貛贕贙贜躐躒躔躕躖躗躘躚躝躞躟躠躢轠轢轣轤酇醼醽醾釂鑅鑆鑇鑈鑉鑊鑋鑌鑏鑐鑕鑗鑝鑞鑢鑨鑩鑫隵霿韄韅韣頀顩顪飋饔饛饝驈驉驊驌驎驏驐驒驓驔驖驙髐鬙鬞鬟鬠鬫鬻魕魖鰲鰳鰴鰶鰷鰹鰼鰽鰿鱁鱄鱆鱈鱊鱋鱌鱍鱎鱐鱒鱕鱘鱙鱬鱯鱰鶬鶭鶱鶲鶳鶵鶹鶺鶻鷃鷈鷋鷌鷍鷎鷐鷑鷒鷕鷖鷘鷙鷚鷛鷜鷝鷞鷟鷡鷢鷣鷤鷦鷨鷩鷫鷬鷭鷮鷯鷰鷲鷳鷴鷵鷶鷷鷸鷺鷻鸌鸎鹺鹼鹽麜麶黂黐黫黭黮黰黲黳鼆鼇鼈鼘鼚鼛鼜鼟鼱鼲鼳鼵鼶鼷鼸齂齃齎齏齤齥齫齮齯齰齱齲齷龒龕龢龣𠑱𠣊𠧐𡆆𡆇𡆈𡆉𡆊𡆋𡆌𡆍𡆎𡤴𡤵𡤶𡬑𡬓𡬔𡬕𡰡𡰢𡳼𡳽𡿝𡿞𡿟𢑌𢒻𢖧𢥻𢥼𢥽𢥾𢥿𢦀𢦁𢦂𢺞𢺟𢺠𢺡𢺢𢺣𢺤𢺥𢺦𢺧𢺨𢺩𢺪𢺫𣀻𣀼𣄫𣌜𣌝𣡞𣡟𣡠𣡡𣡢𣡣𣡤𣡥𣡦𣡧𣡨𣡮𣤿𣥀𣫩𤅠𤅡𤅢𤅣𤅤𤅥𤅦𤅧𤅨𤓏𤓜𤓝𤓞𤓠𤓡𤓢𤓣𤕌𤕍𤜖𤜗𤜘𤣟𤣠𤣡𤣢𤫠𤮷𤰐𤴆𤼜𤼝𤼞𤿄𥀻𥃟𥃠𥍓𥗹𥜴𥜵𥝋𥤗𥤘𥤙𥤚𥩎𥩒𥫒𥫕𥫖𥷼𥷽𥷾𥷿𥸀𥸁𥸂𥸃𥸄𥸅𥸆𥸇𥽶𥽷𥽸𥽹𥽺𦇸𦇺𦇻𦌾𦌿𦍀𦍁𦍂𦍃𦍄𦍅𦏭𦔭𦘐𦣆𦣇𦣈𦣉𦣊𦣋𦣌𦣍𦣎𦣏𦣐𦦽𦦾𦦿𦨅𦫅𦫆𦫲𧄶𧄷𧄸𧄹𧄺𧄻𧄼𧄽𧄾𧄿𧅀𧅁𧅂𧅃𧅄𧅅𧅆𧅇𧅈𧅉𧅊𧅋𧅌𧅍𧅎𧅏𧅐𧅑𧅒𧅓𧅔𧅕𧕯𧕰𧕱𧕲𧕳𧕴𧕵𧕶𧕷𧕸𧕹𧕺𧕻𧕼𧟌𧟍𧟎𧟏𧠅𧢦𧢧𧢨𧢩𧢪𧢫𧥕𧮑𧮒𧮓𧮔𧮕𧮖𧮗𧮘𧯗𧰡𧰢𧲚𧲛𧲜𧹌𧹍𧾰𧾱𧾲𧾳𧾴𨇮𨇯𨇰𨇱𨇲𨇳𨇴𨇵𨇶𨇷𨇸𨇹𨇺𨊝𨊞𨏳𨏴𨙒𨙓𨙔𨙕𨙖𨙗𨙘𨟠𨟡𨟢𨟣𨤃𨤄𨤻𨯺𨯻𨯼𨯽𨯾𨯿𨰀𨰁𨰂𨰃𨰄𨰅𨰆𨰇𨰈𨰱𨳂𨳃𨷯𨷰𨷱𨷲𨷳𨷴𨷵𨷸𨽢𨽣𨽤𨽥𩁬𩁭𩁮𩆵𩆶𩆷𩆸𩆹𩆺𩆻𩆼𩆽𩆾𩇥𩉓𩍸𩍹𩍺𩍻𩍼𩍽𩍾𩏴𩐖𩖆𩖇𩖈𩙖𩙗𩙘𩙙𩙚𩟭𩟮𩟯𩟰𩟱𩟲𩟳𩟴𩟵𩠸𩧂𩧃𩧄𩧅𩧆𩧇𩧈𩧉𩧊𩧋𩧌𩧍𩧎𩪲𩪳𩪴𩪵𩪶𩫭𩯰𩯱𩯲𩯳𩯴𩯵𩯶𩯷𩯸𩯹𩱤𩱥𩴺𩴻𩴼𩴽𩴾𩼥𩼦𩼧𩼨𩼩𩼪𩼫𩼬𩼭𩼮𩼯𩼰𩼱𩼲𩼳𩼴𩼵𩼶𩼷𩼸𩼹𩼺𪇑𪇒𪇓𪇔𪇕𪇖𪇗𪇘𪇙𪇚𪇛𪇜𪇝𪇞𪇟𪇠𪇡𪇢𪇣𪇤𪇥𪇦𪇧𪇨𪇩𪇪𪇫𪇬𪊆𪊇𪋮𪋯𪋰𪋱𪋲𪋳𪋴𪎱𪏧𪏨𪏩𪐒𪒩𪒪𪒫𪒬𪒭𪒮𪒯𪒰𪒱𪒲𪒳𪓺𪓻𪓽𪔳𪔴𪖅𪖆𪖇𪖈𪖉𪖶𪖷𪖸𪖹𪖺𪗏𪗐𪗑𪙉𪙊𪙋𪙌𪙍𪙎𪙏𪙐𪙑𪙒𪙓𪙔𪙕𪙖𪙗𪙘𪙙𪚢𪛁𪛋𪛌𪛍",
+      26: "㒪㔶㘜㜻㜼㝲㩸㩹㲲㸑㼖䃻䉷䕽䕾䚕䡽䧰䪌䪍䭦䭧䮾䰕䲙䴎䵵䶥䶦囔圞彠戇攮斸欗欘欙欚欜欝欞氎灢灣灤灥灦灨灪爦爧爩犪癳癵矖矘矙矚礹籩籫籯籰糶糷纘纙纚纛臠臡虪蠼蠽蠾蠿襹襺襻襼觿讘讙讚讛讞讟貜趲躡躣躤躥躦躧躨躩軉邏釁釃釄鑭鑮鑯鑰鑱鑲鑳鑴鑵鑶鑷鑸鑹鑺钀钁钂钃雥靃靆靇靉靊靋韇韉韥顱顲顳顴飌饞饟饡馫驞驠驡驢驣驤驦驧驨驩驫髕髖髗鬣鬤鬮魙鱞鱠鱢鱣鱦鱧鱨鱭鱮鱱鱲鱳鱴鱵鱶鱹鱺鷽鷾鷿鸀鸁鸂鸃鸄鸅鸆鸇鸉鸋鸍鸏鸐鸑鸒鸓鸔鸕鸗鸙鸝麠麡麤麷黌黵黶鼉鼊鼞齆齇齈齉齴齵齶齸齹齺齻齾龘龤龥𠑲𠑳𠓚𠘦𠠰𠠱𠥫𠧑𠨫𡆏𡆐𡆑𡆒𡆓𡆔𡆕𡆖𡆗𡆘𡈻𡔖𡗏𡬖𡬗𡬘𢌓𢑿𢺬𢺭𢺮𢺯𣄬𣡩𣡪𣡫𣡬𣡭𣡯𣡰𣡱𣥁𣱂𣱃𤅩𤅪𤅫𤅬𤅭𤅮𤅯𤓤𤓥𤣣𤫢𤫣𤫤𤫥𤫦𤫧𤬣𤬤𤴇𤴈𤴉𤴊𤴋𤼟𤼠𤼡𥀼𥃡𥍔𥍕𥍖𥍗𥍘𥗺𥗻𥗼𥗽𥜶𥜷𥜸𥤛𥤜𥤝𥩓𥸈𥸉𥸊𥸋𥸌𥸍𥸎𥸏𥽻𥽼𥽽𥽾𥽿𦇼𦇽𦉧𦏮𦘑𦣑𦣒𦣓𦣔𦣕𦤲𦧀𦧽𦫇𦫉𧅖𧅗𧅘𧅙𧅚𧅛𧅜𧅝𧅞𧅟𧅠𧅡𧅢𧅣𧅤𧅥𧅦𧅧𧅨𧅩𧅪𧅫𧅬𧅭𧆆𧈜𧕽𧕾𧕿𧖀𧖁𧖂𧖃𧖊𧟐𧟑𧟒𧟓𧟔𧢬𧥖𧮙𧮚𧮛𧮜𧮝𧹎𧹏𧹐𨇻𨇼𨇽𨇾𨇿𨈀𨊟𨏵𨏶𨏷𨏸𨏽𨙙𨙚𨙛𨙜𨙝𨙞𨟤𨟥𨟦𨟧𨤅𨤆𨰉𨰊𨰋𨰌𨰍𨰎𨰏𨰐𨰑𨰒𨰓𨰔𨰕𨰖𨰗𨰘𨰙𨰚𨰛𨰜𨰝𨷷𨷹𨷺𨽦𨽧𨽨𨽩𨽪𨽫𩁯𩁰𩁱𩆿𩇀𩇁𩇂𩇃𩇄𩇅𩇆𩇇𩈂𩉔𩉕𩍿𩎀𩎁𩎂𩎃𩎄𩎅𩎆𩏵𩖉𩖊𩖋𩖌𩖍𩖎𩙛𩙜𩟶𩡥𩧏𩧐𩧑𩧒𩧓𩪷𩪸𩪹𩪺𩫮𩫯𩯺𩯻𩯼𩯽𩯾𩯿𩰀𩱦𩱧𩱨𩱩𩱪𩴿𩼻𩼼𩼽𩼾𩼿𩽀𩽁𩽂𩽃𩽄𩽅𩽆𩽇𩽈𩽉𩽊𩽋𩽌𪇭𪇮𪇯𪇰𪇱𪇲𪇳𪇴𪇵𪇶𪇷𪇸𪇹𪇺𪇻𪇼𪇽𪇾𪇿𪈀𪈁𪈂𪊈𪍿𪎀𪐑𪐓𪒴𪒵𪒶𪒷𪒸𪓼𪓾𪔵𪖊𪖻𪖼𪖽𪙚𪙛𪙜𪙝𪙞𪙟𪙠𪙡𪙢𪛎𪛏𪛐𪛑",
+      27: "㶠䉸䌵䖀䙱䡾䢲䣣䣤䨹䪎䭨䭳䮿䲚䲛䴏䶐䶧䶵灎犫纜纝讜讝豓躪轥釅鑻鑽靌靍靎飍飝驥鬰鸖𠨋𡆙𡆚𡆞𡚥𡤷𡤸𡤹𡤺𡦸𡬎𡬙𡬚𡿠𡿡𡿣𡿤𢀏𢆇𢆈𢌔𢌕𢍷𢍸𢖨𢦃𢦄𣀽𣀾𣌞𣡲𣡳𣡴𣡵𣫪𣫫𣬚𤅰𤅱𤅲𤅳𤅴𤅵𤅶𤓦𤓧𤓨𤓩𤖥𤫨𤮸𤴌𤴍𤼢𥍙𥍚𥗾𥗿𥘀𥜹𥜺𥸐𥸑𥸒𥸓𥸔𥸕𥸖𥾀𥾁𦇾𦇿𦈀𦈁𦈂𦉨𦍆𦏯𦓍𦣖𦣗𦣙𦧁𦧂𦨆𦫈𧅮𧅯𧅰𧅱𧅲𧅳𧅴𧅶𧅷𧅸𧅹𧖄𧖅𧖆𧖇𧖈𧖉𧖋𧖌𧖍𧖎𧖏𧖐𧟕𧟖𧟗𧢭𧮞𧮟𧮠𧮡𧯘𧰣𧰤𧲝𧴣𧾵𨈁𨈂𨈃𨏹𨏻𨏾𨙟𨙠𨙡𨙢𨙣𨟨𨤇𨤈𨤉𨰞𨰟𨰠𨰡𨰢𨰣𨰤𨰥𨰦𨰧𨰨𨳄𨷻𨽬𨽭𩉖𩉗𩉘𩎇𩏶𩏷𩏸𩑉𩖏𩖐𩖑𩙝𩙞𩟷𩟸𩟹𩟺𩠹𩧔𩧕𩧖𩧗𩪻𩫰𩫱𩰁𩰂𩰃𩰄𩰩𩱫𩱬𩵀𩵁𩵂𩵃𩽍𩽎𩽏𩽐𩽑𩽒𩽓𩽔𩽕𩽖𩽗𩽘𩽙𪈃𪈄𪈅𪈆𪈇𪈈𪈉𪈊𪈋𪈌𪈍𪈎𪈏𪈐𪈑𪈒𪈓𪈔𪈕𪈖𪈗𪊉𪋵𪎁𪎂𪏪𪒹𪒺𪒻𪒼𪒽𪒾𪓿𪔀𪔶𪖋𪖾𪖿𪗀𪙣𪙤𪙥𪙦𪙧𪙨𪙩𪙪𪙫𪙬𪙭𪙮𪙯𪚣𪚤𪛂𪛃𪛄𪛒",
+      28: "㠨㦭㿜䕿䖁䘎䠱䤙䭩䯀䶨囖欟灧灩癴豔鑼鑾雧饠鱷鱸鸘麢黷黸鼺齼齽龞𠆠𡆛𡆜𡆝𡬒𡿢𢌖𢑍𢦅𢦆𢦇𢺰𢺱𢺲𣀿𣌟𣍛𣡶𣡷𣡸𣱄𤅷𤅸𤅹𤅺𤅻𤓪𤓬𤖦𤖧𤜙𤣤𤯒𤴎𤼣𥍛𥘁𥘂𥸗𥸚𥸛𥸜𥸝𦈃𦈄𦍇𦣘𦣚𧅺𧅻𧅼𧅽𧅾𧅿𧆀𧆁𧆂𧆃𧆄𧆅𧖑𧖒𧖓𧖔𧖕𧖖𧖗𧟘𧢮𧥗𧥘𧮢𧮣𧮤𧮥𧮦𧮧𧾶𨈄𨈅𨈆𨈇𨏺𨏼𨏿𨐀𨙤𨙥𨟩𨟪𨟫𨟬𨟭𨟮𨤊𨤋𨤌𨰩𨰪𨰫𨰬𨰭𨰮𨰯𨰰𨽮𨽯𩁲𩁳𩇈𩇉𩉙𩉚𩎈𩎉𩎊𩏹𩙟𩡦𩧘𩧙𩧚𩧛𩧜𩧝𩧞𩪼𩪽𩫲𩰅𩰆𩰇𩰟𩰪𩱭𩱮𩵄𩵅𩽚𩽛𩽜𩽝𩽞𩽟𩽠𩽡𩽢𩽣𩽤𩽥𩽦𪈘𪈙𪈚𪈛𪈜𪈝𪈞𪈟𪈠𪈡𪈢𪈣𪈤𪊊𪋶𪋷𪎃𪎄𪎅𪏫𪐔𪐕𪐖𪒿𪓀𪓁𪓂𪔁𪔊𪗒𪙰𪙱𪙲𪙳𪙴𪙵𪛅𪛆𪛓𮓖",
+      29: "䀍䄥䖂䖃䖄䥹䯁䰖䶩䶪爨纞鑿钄靏驪鬱鸚鸜𠆡𠑴𠑵𠫐𡔗𡬛𢀐𢍹𢦈𢦉𢺳𣁀𣡹𤅼𤅽𤓫𤫩𤮹𤼤𤿅𥀽𥍜𥘃𥤞𥤟𥩔𥸘𥸙𥸞𥸟𥸠𦈅𦍈𦍉𦍊𦣛𦣷𧆇𧆈𧆉𧆊𧆋𧆌𧆍𧆎𧖘𧖙𧖚𧖛𧥙𧥚𧮨𧰥𧲞𨈈𨈉𨈊𨐁𨑁𨙦𨰲𨰳𨰴𨰵𨰶𨳅𨷼𨽰𨽱𩇊𩇋𩇌𩇍𩇎𩏺𩏻𩖒𩖓𩧟𩧠𩪾𩱯𩱰𩵆𩵇𩽧𩽨𩽩𩽪𩽫𩽬𩽭𩽮𩽯𪈥𪈦𪈧𪈨𪈩𪈪𪈫𪈬𪈭𪋸𪓃𪓄𪔷𪖌𪖍𪙶",
+      30: "䂅䆐䉹䖅䖆䶑厵籱韊鸛鸞𠥬𡔘𡖃𣡺𣡻𤅾𤓭𤬥𤴏𥃢𥸡𥸢𥾂𦈆𦏰𦏱𦣜𦧃𦫊𧅵𧆏𧆐𧆑𧆒𧖜𧖝𧖞𧖟𧖠𧖡𧗜𧟙𧟚𨈋𨈌𨐂𨑂𨙧𨤼𨰷𨰸𨰹𨳆𩎋𩟻𩧡𩧢𩱱𩱲𩱳𩵈𩽰𩽱𩽲𪈮𪈯𪈰𪈱𪈲𪈳𪎆𪓅𪓆𪖎𪗁𪗓𪙷𪙸𪙹𪙺𪙻𪙼𪛇",
+      31: "䚖䡿䴐饢麣𡆟𡗑𢦊𣡼𤅿𥸣𥾃𦈇𦉩𦣸𧆔𧆕𧖢𧖣𧯙𨈍𨐃𨟯𨤍𨤎𨰺𩇏𩖔𩙾𩟼𩧣𩧤𩫳𩰈𩱴𩱵𩽳𩽴𪈴𪈵𪈶𪈷𪋹𪎇𪎲𪖏𪗂𪙽𪙾𪙿𪚀𪛔",
+      32: "䨊籲龖𠫑𡯀𡿥𢑎𢦋𣡽𣡾𤴐𥤠𥸤𦺅𧆖𧆚𧖤𧖥𧖦𧟛𨰻𨷽𨷾𨽲𨽳𩁴𩇐𩇑𩎌𩎍𩰉𩱶𩵉𩽵𩽶𩽷𩽸𪈸𪈹𪈺𪏬𪓇𪓈𪗃𪚁𪚂𪚃𪚄",
+      33: "鱻龗𠨌𠫒𡤻𢺴𤓮𤴑𥀾𥃣𥾄𧆗𨽴𨽵𩎎𩎏𩑊𩟽𩵊𪈻𪈼𪈽𪚅𪛈𪛕",
+      34: "䯂䰱䴑𠣋𣡿𤆀𥘄𧟜𧟝𧢯𩎐𪚆𪚇𪚈𪚉",
+      35: "䖇䴒䶫𣍜𥎤𥤡𧆙𨰼𩙠𪈾𪋺𪚊𪚋",
+      36: "䨺𡔙𡬜𣌠𤆁𤴒𥎥𧲟𩁵𩙡𩧥𪈿𪉀𪋻𪚌",
+      37: "𧢰𨈎𩙢𩱷𩱸𪛖",
+      38: "𧟞𧟟𨐄𨰽𩇒𩎑𪓉",
+      39: "靐𡔚𧆓𧮩",
+      40: "𩇓𪚍𪚎",
+      41: "𪓊",
+      42: "𦧄",
+      44: "䲜𧢱",
+      45: "𧆘",
+      46: "𩙣",
+      48: "𦧅𩇔𩙤",
+      52: "䨻",
+      64: "𠔻𪚥",
+    };
+    let KANGXI_BASE_DICT = {};
+    Object.entries(KANGXI_GROUPS).forEach(([stroke, chars]) => {
+      const num = parseInt(stroke, 10);
+      for (const ch of chars) { KANGXI_BASE_DICT[ch] = num; }
+    });
+
+    // =========================================================================
+    // 3. 六十甲子天干地支與納音五行對照（1984 = 甲子年，民國73年）
+    // =========================================================================
+    const HEAVENLY_STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+    const EARTHLY_BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+    const NAYIN_TABLE = [
+      { name: "海中金", el: "金" }, { name: "海中金", el: "金" },
+      { name: "爐中火", el: "火" }, { name: "爐中火", el: "火" },
+      { name: "大林木", el: "木" }, { name: "大林木", el: "木" },
+      { name: "路旁土", el: "土" }, { name: "路旁土", el: "土" },
+      { name: "劍鋒金", el: "金" }, { name: "劍鋒金", el: "金" },
+      { name: "山頭火", el: "火" }, { name: "山頭火", el: "火" },
+      { name: "澗下水", el: "水" }, { name: "澗下水", el: "水" },
+      { name: "城頭土", el: "土" }, { name: "城頭土", el: "土" },
+      { name: "白蠟金", el: "金" }, { name: "白蠟金", el: "金" },
+      { name: "楊柳木", el: "木" }, { name: "楊柳木", el: "木" },
+      { name: "泉中水", el: "水" }, { name: "泉中水", el: "水" },
+      { name: "屋上土", el: "土" }, { name: "屋上土", el: "土" },
+      { name: "霹靂火", el: "火" }, { name: "霹靂火", el: "火" },
+      { name: "松柏木", el: "木" }, { name: "松柏木", el: "木" },
+      { name: "長流水", el: "水" }, { name: "長流水", el: "水" },
+      { name: "砂中金", el: "金" }, { name: "砂中金", el: "金" },
+      { name: "山下火", el: "火" }, { name: "山下火", el: "火" },
+      { name: "平地木", el: "木" }, { name: "平地木", el: "木" },
+      { name: "壁上土", el: "土" }, { name: "壁上土", el: "土" },
+      { name: "金箔金", el: "金" }, { name: "金箔金", el: "金" },
+      { name: "覆燈火", el: "火" }, { name: "覆燈火", el: "火" },
+      { name: "天河水", el: "水" }, { name: "天河水", el: "水" },
+      { name: "大驛土", el: "土" }, { name: "大驛土", el: "土" },
+      { name: "釵釧金", el: "金" }, { name: "釵釧金", el: "金" },
+      { name: "桑柘木", el: "木" }, { name: "桑柘木", el: "木" },
+      { name: "大溪水", el: "水" }, { name: "大溪水", el: "水" },
+      { name: "沙中土", el: "土" }, { name: "沙中土", el: "土" },
+      { name: "天上火", el: "火" }, { name: "天上火", el: "火" },
+      { name: "石榴木", el: "木" }, { name: "石榴木", el: "木" },
+      { name: "大海水", el: "水" }, { name: "大海水", el: "水" }
+    ];
+
+    // =========================================================================
+    // 4. 儲存鍵值與核心狀態（自動偵測系統當今民國年，2026 = 民國115年）
+    // =========================================================================
+    const STORAGE_KEY_RECORDS = "name_destiny_saved_records_v5";
+    const STORAGE_KEY_CUSTOM_STROKES = "kangxi_custom_strokes_v1";
+    const STORAGE_KEY_YUN_MEMORY = "name_destiny_yun_memory_v1";
+
+    const SYSTEM_CURRENT_ROC_YEAR = Math.max(1, new Date().getFullYear() - 1911);
+    let currentStrokes = [17, 15, 10];
+    let baseRocYear = SYSTEM_CURRENT_ROC_YEAR;
+    let isInputCollapsed = false;
+    let activeDrawerTab = "records";
+    let activeRecordId = null;
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function openConfirmModal({ title, desc, buttons }) {
+      const modal = document.getElementById("confirmModal");
+      const titleEl = document.getElementById("confirmModalTitle");
+      const descEl = document.getElementById("confirmModalDesc");
+      const actionsEl = document.getElementById("confirmModalActions");
+      if (!modal || !titleEl || !descEl || !actionsEl) return;
+
+      titleEl.textContent = title || "確認操作";
+      descEl.textContent = desc || "";
+      actionsEl.innerHTML = "";
+      actionsEl.className = "confirm-actions" + (buttons.length === 2 ? " row-2" : "");
+
+      buttons.forEach(cfg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "confirm-btn " + (cfg.variant ? `confirm-btn-${cfg.variant}` : "confirm-btn-cancel");
+        btn.textContent = cfg.label;
+        btn.onclick = () => {
+          closeConfirmModal();
+          if (typeof cfg.onClick === "function") {
+            cfg.onClick();
+          }
+        };
+        actionsEl.appendChild(btn);
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirmModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 5. 初始化直式三欄內的留空選填格：
+    //    - 每年度中欄「意念」第 1 格自動同步出生年「納音五行」，下方直排 2 格「⑤」留空選填
+    //    - 每年度右欄「作為」直排 2 格「⑤」留空選填（下方緊接 1 格 ④ 同步蘊格）
+    // =========================================================================
+    function createSlot5SelectHTML(elId, ariaLabel) {
+      return `
+        <select id="${elId}" class="v-slot5-select" onchange="handleSlot5Change(this)" aria-label="${ariaLabel}">
+          <option value="">⑤</option>
+          <option value="木">木</option>
+          <option value="火">火</option>
+          <option value="土">土</option>
+          <option value="金">金</option>
+          <option value="水">水</option>
+        </select>
+      `;
+    }
+
+    function initVerticalSlot5Boxes() {
+      const years = [
+        { key: "this", label: "今年" },
+        { key: "last", label: "去年" },
+        { key: "next", label: "明年" }
+      ];
+
+      years.forEach(yr => {
+        let ideaHtml = "";
+        for (let i = 2; i <= 3; i++) {
+          ideaHtml += createSlot5SelectHTML(`vslot5_${yr.key}_idea_${i}`, `${yr.label}意念第${i}格`);
+        }
+        const ideaContainerId = yr.key === "this" ? "vColIdeaThis" : yr.key === "last" ? "vColIdeaLast" : "vColIdeaNext";
+        document.getElementById(ideaContainerId).innerHTML = ideaHtml;
+
+        let actionHtml = "";
+        for (let j = 1; j <= 2; j++) {
+          actionHtml += createSlot5SelectHTML(`vslot5_${yr.key}_action_${j}`, `${yr.label}作為第${j}格`);
+        }
+        const actionContainerId = yr.key === "this" ? "vColActionThis" : yr.key === "last" ? "vColActionLast" : "vColActionNext";
+        document.getElementById(actionContainerId).innerHTML = actionHtml;
+      });
+    }
+
+    function handleSlot5Change(selectEl) {
+      const val = selectEl.value;
+      selectEl.className = "v-slot5-select";
+      if (val) {
+        selectEl.classList.add("has-el", `el-${val}`);
+      }
+    }
+
+    function getAllFifteenSlot5Values() {
+      const keys = ["this", "last", "next"];
+      const data = {};
+      keys.forEach(k => {
+        data[k] = {
+          idea: [2, 3].map(i => document.getElementById(`vslot5_${k}_idea_${i}`).value || ""),
+          action: [1, 2].map(j => document.getElementById(`vslot5_${k}_action_${j}`).value || "")
+        };
+      });
+      return data;
+    }
+
+    function setAllFifteenSlot5Values(savedData) {
+      const keys = ["this", "last", "next"];
+      const safe = savedData || {};
+      keys.forEach(k => {
+        const grp = safe[k] || { idea: [], action: [] };
+        [2, 3].forEach((i, idx) => {
+          const el = document.getElementById(`vslot5_${k}_idea_${i}`);
+          const savedVal = grp.idea ? (grp.idea.length === 3 ? grp.idea[i - 1] : grp.idea[idx]) : "";
+          el.value = savedVal || "";
+          handleSlot5Change(el);
+        });
+        [1, 2].forEach(j => {
+          const el = document.getElementById(`vslot5_${k}_action_${j}`);
+          el.value = (grp.action && grp.action[j - 1]) || "";
+          handleSlot5Change(el);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. 「姓名最後一字 -> 蘊」自動學習與帶出邏輯
+    // =========================================================================
+    function getYunMemoryMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_YUN_MEMORY);
+        if (!raw) {
+          const seed = { "恆": "火／土" };
+          localStorage.setItem(STORAGE_KEY_YUN_MEMORY, JSON.stringify(seed));
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return { "恆": "火／土" };
+      }
+    }
+
+    function saveYunMemoryForChar(lastChar, yunValue) {
+      const ch = (lastChar || "").trim();
+      const val = (yunValue || "").trim();
+      if (!ch || !val) return;
+      try {
+        const map = getYunMemoryMap();
+        map[ch] = val;
+        localStorage.setItem(STORAGE_KEY_YUN_MEMORY, JSON.stringify(map));
+        updateYunMemoryCountBadge();
+        scheduleCloudSync(false);
+      } catch (e) {
+        console.error("無法寫入蘊格學習記憶", e);
+      }
+    }
+
+    function requestDeleteYunMemory(char) {
+      const map = getYunMemoryMap();
+      const yunVal = map[char] || "—";
+      openConfirmModal({
+        title: "確認刪除尾字「蘊」記憶？",
+        desc: `確定要刪除尾字「${char}」對應的蘊格記憶（${yunVal}）嗎？刪除後將不再自動帶入此尾字的蘊格。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定刪除",
+            variant: "danger",
+            onClick: () => deleteYunMemoryEntry(char)
+          }
+        ]
+      });
+    }
+
+    function deleteYunMemoryEntry(char) {
+      const map = getYunMemoryMap();
+      delete map[char];
+      localStorage.setItem(STORAGE_KEY_YUN_MEMORY, JSON.stringify(map));
+      updateYunMemoryCountBadge();
+      renderDrawerContent();
+      recallYunFromLastChar(false);
+      scheduleCloudSync(false);
+      showToast(`已刪除尾字「${char}」的蘊格記憶`);
+    }
+
+    function updateYunMemoryCountBadge() {
+      const count = Object.keys(getYunMemoryMap()).length;
+      document.getElementById("yunMemoryCountBtn").textContent = `蘊記憶(${count})`;
+    }
+
+    function getLastNameChar() {
+      const c3 = document.getElementById("char3").value.trim();
+      if (c3) return c3;
+      const c2 = document.getElementById("char2").value.trim();
+      if (c2) return c2;
+      return "";
+    }
+
+    function recallYunFromLastChar(shouldNotify = true) {
+      const lastChar = getLastNameChar();
+      const statusEl = document.getElementById("yunMemoryStatus");
+      const boardTag = document.getElementById("boardYunLearnedTag");
+
+      if (!lastChar) {
+        statusEl.textContent = "💡 輸入姓名尾字與「蘊」後將自動學習記憶";
+        boardTag.classList.add("hidden");
+        return;
+      }
+
+      const map = getYunMemoryMap();
+      if (Object.prototype.hasOwnProperty.call(map, lastChar) && map[lastChar]) {
+        const learnedYun = map[lastChar];
+        document.getElementById("yunTextInput").value = learnedYun;
+        statusEl.textContent = `✨ 已依尾字「${lastChar}」自動帶出蘊格（${learnedYun}）`;
+        boardTag.classList.remove("hidden");
+        if (shouldNotify) {
+          showToast(`已依尾字「${lastChar}」自動帶出蘊格：${learnedYun}`);
+        }
+      } else {
+        statusEl.textContent = `📝 尾字「${lastChar}」尚未有蘊格紀錄，輸入後自動記憶`;
+        boardTag.classList.add("hidden");
+      }
+    }
+
+    function handleYunInput() {
+      const lastChar = getLastNameChar();
+      const yunVal = document.getElementById("yunTextInput").value.trim();
+      const statusEl = document.getElementById("yunMemoryStatus");
+      const boardTag = document.getElementById("boardYunLearnedTag");
+
+      if (lastChar && yunVal) {
+        saveYunMemoryForChar(lastChar, yunVal);
+        statusEl.textContent = `✅ 已自動記憶：尾字「${lastChar}」➔「${yunVal}」`;
+        boardTag.classList.remove("hidden");
+      } else if (!lastChar) {
+        statusEl.textContent = "💡 請輸入姓名，系統將自動記憶尾字對應的蘊格";
+        boardTag.classList.add("hidden");
+      } else {
+        statusEl.textContent = `📝 請輸入尾字「${lastChar}」對應的蘊格內容`;
+        boardTag.classList.add("hidden");
+      }
+      recalculateChart();
+    }
+
+    function applyQuickYun(val) {
+      document.getElementById("yunTextInput").value = val;
+      handleYunInput();
+    }
+
+    // =========================================================================
+    // 7. 《康熙字典》筆畫查詢與微調自動記憶
+    // =========================================================================
+    function getCustomStrokesMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_STROKES) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomStroke(char, count) {
+      if (!char) return;
+      try {
+        const map = getCustomStrokesMap();
+        map[char] = count;
+        localStorage.setItem(STORAGE_KEY_CUSTOM_STROKES, JSON.stringify(map));
+        updateResetMemoryButtonVisibility();
+        scheduleCloudSync(false);
+      } catch (e) {
+        console.error("無法寫入記憶筆畫", e);
+      }
+    }
+
+    function updateResetMemoryButtonVisibility() {
+      const map = getCustomStrokesMap();
+      const btn = document.getElementById("resetMemoryBtn");
+      btn.style.display = Object.keys(map).length > 0 ? "inline-block" : "none";
+    }
+
+    function requestResetAllCustomMemory() {
+      const count = Object.keys(getCustomStrokesMap()).length;
+      if (count === 0) return;
+      openConfirmModal({
+        title: "確認重置所有自訂筆畫記憶？",
+        desc: `確定要清除全部 ${count} 筆自訂筆畫記憶，並恢復為《康熙字典》預設值嗎？此操作無法復原。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定重置",
+            variant: "danger",
+            onClick: () => resetAllCustomMemory()
+          }
+        ]
+      });
+    }
+
+    function resetAllCustomMemory() {
+      localStorage.removeItem(STORAGE_KEY_CUSTOM_STROKES);
+      updateResetMemoryButtonVisibility();
+      handleNameInput();
+      scheduleCloudSync(false);
+      showToast("已清除所有自訂筆畫記憶，恢復康熙字典預設值");
+    }
+
+    function resolveCharStroke(char) {
+      if (!char) return { count: 0, source: "empty" };
+      const customMap = getCustomStrokesMap();
+      if (Object.prototype.hasOwnProperty.call(customMap, char)) {
+        return { count: customMap[char], source: "memory" };
+      }
+      if (Object.prototype.hasOwnProperty.call(KANGXI_BASE_DICT, char)) {
+        return { count: KANGXI_BASE_DICT[char], source: "kangxi" };
+      }
+      return { count: 10, source: "manual" };
+    }
+
+    function renderStrokeBadge(index, char, source) {
+      const charEl = document.getElementById(`strokeCharLabel${index}`);
+      const badgeEl = document.getElementById(`strokeBadge${index}`);
+      charEl.textContent = char || "—";
+
+      badgeEl.className = "badge-src";
+      if (source === "memory") {
+        badgeEl.textContent = "已記憶";
+        badgeEl.classList.add("src-memory");
+      } else if (source === "kangxi") {
+        badgeEl.textContent = "康熙";
+        badgeEl.classList.add("src-kangxi");
+      } else if (source === "manual") {
+        badgeEl.textContent = "手動";
+        badgeEl.classList.add("src-manual");
+      } else {
+        badgeEl.textContent = "無字";
+        badgeEl.classList.add("src-empty");
+      }
+    }
+
+    let prevLastChar = "恆";
+    function handleNameInput() {
+      for (let i = 1; i <= 3; i++) {
+        const ch = document.getElementById(`char${i}`).value.trim();
+        const resolved = resolveCharStroke(ch);
+        currentStrokes[i - 1] = resolved.count;
+        document.getElementById(`strokeVal${i}`).textContent = resolved.count;
+        renderStrokeBadge(i, ch, resolved.source);
+      }
+
+      const currentLastChar = getLastNameChar();
+      if (currentLastChar !== prevLastChar) {
+        prevLastChar = currentLastChar;
+        recallYunFromLastChar(true);
+      }
+
+      recalculateChart();
+    }
+
+    function adjustStroke(index, delta) {
+      const idx = index - 1;
+      const newVal = Math.max(0, currentStrokes[idx] + delta);
+      currentStrokes[idx] = newVal;
+      document.getElementById(`strokeVal${index}`).textContent = newVal;
+
+      const ch = document.getElementById(`char${index}`).value.trim();
+      if (ch) {
+        saveCustomStroke(ch, newVal);
+        renderStrokeBadge(index, ch, "memory");
+      }
+      recalculateChart();
+    }
+
+
+    function lookupKangxiOnline() {
+      const c1 = document.getElementById("char1").value.trim();
+      const c2 = document.getElementById("char2").value.trim();
+      const c3 = document.getElementById("char3").value.trim();
+      const target = c3 || c2 || c1 || "毓";
+      const url = "https://www.kangxizidian.com/search/index.php?stype=Word&sword=" + encodeURIComponent(target) + "&detail=n";
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+
+    // =========================================================================
+    // 7.5 全本《康熙字典》47,035 字庫引擎（IndexedDB 本機永久快取 + 一鍵同步 + 匯出獨立全本 HTML）
+    // =========================================================================
+    const KANGXI_RADICAL_STROKES = [
+      0,
+      1,1,1,1,1,1,
+      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
+      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
+      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
+      5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
+      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      8,8,8,8,8,8,8,8,8,
+      9,9,9,9,9,9,9,9,9,9,9,
+      10,10,10,10,10,10,10,10,
+      11,11,11,11,11,11,
+      12,12,12,12,
+      13,13,13,13,
+      14,14,
+      15,
+      16,16,
+      17
+    ];
+
+    let full47035GroupsCache = KANGXI_GROUPS;
+
+    function openKangxiIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("KangxiFullDictDB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("dictStore")) {
+            db.createObjectStore("dictStore");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadCached47035FromIDB() {
+      try {
+        const db = await openKangxiIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("dictStore", "readonly");
+          const getReq = tx.objectStore("dictStore").get("full_47035_groups");
+          getReq.onsuccess = () => resolve(getReq.result || null);
+          getReq.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function save47035ToIDB(groupsObj) {
+      try {
+        const db = await openKangxiIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("dictStore", "readwrite");
+          tx.objectStore("dictStore").put(groupsObj, "full_47035_groups");
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn("IndexedDB 寫入失敗", e);
+      }
+    }
+
+    function applyFullGroupsToRuntime(groupsObj) {
+      full47035GroupsCache = groupsObj;
+      let total = 0;
+      const merged = Object.assign({}, KANGXI_BASE_DICT);
+      Object.entries(groupsObj).forEach(([st, chars]) => {
+        const num = parseInt(st, 10);
+        for (const ch of chars) {
+          merged[ch] = num;
+          total++;
+        }
+      });
+      KANGXI_BASE_DICT = merged;
+      const titleEl = document.getElementById("dictStatusTitle");
+      if (titleEl) {
+        titleEl.textContent = `📖 康熙字典全本（已載入 ${total.toLocaleString()} 字）`;
+      }
+      const upBtn = document.getElementById("upgradeFullBtn");
+      if (upBtn) {
+        upBtn.textContent = "✅ 已同步最新全本";
+      }
+      const expBtn = document.getElementById("exportStandaloneBtn");
+      if (expBtn) {
+        expBtn.style.display = "inline-block";
+      }
+      handleNameInput();
+    }
+
+    async function upgradeFullKangxi47035() {
+      const btn = document.getElementById("upgradeFullBtn");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在連線解析最新 Unihan 全本...";
+      showToast("正在連線 Unicode 官方鏡像庫解析《康熙字典》全本字庫（相容 Unicode 18.0.0）...");
+
+      const irgMirrorUrls = [
+        "https://cdn.jsdelivr.net/gh/nicboul/unihan@master/Unihan_IRGSources.txt",
+        "https://raw.githubusercontent.com/nicboul/unihan/master/Unihan_IRGSources.txt",
+        "https://cdn.jsdelivr.net/npm/unihan-data@latest/Unihan_IRGSources.txt"
+      ];
+      const idxMirrorUrls = [
+        "https://cdn.jsdelivr.net/gh/nicboul/unihan@master/Unihan_DictionaryIndices.txt",
+        "https://raw.githubusercontent.com/nicboul/unihan/master/Unihan_DictionaryIndices.txt",
+        "https://cdn.jsdelivr.net/npm/unihan-data@latest/Unihan_DictionaryIndices.txt"
+      ];
+
+      async function fetchFirstAvailable(urls, keyword) {
+        for (const url of urls) {
+          try {
+            const resp = await fetch(url);
+            if (resp.ok) {
+              const txt = await resp.text();
+              if (!keyword || txt.includes(keyword)) return txt;
+            }
+          } catch (err) {}
+        }
+        return "";
+      }
+
+      const [irgText, idxText] = await Promise.all([
+        fetchFirstAvailable(irgMirrorUrls, "kRS"),
+        fetchFirstAvailable(idxMirrorUrls, "kKangXi")
+      ]);
+
+      if (!irgText) {
+        btn.disabled = false;
+        btn.textContent = origText;
+        showToast("目前處於無網路離線環境，已直接啟用內建 68,874 字《康熙字典》全本！");
+        return;
+      }
+
+      const groups = {};
+      let count = 0;
+
+      if (irgText.includes("kRSKangXi")) {
+        // 舊版 Unihan (<= 17.0) 直接讀取 kRSKangXi
+        const lines = irgText.split(/\r?\n/);
+        const regex = /^U\+([0-9A-Fa-f]+)\s+kRSKangXi\s+(\d+)\.'?(-?\d+)/;
+        for (let i = 0; i < lines.length; i++) {
+          const m = regex.exec(lines[i]);
+          if (!m) continue;
+          const cp = parseInt(m[1], 16);
+          if (cp > 0x2FA1F) continue;
+          const radIdx = parseInt(m[2], 10);
+          const extra = parseInt(m[3], 10);
+          const radSt = KANGXI_RADICAL_STROKES[radIdx] || 0;
+          const totalSt = Math.max(1, radSt + extra);
+          const ch = String.fromCodePoint(cp);
+          if (!groups[totalSt]) groups[totalSt] = "";
+          groups[totalSt] += ch;
+          count++;
+        }
+      } else {
+        // Unicode 18.0.0+ 雙表聯動：由 Unihan_DictionaryIndices 篩選 kKangXi 收錄字，再依 kRSUnicode 計算康熙筆畫
+        const kangxiSet = new Set();
+        if (idxText) {
+          const idxLines = idxText.split(/\r?\n/);
+          const idxRegex = /^U\+([0-9A-Fa-f]+)\s+kKangXi\s+/;
+          for (let i = 0; i < idxLines.length; i++) {
+            const m = idxRegex.exec(idxLines[i]);
+            if (m) kangxiSet.add(parseInt(m[1], 16));
+          }
+        }
+        const irgLines = irgText.split(/\r?\n/);
+        const rsRegex = /^U\+([0-9A-Fa-f]+)\s+kRSUnicode\s+(\d+)\.'?(-?\d+)/;
+        for (let i = 0; i < irgLines.length; i++) {
+          const m = rsRegex.exec(irgLines[i]);
+          if (!m) continue;
+          const cp = parseInt(m[1], 16);
+          if (cp > 0x2FA1F) continue;
+          if (kangxiSet.size > 0 && !kangxiSet.has(cp)) continue;
+          const radIdx = parseInt(m[2], 10);
+          const extra = parseInt(m[3], 10);
+          const radSt = KANGXI_RADICAL_STROKES[radIdx] || 0;
+          const totalSt = Math.max(1, radSt + extra);
+          const ch = String.fromCodePoint(cp);
+          if (!groups[totalSt]) groups[totalSt] = "";
+          groups[totalSt] += ch;
+          count++;
+        }
+      }
+
+      if (count > 0) {
+        await save47035ToIDB(groups);
+        applyFullGroupsToRuntime(groups);
+        showToast(`🎉 已成功同步最新 Unihan《康熙字典》共 ${count.toLocaleString()} 字並永久儲存於本機！`);
+      } else {
+        showToast("解析未取得新資料，繼續使用內建 68,874 字全本字庫");
+      }
+      btn.disabled = false;
+    }
+
+    function exportFullOfflineHtml() {
+      if (!full47035GroupsCache) {
+        showToast("請先點擊「🔄 線上同步更新字庫」完成載入後再匯出");
+        return;
+      }
+      const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const groupLines = ["const KANGXI_GROUPS = {"];
+      Object.keys(full47035GroupsCache).sort((a, b) => Number(a) - Number(b)).forEach(st => {
+        groupLines.push(`      ${st}: ${JSON.stringify(full47035GroupsCache[st])},`);
+      });
+      groupLines.push("    };");
+      const replacement = groupLines.join("\n");
+      const updated = docHtml.replace(/const KANGXI_GROUPS = \{[\s\S]*?\n    \};/, replacement);
+
+      const blob = new Blob([updated], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "姓名歲運排盤-47035全本離線版.html";
+      a.click();
+      showToast("已匯出包含 47,035 字全本的獨立離線 HTML 檔案！");
+    }
+
+    // =========================================================================
+    // 8. 五行、干支納音、現行大運高亮與排盤總算
+    // =========================================================================
+    const AGE_FORTUNE_SEGMENTS = [
+      { start: 0,  end: 7,   key: "tian", label: "天格", slotId: "palaceSlotTian", rangeText: "00-07",  rangeId: "range_tian_00_07" },
+      { start: 8,  end: 12,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "08-12",  rangeId: "range_ren_08_12" },
+      { start: 13, end: 18,  key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "13-18",  rangeId: "range_di_13_18" },
+      { start: 19, end: 31,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "19-31",  rangeId: "range_ren_19_31" },
+      { start: 32, end: 41,  key: "wai",  label: "外格", slotId: "palaceSlotWai",  rangeText: "32-41",  rangeId: "range_wai_32_41" },
+      { start: 42, end: 53,  key: "zong", label: "總格", slotId: "palaceSlotZong", rangeText: "42-53",  rangeId: "range_zong_42_53" },
+      { start: 54, end: 60,  key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "54-60",  rangeId: "range_di_54_60" },
+      { start: 61, end: 70,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "61-70",  rangeId: "range_ren_61_70" },
+      { start: 71, end: 80,  key: "wai",  label: "外格", slotId: "palaceSlotWai",  rangeText: "71-80",  rangeId: "range_wai_71_80" },
+      { start: 81, end: 90,  key: "zong", label: "總格", slotId: "palaceSlotZong", rangeText: "81-90",  rangeId: "range_zong_81_90" },
+      { start: 91, end: 100, key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "91-100", rangeId: "range_di_91_100" }
+    ];
+
+    function updateActiveFortuneHighlight(age, palaceInfoMap) {
+      const safeAge = Math.max(0, parseInt(age, 10) || 0);
+
+      // 清除所有宮位與歲數區間的高亮狀態
+      ["palaceSlotTian", "palaceSlotRen", "palaceSlotDi", "palaceSlotWai", "palaceSlotZong"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active-fortune");
+      });
+      AGE_FORTUNE_SEGMENTS.forEach(seg => {
+        const tokenEl = document.getElementById(seg.rangeId);
+        if (tokenEl) tokenEl.classList.remove("active-range");
+      });
+
+      let segIdx = AGE_FORTUNE_SEGMENTS.findIndex(seg => safeAge >= seg.start && safeAge <= seg.end);
+      const isOver100 = segIdx === -1 && safeAge > 100;
+      if (isOver100) {
+        segIdx = AGE_FORTUNE_SEGMENTS.length - 1;
+      }
+      if (segIdx === -1) segIdx = 0;
+
+      const currentSeg = AGE_FORTUNE_SEGMENTS[segIdx];
+      const nextSeg = segIdx + 1 < AGE_FORTUNE_SEGMENTS.length ? AGE_FORTUNE_SEGMENTS[segIdx + 1] : null;
+
+      // 高亮現行宮位與所屬歲數區間
+      const activeSlotEl = document.getElementById(currentSeg.slotId);
+      if (activeSlotEl) activeSlotEl.classList.add("active-fortune");
+
+      const activeRangeEl = document.getElementById(currentSeg.rangeId);
+      if (activeRangeEl) activeRangeEl.classList.add("active-range");
+
+      // 更新頂端現行大運與轉運倒數橫幅
+      const info = palaceInfoMap[currentSeg.key] || { el: "", num: 0 };
+      const mainTextEl = document.getElementById("activeFortuneMainText");
+      const nextTextEl = document.getElementById("activeFortuneNextText");
+
+      if (mainTextEl) {
+        const rangeLabel = isOver100 ? "91歲以上" : `${currentSeg.rangeText}歲`;
+        mainTextEl.textContent = `${currentSeg.label}・${info.el} (${info.num})｜${rangeLabel}`;
+      }
+
+      if (nextTextEl) {
+        nextTextEl.classList.remove("soon");
+        if (nextSeg) {
+          const yearsLeft = nextSeg.start - safeAge;
+          if (yearsLeft <= 1) {
+            nextTextEl.textContent = `🔔 明年轉入「${nextSeg.label}」（${nextSeg.start}歲）`;
+            nextTextEl.classList.add("soon");
+          } else {
+            nextTextEl.textContent = `距下運「${nextSeg.label}」尚餘 ${yearsLeft} 年（${nextSeg.start}歲）`;
+          }
+        } else {
+          nextTextEl.textContent = "已入晚年長壽運（91歲以上）";
+        }
+      }
+    }
+
+    function getElementFromNumber(num) {
+      const digit = Math.abs(parseInt(num, 10) || 0) % 10;
+      if (digit === 1 || digit === 2) return "木";
+      if (digit === 3 || digit === 4) return "火";
+      if (digit === 5 || digit === 6) return "土";
+      if (digit === 7 || digit === 8) return "金";
+      return "水";
+    }
+
+    function getGanzhiAndNayin(rocYear) {
+      const adYear = (parseInt(rocYear, 10) || 67) + 1911;
+      let idx = (adYear - 1984) % 60;
+      if (idx < 0) idx += 60;
+      const stem = HEAVENLY_STEMS[idx % 10];
+      const branch = EARTHLY_BRANCHES[idx % 12];
+      const nayin = NAYIN_TABLE[idx];
+      return {
+        ganzhi: stem + branch,
+        nayinName: nayin.name,
+        nayinEl: nayin.el
+      };
+    }
+
+    function changeBaseYear() {
+      const cur = SYSTEM_CURRENT_ROC_YEAR;
+      baseRocYear = baseRocYear === cur ? cur + 1 : baseRocYear === cur + 1 ? cur - 1 : cur;
+      document.getElementById("baseYearText").textContent = baseRocYear;
+      recalculateChart();
+      const flowNy = getGanzhiAndNayin(baseRocYear);
+      showToast(`基準年已切換為民國 ${baseRocYear} 年（${flowNy.ganzhi}・${flowNy.nayinName}）`);
+    }
+
+    function recalculateChart() {
+      const c1 = document.getElementById("char1").value.trim();
+      const c2 = document.getElementById("char2").value.trim();
+      const c3 = document.getElementById("char3").value.trim();
+
+      const s1 = currentStrokes[0];
+      const s2 = currentStrokes[1];
+      const s3 = currentStrokes[2];
+
+      document.getElementById("baseYearText").textContent = baseRocYear;
+
+      // 中欄姓名直排
+      document.getElementById("boardChar1").textContent = c1 || "　";
+      document.getElementById("boardChar2").textContent = c2 || "　";
+      document.getElementById("boardChar3").textContent = c3 || "　";
+      document.getElementById("boardCharStroke1").textContent = `${s1}畫`;
+      document.getElementById("boardCharStroke2").textContent = `${s2}畫`;
+      document.getElementById("boardCharStroke3").textContent = `${s3}畫`;
+
+      // 出生民國年與虛歲
+      const rocYear = parseInt(document.getElementById("rocYearInput").value, 10) || 67;
+      document.getElementById("boardBirthText").textContent = `民國 ${rocYear} 年生`;
+
+      const nominalAge = Math.max(0, baseRocYear - rocYear);
+      const ageEl = getElementFromNumber(nominalAge);
+      const agePill = document.getElementById("boardAgePill");
+      agePill.textContent = `${nominalAge}歲・${ageEl}`;
+      agePill.className = `age-pill el-${ageEl}`;
+
+      // 納音（出生年）
+      const ny = getGanzhiAndNayin(rocYear);
+      document.getElementById("boardGanzhi").textContent = ny.ganzhi;
+      document.getElementById("boardNayinEl").textContent = ny.nayinEl;
+      document.getElementById("boardNayinName").textContent = ny.nayinName;
+      document.getElementById("boardNayinBox").className = `el-box el-box-col el-${ny.nayinEl}`;
+
+      // 同步更新今年 / 去年 / 明年「意念」第一格為出生年納音五行
+      ["This", "Last", "Next"].forEach(period => {
+        document.getElementById(`slotIdea1${period}El`).textContent = ny.nayinEl;
+        document.getElementById(`slotIdea1${period}`).className = `v-slot-nayin-sync el-${ny.nayinEl}`;
+      });
+
+      // 流年（依今年/基準年納音五行自動帶出）
+      const flowNy = getGanzhiAndNayin(baseRocYear);
+      document.getElementById("autoFlowDisplay").textContent = `${baseRocYear}${flowNy.ganzhi}・${flowNy.nayinEl}`;
+      document.getElementById("boardFlowEl").textContent = flowNy.nayinEl;
+      document.getElementById("boardFlowNayin").textContent = `${flowNy.ganzhi}・${flowNy.nayinName}`;
+      document.getElementById("boardFlowBox").className = `el-box el-box-col el-${flowNy.nayinEl}`;
+
+      // 今年 / 去年 / 明年 民國年與納音五行自動帶出
+      const lastRocYear = baseRocYear - 1;
+      const nextRocYear = baseRocYear + 1;
+      const lastNy = getGanzhiAndNayin(lastRocYear);
+      const nextNy = getGanzhiAndNayin(nextRocYear);
+
+      document.getElementById("thisYearRoc").textContent = `${baseRocYear}年`;
+      document.getElementById("thisYearEl").textContent = flowNy.nayinEl;
+      document.getElementById("thisYearBox").className = `v-year-inline-pill el-${flowNy.nayinEl}`;
+
+      document.getElementById("lastYearRoc").textContent = `${lastRocYear}年`;
+      document.getElementById("lastYearEl").textContent = lastNy.nayinEl;
+      document.getElementById("lastYearBox").className = `v-year-inline-pill el-${lastNy.nayinEl}`;
+
+      document.getElementById("nextYearRoc").textContent = `${nextRocYear}年`;
+      document.getElementById("nextYearEl").textContent = nextNy.nayinEl;
+      document.getElementById("nextYearBox").className = `v-year-inline-pill el-${nextNy.nayinEl}`;
+
+      // 蘊（並同步至右側三個 ④ 格）
+      const yunText = document.getElementById("yunTextInput").value.trim() || "—";
+      document.getElementById("boardYunText").textContent = yunText;
+      document.getElementById("slot4ThisYun").textContent = yunText;
+      document.getElementById("slot4LastYun").textContent = yunText;
+      document.getElementById("slot4NextYun").textContent = yunText;
+
+      // 五格計算
+      const tianNum = s1 + 1;
+      const tianEl = getElementFromNumber(tianNum);
+      document.getElementById("boardTianEl").textContent = tianEl;
+      document.getElementById("boardTianNum").textContent = `(${tianNum})`;
+      document.getElementById("boardTianBox").className = `el-box el-${tianEl}`;
+
+      const renNum = s1 + s2;
+      const renEl = getElementFromNumber(renNum);
+      document.getElementById("boardRenEl").textContent = renEl;
+      document.getElementById("boardRenNum").textContent = `(${renNum})`;
+      document.getElementById("boardRenBox").className = `el-box el-${renEl}`;
+
+      const diNum = c3 ? (s2 + s3) : (s2 + 1);
+      const diEl = getElementFromNumber(diNum);
+      document.getElementById("boardDiEl").textContent = diEl;
+      document.getElementById("boardDiNum").textContent = `(${diNum})`;
+      document.getElementById("boardDiBox").className = `el-box el-${diEl}`;
+
+      const waiNum = c3 ? (s3 + 1) : 2;
+      const waiEl = getElementFromNumber(waiNum);
+      document.getElementById("boardWaiEl").textContent = waiEl;
+      document.getElementById("boardWaiNum").textContent = `(${waiNum})`;
+      document.getElementById("boardWaiBox").className = `el-box el-${waiEl}`;
+
+      const zongNum = s1 + s2 + s3;
+      const zongEl = getElementFromNumber(zongNum);
+      document.getElementById("boardZongEl").textContent = zongEl;
+      document.getElementById("boardZongNum").textContent = `(${zongNum})`;
+      document.getElementById("boardZongBox").className = `zong-pill el-${zongEl}`;
+
+      // 依目前年齡自動高亮現行大運宮位與轉運倒數提示
+      updateActiveFortuneHighlight(nominalAge, {
+        tian: { el: tianEl, num: tianNum },
+        ren:  { el: renEl,  num: renNum },
+        di:   { el: diEl,   num: diNum },
+        wai:  { el: waiEl,  num: waiNum },
+        zong: { el: zongEl, num: zongNum }
+      });
+
+      document.getElementById("formulaSummaryText").textContent =
+        `算式核對：姓${s1}＋名①${s2}＋名②${s3}＝總${zongNum}`;
+    }
+
+    function clearInputs() {
+      document.getElementById("char1").value = "";
+      document.getElementById("char2").value = "";
+      document.getElementById("char3").value = "";
+      document.getElementById("yunTextInput").value = "";
+      setAllFifteenSlot5Values({});
+      prevLastChar = "";
+      activeRecordId = null;
+      updateEditingRecordUI();
+      handleNameInput();
+      recallYunFromLastChar(false);
+      showToast("已清空姓名、蘊格與所有留空選填格");
+    }
+
+    function toggleInputPanel() {
+      const panel = document.getElementById("inputPanel");
+      const btn = document.getElementById("toggleInputBtn");
+      isInputCollapsed = !isInputCollapsed;
+      if (isInputCollapsed) {
+        panel.classList.add("hidden");
+        btn.textContent = "展開";
+      } else {
+        panel.classList.remove("hidden");
+        btn.textContent = "收合";
+      }
+    }
+
+    // =========================================================================
+    // 9. 命例儲存與「尾字蘊記憶庫」抽屜管理
+    // =========================================================================
+    function getSavedRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateRecordCountBadge() {
+      const list = getSavedRecords();
+      document.getElementById("recordCountBtn").textContent = `命例(${list.length})`;
+    }
+
+    function updateEditingRecordUI() {
+      const barEl = document.getElementById("editingRecordBar");
+      const textEl = document.getElementById("editingRecordText");
+      const saveBtn = document.getElementById("saveRecordBtn");
+      const saveAsNewBtn = document.getElementById("saveAsNewBtn");
+      if (!barEl || !saveBtn || !saveAsNewBtn) return;
+
+      const list = getSavedRecords();
+      const target = activeRecordId !== null ? list.find(item => item.id === activeRecordId) : null;
+
+      if (target) {
+        const name = `${target.c1 || ""}${target.c2 || ""}${target.c3 || ""}`;
+        textEl.textContent = `✏️ 編輯中：${name}（民國 ${target.rocYear} 年生）`;
+        barEl.classList.remove("hidden");
+        saveAsNewBtn.style.display = "inline-block";
+        saveBtn.textContent = "💾 覆寫更新";
+      } else {
+        activeRecordId = null;
+        barEl.classList.add("hidden");
+        saveAsNewBtn.style.display = "none";
+        saveBtn.textContent = "+ 儲存命例";
+      }
+    }
+
+    function detachActiveRecord() {
+      activeRecordId = null;
+      updateEditingRecordUI();
+      showToast("已退出編輯模式，下次將另存為新命例");
+    }
+
+    function collectCurrentRecordFields() {
+      const c1 = document.getElementById("char1").value.trim();
+      const c2 = document.getElementById("char2").value.trim();
+      const c3 = document.getElementById("char3").value.trim();
+      const fullName = `${c1}${c2}${c3}`;
+      if (!fullName) {
+        showToast("請先輸入姓名再儲存命例");
+        return null;
+      }
+      return {
+        c1, c2, c3, fullName,
+        strokes: [...currentStrokes],
+        rocYear: document.getElementById("rocYearInput").value,
+        yunText: document.getElementById("yunTextInput").value.trim(),
+        vSlot5Values: getAllFifteenSlot5Values()
+      };
+    }
+
+    function syncYunMemoryOnSave(yunText) {
+      const lastChar = getLastNameChar();
+      if (lastChar && yunText) {
+        saveYunMemoryForChar(lastChar, yunText);
+      }
+    }
+
+    function executeSaveAsNewRecord(fields) {
+      syncYunMemoryOnSave(fields.yunText);
+      const record = {
+        id: Date.now(),
+        c1: fields.c1,
+        c2: fields.c2,
+        c3: fields.c3,
+        strokes: fields.strokes,
+        rocYear: fields.rocYear,
+        yunText: fields.yunText,
+        vSlot5Values: fields.vSlot5Values,
+        createdAt: new Date().toLocaleDateString("zh-TW")
+      };
+
+      const list = getSavedRecords();
+      list.unshift(record);
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      activeRecordId = record.id;
+      updateRecordCountBadge();
+      updateEditingRecordUI();
+      showToast(`已儲存新命例「${fields.fullName}」並同步記憶蘊格`);
+    }
+
+    function executeOverwriteRecord(targetId, fields) {
+      const list = getSavedRecords();
+      const idx = list.findIndex(item => item.id === targetId);
+      if (idx === -1) {
+        executeSaveAsNewRecord(fields);
+        return;
+      }
+
+      syncYunMemoryOnSave(fields.yunText);
+      const orig = list[idx];
+      list[idx] = {
+        ...orig,
+        c1: fields.c1,
+        c2: fields.c2,
+        c3: fields.c3,
+        strokes: fields.strokes,
+        rocYear: fields.rocYear,
+        yunText: fields.yunText,
+        vSlot5Values: fields.vSlot5Values,
+        updatedAt: new Date().toLocaleDateString("zh-TW")
+      };
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      activeRecordId = targetId;
+      updateRecordCountBadge();
+      updateEditingRecordUI();
+      showToast(`已覆寫更新「${fields.fullName}」命例`);
+    }
+
+    function handleSaveButtonClick() {
+      if (activeRecordId !== null) {
+        overwriteActiveRecord();
+      } else {
+        saveCurrentRecord();
+      }
+    }
+
+    function overwriteActiveRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+
+      const list = getSavedRecords();
+      const orig = list.find(item => item.id === activeRecordId);
+      if (!orig) {
+        executeSaveAsNewRecord(fields);
+        return;
+      }
+
+      const origName = `${orig.c1 || ""}${orig.c2 || ""}${orig.c3 || ""}`;
+      if (origName !== fields.fullName) {
+        openConfirmModal({
+          title: "姓名已變更，請選擇儲存方式",
+          desc: `目前編輯的原命例為「${origName}（民國 ${orig.rocYear} 年生）」，但輸入欄姓名已改為「${fields.fullName}」。要直接覆寫原命例，還是另存為新命例？`,
+          buttons: [
+            {
+              label: "💾 覆寫原命例",
+              variant: "primary",
+              onClick: () => executeOverwriteRecord(orig.id, fields)
+            },
+            {
+              label: "+ 另存為新命例",
+              variant: "secondary",
+              onClick: () => executeSaveAsNewRecord(fields)
+            },
+            { label: "取消", variant: "cancel" }
+          ]
+        });
+        return;
+      }
+
+      executeOverwriteRecord(orig.id, fields);
+    }
+
+    function saveAsNewRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+      executeSaveAsNewRecord(fields);
+    }
+
+    function saveCurrentRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+
+      // 檢查命例庫是否已存在同姓名＋同出生民國年的紀錄，避免重複建立
+      const list = getSavedRecords();
+      const duplicate = list.find(item =>
+        `${item.c1 || ""}${item.c2 || ""}${item.c3 || ""}` === fields.fullName &&
+        String(item.rocYear) === String(fields.rocYear)
+      );
+
+      if (duplicate) {
+        openConfirmModal({
+          title: "已存在相同命例",
+          desc: `命例庫中已有「${fields.fullName}（民國 ${fields.rocYear} 年生）」。請問要覆寫更新原本紀錄，還是另存一筆新命例？`,
+          buttons: [
+            {
+              label: "💾 覆寫原命例",
+              variant: "primary",
+              onClick: () => executeOverwriteRecord(duplicate.id, fields)
+            },
+            {
+              label: "+ 另存新命例",
+              variant: "secondary",
+              onClick: () => executeSaveAsNewRecord(fields)
+            },
+            { label: "取消", variant: "cancel" }
+          ]
+        });
+        return;
+      }
+
+      executeSaveAsNewRecord(fields);
+    }
+
+    function loadRecord(id) {
+      const list = getSavedRecords();
+      const target = list.find(item => item.id === id);
+      if (!target) return;
+
+      document.getElementById("char1").value = target.c1;
+      document.getElementById("char2").value = target.c2;
+      document.getElementById("char3").value = target.c3;
+      document.getElementById("rocYearInput").value = target.rocYear;
+      document.getElementById("yunTextInput").value = target.yunText || "";
+
+      setAllFifteenSlot5Values(target.vSlot5Values);
+
+      prevLastChar = getLastNameChar();
+
+      currentStrokes = [...target.strokes];
+      for (let i = 1; i <= 3; i++) {
+        const ch = target[`c${i}`];
+        document.getElementById(`strokeVal${i}`).textContent = currentStrokes[i - 1];
+        const resolved = resolveCharStroke(ch);
+        renderStrokeBadge(i, ch, resolved.source);
+      }
+
+      activeRecordId = target.id;
+      updateEditingRecordUI();
+      recalculateChart();
+      closeDrawer();
+      showToast(`已載入「${target.c1}${target.c2}${target.c3}」（可點「覆寫更新」儲存修改）`);
+    }
+
+    function requestDeleteRecord(id) {
+      const list = getSavedRecords();
+      const target = list.find(item => item.id === id);
+      if (!target) return;
+      const name = `${target.c1 || ""}${target.c2 || ""}${target.c3 || ""}`;
+      openConfirmModal({
+        title: "確認刪除此命例？",
+        desc: `確定要刪除「${name}（民國 ${target.rocYear} 年生）」的排盤紀錄（包含已填寫的意念／作為）嗎？刪除後無法復原。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定刪除",
+            variant: "danger",
+            onClick: () => deleteRecord(id)
+          }
+        ]
+      });
+    }
+
+    function deleteRecord(id) {
+      const existing = getSavedRecords().find(item => item.id === id);
+      const list = getSavedRecords().filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      if (activeRecordId === id) {
+        activeRecordId = null;
+        updateEditingRecordUI();
+      }
+      updateRecordCountBadge();
+      renderDrawerContent();
+      if (existing) {
+        showToast(`已刪除「${existing.c1 || ""}${existing.c2 || ""}${existing.c3 || ""}」命例`);
+      }
+    }
+
+    function openDrawer(tab) {
+      activeDrawerTab = tab || "records";
+      updateDrawerTabStyles();
+      renderDrawerContent();
+      document.getElementById("recordsDrawer").classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      document.getElementById("recordsDrawer").classList.add("hidden");
+    }
+
+    function switchDrawerTab(tab) {
+      activeDrawerTab = tab;
+      updateDrawerTabStyles();
+      renderDrawerContent();
+    }
+
+    function updateDrawerTabStyles() {
+      const recBtn = document.getElementById("tabRecordsBtn");
+      const yunBtn = document.getElementById("tabYunMemoryBtn");
+      recBtn.classList.toggle("active", activeDrawerTab === "records");
+      yunBtn.classList.toggle("active", activeDrawerTab === "yunMemory");
+    }
+
+    function renderDrawerContent() {
+      const container = document.getElementById("drawerBody");
+
+      if (activeDrawerTab === "records") {
+        const list = getSavedRecords();
+        if (list.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:32px 12px; font-size:12px; color:#726556;">目前尚無儲存紀錄，點擊「+ 儲存命例」即可保存在手機本機。</div>`;
+          return;
+        }
+        container.innerHTML = list.map(item => {
+          const isEditing = item.id === activeRecordId;
+          const safeName = escapeHtml(`${item.c1 || ""}${item.c2 || ""}${item.c3 || ""}`);
+          const safeRocYear = escapeHtml(item.rocYear);
+          const safeYun = escapeHtml(item.yunText || "—");
+          const safeStrokes = Array.isArray(item.strokes) ? item.strokes.map(n => Number(n) || 0) : [0, 0, 0];
+          const totalStroke = safeStrokes.reduce((a, b) => a + b, 0);
+          const timeInfo = item.updatedAt ? `・更新 ${escapeHtml(item.updatedAt)}` : (item.createdAt ? `・建檔 ${escapeHtml(item.createdAt)}` : "");
+          return `
+            <div class="list-item${isEditing ? " is-editing" : ""}">
+              <div onclick="loadRecord(${Number(item.id)})" style="flex:1; cursor:pointer;">
+                <div class="font-serif-tc" style="font-size:16px; font-weight:900;">
+                  ${safeName}
+                  <span style="font-size:12px; font-weight:700; color:#9e2a22; margin-left:6px;">民國 ${safeRocYear} 年生</span>
+                  ${isEditing ? `<span class="editing-pill">編輯中</span>` : ""}
+                </div>
+                <div style="font-size:11px; color:#726556; margin-top:2px;">
+                  筆畫：${safeStrokes.join(" / ")} 畫・總格 ${totalStroke}・蘊：${safeYun}${timeInfo}
+                </div>
+              </div>
+              <button type="button" class="btn-del" onclick="requestDeleteRecord(${Number(item.id)})">刪除</button>
+            </div>
+          `;
+        }).join("");
+      } else {
+        const map = getYunMemoryMap();
+        const entries = Object.entries(map);
+        if (entries.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:32px 12px; font-size:12px; color:#726556;">尚無尾字「蘊」記憶紀錄，只要輸入姓名與蘊格就會自動學習。</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div style="font-size:11px; color:#726556; margin-bottom:8px; padding:0 4px;">
+            當姓名最後一個字（名②，或單名時的名①）相符時，系統會自動帶出對應的「蘊」格內容：
+          </div>
+          ${entries.map(([ch, yun]) => {
+            const safeCh = escapeHtml(ch);
+            const safeYun = escapeHtml(yun);
+            return `
+              <div class="list-item">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="font-serif-tc" style="width:34px; height:34px; border-radius:9px; background:#efe6d5; border:1px solid #cbbba0; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">${safeCh}</span>
+                  <div>
+                    <div style="font-size:13px; font-weight:900;">對應蘊格：<span style="color:#9e2a22;">${safeYun}</span></div>
+                    <div style="font-size:10px; color:#726556;">下次尾字輸入「${safeCh}」自動帶入</div>
+                  </div>
+                </div>
+                <button type="button" class="btn-del" data-char="${safeCh}" onclick="requestDeleteYunMemory(this.dataset.char)">刪除</button>
+              </div>
+            `;
+          }).join("")}
+        `;
+      }
+    }
+
+
+    // =========================================================================
+    // 9.5 一鍵匯出／匯入備份檔（命例 + 尾字蘊記憶 + 自訂筆畫）
+    // =========================================================================
+    function exportBackupJson() {
+      try {
+        const payload = {
+          app: "xu_name_destiny_backup",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          records: getSavedRecords(),
+          yunMemory: getYunMemoryMap(),
+          customStrokes: getCustomStrokesMap()
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const filename = `序排盤資料備份_${y}${m}${d}.json`;
+
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`已匯出「${filename}」，請至手機「下載」資料夾查看`);
+      } catch (e) {
+        showToast("匯出備份失敗，請稍後再試");
+      }
+    }
+
+    function triggerImportBackupJson() {
+      const input = document.getElementById("backupFileInput");
+      if (input) {
+        input.value = "";
+        input.click();
+      }
+    }
+
+    function handleImportBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || (typeof data !== "object")) {
+            showToast("備份檔格式不正確");
+            return;
+          }
+
+          let addedRecords = 0;
+          if (Array.isArray(data.records)) {
+            const existing = getSavedRecords();
+            const existingIds = new Set(existing.map(r => r.id));
+            const merged = [...existing];
+            data.records.forEach(rec => {
+              if (rec && !existingIds.has(rec.id)) {
+                merged.push(rec);
+                existingIds.add(rec.id);
+                addedRecords++;
+              }
+            });
+            localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(merged));
+          }
+
+          let yunCount = 0;
+          if (data.yunMemory && typeof data.yunMemory === "object") {
+            const currentYun = getYunMemoryMap();
+            const mergedYun = Object.assign({}, currentYun, data.yunMemory);
+            localStorage.setItem(STORAGE_KEY_YUN_MEMORY, JSON.stringify(mergedYun));
+            yunCount = Object.keys(data.yunMemory).length;
+          }
+
+          if (data.customStrokes && typeof data.customStrokes === "object") {
+            const currentStrokesMap = getCustomStrokesMap();
+            const mergedStrokes = Object.assign({}, currentStrokesMap, data.customStrokes);
+            localStorage.setItem(STORAGE_KEY_CUSTOM_STROKES, JSON.stringify(mergedStrokes));
+          }
+
+          updateRecordCountBadge();
+          updateYunMemoryCountBadge();
+          updateResetMemoryButtonVisibility();
+          handleNameInput();
+          recallYunFromLastChar(false);
+          renderDrawerContent();
+          if (yunCount > 0 || (data.customStrokes && Object.keys(data.customStrokes).length > 0)) {
+            scheduleCloudSync(false);
+          }
+          showToast(`還原完成：新增 ${addedRecords} 筆命例、更新 ${yunCount} 組蘊記憶`);
+        } catch (err) {
+          showToast("無法讀取備份檔，請確認是否為正確的 .json 檔");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+
+    // =========================================================================
+    // 9.6 試算表「單向自動備份」引擎（僅上傳尾字蘊與字體筆畫訂正記憶，不從雲端同步回本機）
+    // =========================================================================
+    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbyo_1hoGK68eJDV87Qtv4ZVI4tJ8wR59oqGhmhEhI1ZsbR4qhOYYC3Gha9NQzwgY_cNLg/exec";
+    const STORAGE_KEY_DEVICE_ID = "xu_anon_device_id_v1";
+    const STORAGE_KEY_LAST_BACKUP_HASH = "xu_last_oneway_backup_hash_v1";
+    let cloudBackupDebounceTimer = null;
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(STORAGE_KEY_DEVICE_ID);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(STORAGE_KEY_DEVICE_ID, id);
+      }
+      return id;
+    }
+
+    function updateBackupStatusUI(text) {
+      const el = document.getElementById("cloudSyncStatusText");
+      if (el) el.textContent = text;
+    }
+
+    function buildOneWayBackupPayload() {
+      return {
+        deviceId: getOrCreateDeviceId(),
+        yunMemory: getYunMemoryMap(),
+        customStrokes: getCustomStrokesMap(),
+        allowRecordsSync: false,
+        records: []
+      };
+    }
+
+    function scheduleCloudSync(immediate) {
+      scheduleCloudBackup(immediate);
+    }
+
+    function scheduleCloudBackup(immediate) {
+      clearTimeout(cloudBackupDebounceTimer);
+      if (immediate) {
+        triggerCloudBackup(false, false);
+      } else {
+        cloudBackupDebounceTimer = setTimeout(() => {
+          triggerCloudBackup(false, false);
+        }, 3000); // 3 秒防洗版延遲合併上傳
+      }
+    }
+
+    async function triggerCloudBackup(forcePush, isManualClick) {
+      if (!navigator.onLine) {
+        updateBackupStatusUI("單向備份狀態：目前離線（將於連網時自動上傳備份）");
+        if (isManualClick) showToast("目前無網路，蘊格與筆畫記憶已保存在本機，連網後會自動上傳");
+        return;
+      }
+
+      const payload = buildOneWayBackupPayload();
+      const fingerprint = JSON.stringify({
+        y: payload.yunMemory,
+        s: payload.customStrokes
+      });
+
+      const lastHash = localStorage.getItem(STORAGE_KEY_LAST_BACKUP_HASH);
+      if (!forcePush && lastHash === fingerprint) {
+        updateBackupStatusUI("單向備份狀態：目前尾字蘊與筆畫訂正皆已備份至試算表");
+        return;
+      }
+
+      try {
+        updateBackupStatusUI("單向備份狀態：正在單向上傳至試算表...");
+        await fetch(CLOUD_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        localStorage.setItem(STORAGE_KEY_LAST_BACKUP_HASH, fingerprint);
+        const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+        updateBackupStatusUI(`單向備份狀態：已上傳備份（${nowStr}）`);
+        if (isManualClick) showToast("已單向上傳「尾字蘊」與「筆畫訂正」至試算表備份！");
+      } catch (err) {
+        updateBackupStatusUI("單向備份狀態：上傳暫時失敗，將於下次連網自動重試");
+        if (isManualClick) showToast("上傳失敗，請稍後再試");
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 10. 初始化啟動
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      initIosInstallTip();
+      initVerticalSlot5Boxes();
+      updateResetMemoryButtonVisibility();
+      updateRecordCountBadge();
+      updateYunMemoryCountBadge();
+      updateEditingRecordUI();
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const confirmModal = document.getElementById("confirmModal");
+          if (confirmModal && !confirmModal.classList.contains("hidden")) {
+            closeConfirmModal();
+          } else {
+            closeDrawer();
+          }
+        }
+      });
+      const cachedGroups = await loadCached47035FromIDB();
+      if (cachedGroups) {
+        applyFullGroupsToRuntime(cachedGroups);
+      } else {
+        handleNameInput();
+      }
+      recallYunFromLastChar(false);
+
+      // 連網恢復、開啟頁面、或從 iPhone 背景切回前景時，自動檢查並單向上傳備份（不從雲端同步回本機）
+      window.addEventListener("online", () => {
+        scheduleCloudBackup(true);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && navigator.onLine) {
+          scheduleCloudBackup(true);
+        }
+      });
+      if (navigator.onLine) {
+        setTimeout(() => { triggerCloudBackup(false, false); }, 1500);
+      } else {
+        updateBackupStatusUI("單向備份狀態：目前離線（將於連網時自動上傳備份）");
+      }
+    });
+  </script>
+</body>
+</html>
