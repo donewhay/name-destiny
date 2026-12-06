@@ -2,15 +2,17 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="序・姓名排盤" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#f5efe4" />
   <title>序・姓名歲運排盤</title>
-  
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
@@ -31,13 +33,35 @@
     body {
       margin: 0;
       padding: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
       background-color: var(--paper-bg);
       color: var(--ink-dark);
       font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       background-image: radial-gradient(#dfd4c0 0.7px, transparent 0.7px);
       background-size: 16px 16px;
       min-height: 100vh;
-      padding-bottom: 40px;
+      overscroll-behavior-y: none;
+    }
+
+    .ios-install-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fffaf0 0%, #f6ead4 100%);
+      border: 1px solid #d5b87c;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5a4218;
+      line-height: 1.4;
+    }
+
+    .ios-install-tip.hidden {
+      display: none;
     }
 
     .font-serif-tc {
@@ -186,6 +210,31 @@
       background: var(--accent-crimson);
       color: #fff;
       border-color: var(--accent-crimson);
+    }
+
+    .btn-save-as {
+      background: #fff8e6;
+      color: #8a5600;
+      border-color: #d9b25f;
+    }
+
+    .editing-record-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: #fff7e6;
+      border: 1.2px solid #ddb55e;
+      font-size: 11px;
+      font-weight: 800;
+      color: #6b4300;
+    }
+
+    .editing-record-bar.hidden {
+      display: none;
     }
 
     .grid-4 {
@@ -401,6 +450,7 @@
     .el-土 { background-color: #f3ece4 !important; color: #6d4c3d !important; border: 1.5px solid #c2a896 !important; }
     .el-金 { background-color: #fcf4dc !important; color: #9a6b00 !important; border: 1.5px solid #dfc16d !important; }
     .el-水 { background-color: #e6f0fa !important; color: #135296 !important; border: 1.5px solid #8cb7e3 !important; }
+    .el-empty { background-color: #f4efe6 !important; color: #9c8f7d !important; border: 1.5px dashed #d0c3ae !important; }
 
     /* 主排盤區 */
     .board {
@@ -473,7 +523,115 @@
 
     .slot-item {
       text-align: center;
-      padding: 4px 0;
+      padding: 6px 3px 5px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      position: relative;
+      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* 現行大運高亮樣式 */
+    .fortune-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff9eb 0%, #f9ebd0 100%);
+      border: 1.5px solid #d4a33b;
+      box-shadow: 0 2px 6px rgba(180, 128, 22, 0.12);
+    }
+
+    .fortune-banner-main {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #5c3a00;
+    }
+
+    .fortune-star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #9e2a22 0%, #c0392b 100%);
+      color: #fff6dc;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 1px 3px rgba(158, 42, 34, 0.28);
+    }
+
+    .fortune-banner-next {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7a5514;
+    }
+
+    .fortune-banner-next.soon {
+      color: #9e2a22;
+    }
+
+    .slot-item.active-fortune {
+      background: linear-gradient(180deg, #fffaf0 0%, #fdf1d4 100%);
+      border: 2px solid #cfa035;
+      box-shadow: 0 0 0 2px rgba(207, 160, 53, 0.22), 0 4px 10px rgba(180, 128, 22, 0.16);
+    }
+
+    .zong-card {
+      position: relative;
+      transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .zong-card.active-fortune {
+      background: linear-gradient(135deg, #fffaf0 0%, #fdf1d4 100%);
+      border: 2px solid #cfa035;
+      box-shadow: 0 0 0 2px rgba(207, 160, 53, 0.24), 0 4px 10px rgba(180, 128, 22, 0.16);
+    }
+
+    .active-fortune-badge {
+      display: none;
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #9e2a22 0%, #b83227 100%);
+      color: #ffe9a8;
+      border: 1px solid #e0b54a;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(158, 42, 34, 0.28);
+      z-index: 5;
+      letter-spacing: 0.3px;
+    }
+
+    .active-fortune .active-fortune-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .age-range-token {
+      display: inline-block;
+      padding: 0 3px;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+
+    .age-range-token.active-range {
+      background: #9e2a22;
+      color: #fff8e6 !important;
+      font-weight: 900;
+      box-shadow: 0 1px 2px rgba(158, 42, 34, 0.25);
     }
 
     .slot-label {
@@ -900,6 +1058,7 @@
       border-radius: 22px 22px 0 0;
       border: 1px solid var(--border-tan);
       padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
       max-height: 82vh;
       display: flex;
       flex-direction: column;
@@ -965,6 +1124,25 @@
       margin-bottom: 8px;
     }
 
+    .list-item.is-editing {
+      background: #fff9ec;
+      border: 1.5px solid #cfa035;
+      box-shadow: 0 2px 6px rgba(180, 128, 22, 0.12);
+    }
+
+    .editing-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
     .btn-del {
       padding: 4px 10px;
       border-radius: 8px;
@@ -976,9 +1154,100 @@
       cursor: pointer;
     }
 
+    /* 自訂防誤刪確認／選擇彈窗（相容 Android WebView） */
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 19, 14, 0.56);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-backdrop.hidden {
+      display: none;
+    }
+
+    .confirm-dialog {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card-bg);
+      border: 1.5px solid #cbbba0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .confirm-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 8px;
+    }
+
+    .confirm-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #5a4e41;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .confirm-actions.row-2 {
+      flex-direction: row;
+    }
+
+    .confirm-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-tan);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.97);
+    }
+
+    .confirm-btn-danger {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #991b1b;
+    }
+
+    .confirm-btn-primary {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .confirm-btn-secondary {
+      background: #fff7e6;
+      color: #8a5600;
+      border-color: #d9b25f;
+    }
+
+    .confirm-btn-cancel {
+      background: #f3ece0;
+      color: #5a4e41;
+      border-color: var(--border-tan);
+    }
+
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       background: var(--ink-dark);
@@ -1002,10 +1271,18 @@
 </head>
 <body>
   <div class="container">
+    <!-- iPhone Safari 安裝至主畫面提示條（僅在 iOS 瀏覽器模式顯示，安裝後自動隱藏） -->
+    <div id="iosInstallTip" class="ios-install-tip hidden">
+      <span>📱 iPhone 安裝成 App：點下方「分享」→「加入主畫面」，即可全螢幕離線使用</span>
+      <button type="button" class="chip-btn" onclick="dismissIosInstallTip()">知道了</button>
+    </div>
+
     <!-- 1. 頂部工具列 -->
     <header class="header">
       <div class="brand">
-        <div class="seal-icon font-serif-tc" style="background:linear-gradient(135deg, #1b2432 0%, #0f141c 100%); color:#e5c375; border:1.5px solid #cfa855; font-size:19px;">序</div>
+        <div class="seal-icon" style="padding:0; overflow:hidden; background:#0b131e; border:1.5px solid #cfa855;">
+          <img src="./icon-192.png" alt="姓名排盤" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        </div>
         <div>
           <h1 class="brand-title">序・姓名歲運排盤</h1>
           <p class="brand-sub">循序有常・康熙字典與五格納音</p>
@@ -1019,7 +1296,7 @@
         </button>
         <button type="button" class="btn-pill" onclick="openDrawer('yunMemory')">
           <span>🧠</span>
-          <span id="yunMemoryCountBtn">蘊記憶(1)</span>
+          <span id="yunMemoryCountBtn">蘊記憶(0)</span>
         </button>
         <button type="button" id="toggleInputBtn" class="btn-pill btn-dark" onclick="toggleInputPanel()">
           收合
@@ -1036,27 +1313,34 @@
         </div>
         <div class="btn-group">
           <button type="button" class="btn-sm" onclick="clearInputs()">清空</button>
-          <button type="button" class="btn-sm btn-primary" onclick="saveCurrentRecord()">+ 儲存命例</button>
+          <button type="button" id="saveAsNewBtn" class="btn-sm btn-save-as" style="display:none;" onclick="saveAsNewRecord()">+ 另存新</button>
+          <button type="button" id="saveRecordBtn" class="btn-sm btn-primary" onclick="handleSaveButtonClick()">+ 儲存命例</button>
         </div>
+      </div>
+
+      <!-- 編輯既有命例狀態提示列 -->
+      <div id="editingRecordBar" class="editing-record-bar hidden">
+        <span id="editingRecordText">✏️ 編輯中命例</span>
+        <button type="button" class="chip-btn" onclick="detachActiveRecord()">退出編輯</button>
       </div>
 
       <!-- 姓名三字 + 出生民國年 -->
       <div class="grid-4">
         <div class="field-col">
           <label class="field-label" for="char1">① 姓氏</label>
-          <input id="char1" type="text" maxlength="1" value="" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char1" type="text" maxlength="1" value="" placeholder="姓" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char2">② 名①</label>
-          <input id="char2" type="text" maxlength="1" value="" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char2" type="text" maxlength="1" value="" placeholder="名" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char3">③ 名②</label>
-          <input id="char3" type="text" maxlength="1" value="" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char3" type="text" maxlength="1" value="" placeholder="名" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="rocYearInput">⑩ 民國年</label>
-          <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="如 67" oninput="recalculateChart()" class="char-input" style="font-size:18px;" />
+          <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="年" oninput="handleBirthYearInput()" class="char-input" style="font-size:18px;" />
         </div>
       </div>
 
@@ -1091,11 +1375,10 @@
         <div class="stroke-header" style="flex-wrap:wrap; gap:4px;">
           <span id="dictStatusTitle" class="stroke-header-title">📖 康熙字典全本（內建 68,874 字）</span>
           <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-
             <button type="button" class="btn-sm" style="font-size:10px; padding:2px 6px; background:#fffdf9;" onclick="lookupKangxiOnline()" title="開啟康熙字典網上版核對生僻字筆畫">
               🔍 查康熙網
             </button>
-            <button type="button" id="resetMemoryBtn" class="btn-sm" style="display:none; font-size:10px; padding:2px 6px;" onclick="resetAllCustomMemory()">
+            <button type="button" id="resetMemoryBtn" class="btn-sm" style="display:none; font-size:10px; padding:2px 6px;" onclick="requestResetAllCustomMemory()">
               重置記憶
             </button>
           </div>
@@ -1105,11 +1388,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel1" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge1" class="badge-src src-kangxi">康熙</span>
+              <span id="strokeBadge1" class="badge-src src-empty">無字</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(1, -1)">−</button>
-              <span id="strokeVal1" class="step-val">17</span>
+              <span id="strokeVal1" class="step-val">0</span>
               <button type="button" class="step-btn" onclick="adjustStroke(1, 1)">+</button>
             </div>
           </div>
@@ -1117,11 +1400,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel2" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge2" class="badge-src src-kangxi">康熙</span>
+              <span id="strokeBadge2" class="badge-src src-empty">無字</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(2, -1)">−</button>
-              <span id="strokeVal2" class="step-val">15</span>
+              <span id="strokeVal2" class="step-val">0</span>
               <button type="button" class="step-btn" onclick="adjustStroke(2, 1)">+</button>
             </div>
           </div>
@@ -1129,11 +1412,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel3" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge3" class="badge-src src-kangxi">康熙</span>
+              <span id="strokeBadge3" class="badge-src src-empty">無字</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(3, -1)">−</button>
-              <span id="strokeVal3" class="step-val">10</span>
+              <span id="strokeVal3" class="step-val">0</span>
               <button type="button" class="step-btn" onclick="adjustStroke(3, 1)">+</button>
             </div>
           </div>
@@ -1149,12 +1432,21 @@
 
         <div class="age-wrap">
           <span class="age-title">歲</span>
-          <span id="boardAgePill" class="age-pill">—歲</span>
+          <span id="boardAgePill" class="age-pill el-empty">—歲</span>
         </div>
 
         <button type="button" class="base-year-btn" onclick="changeBaseYear()" title="點擊切換基準民國年（自動換算納音五行）">
           基準:<span id="baseYearText">115</span>年
         </button>
+      </div>
+
+      <!-- 現行大運與轉運倒數提示列 -->
+      <div id="activeFortuneBanner" class="fortune-banner">
+        <div class="fortune-banner-main">
+          <span class="fortune-star-pill">★ 現行運</span>
+          <span id="activeFortuneMainText">待輸入姓名與出生民國年</span>
+        </div>
+        <div id="activeFortuneNextText" class="fortune-banner-next">輸入後自動標記現行宮位與轉運倒數</div>
       </div>
 
       <!-- 主盤三欄結構 -->
@@ -1164,11 +1456,11 @@
           <!-- 1. 納 -->
           <div class="slot-item">
             <div class="slot-label">
-              納 <span id="boardGanzhi" style="color:var(--accent-crimson); font-weight:900;">戊午</span>
+              納 <span id="boardGanzhi" style="color:var(--accent-crimson); font-weight:900;">—</span>
             </div>
-            <div id="boardNayinBox" class="el-box el-box-col el-火">
-              <span id="boardNayinEl" class="el-char">火</span>
-              <span id="boardNayinName" class="nayin-sub">天上火</span>
+            <div id="boardNayinBox" class="el-box el-box-col el-empty">
+              <span id="boardNayinEl" class="el-char">—</span>
+              <span id="boardNayinName" class="nayin-sub">待輸入</span>
             </div>
             <div class="slot-underline"></div>
           </div>
@@ -1184,14 +1476,15 @@
           </div>
 
           <!-- 3. 外格 -->
-          <div class="slot-item">
+          <div id="palaceSlotWai" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
             <div class="slot-inline-head">
               <span style="font-size:12px; font-weight:800; color:#5a4e41;">外 <span style="font-size:10px; color:var(--ink-muted);">格</span></span>
-              <span class="slot-inline-ranges">32-41<br/>71-80</span>
+              <span class="slot-inline-ranges"><span id="range_wai_32_41" class="age-range-token">32-41</span><br/><span id="range_wai_71_80" class="age-range-token">71-80</span></span>
             </div>
-            <div id="boardWaiBox" class="el-box el-木">
-              <span id="boardWaiEl" class="el-char">木</span>
-              <span id="boardWaiNum" class="el-num">(11)</span>
+            <div id="boardWaiBox" class="el-box el-empty">
+              <span id="boardWaiEl" class="el-char">—</span>
+              <span id="boardWaiNum" class="el-num"></span>
             </div>
             <div class="slot-underline"></div>
           </div>
@@ -1202,56 +1495,59 @@
           <div class="char-grid-box">
             <span class="char-idx">①</span>
             <span id="boardChar1" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke1" class="char-stroke">17畫</span>
+            <span id="boardCharStroke1" class="char-stroke">—</span>
           </div>
 
           <div class="char-grid-box">
             <span class="char-idx">②</span>
             <span id="boardChar2" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke2" class="char-stroke">15畫</span>
+            <span id="boardCharStroke2" class="char-stroke">—</span>
           </div>
 
           <div class="char-grid-box">
             <span class="char-idx">③</span>
             <span id="boardChar3" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke3" class="char-stroke">10畫</span>
+            <span id="boardCharStroke3" class="char-stroke">—</span>
           </div>
         </div>
 
         <!-- 右欄：由上而下 -> 天、人、地 -->
         <div class="col-stack">
           <!-- 1. 天 -->
-          <div class="slot-item">
-            <div class="slot-label">天 <span style="font-size:10px; color:var(--ink-muted);">00-07</span></div>
-            <div id="boardTianBox" class="el-box el-金">
-              <span id="boardTianEl" class="el-char">金</span>
-              <span id="boardTianNum" class="el-num">(18)</span>
+          <div id="palaceSlotTian" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
+            <div class="slot-label">天 <span id="range_tian_00_07" class="age-range-token" style="font-size:10px; color:var(--ink-muted);">00-07</span></div>
+            <div id="boardTianBox" class="el-box el-empty">
+              <span id="boardTianEl" class="el-char">—</span>
+              <span id="boardTianNum" class="el-num"></span>
             </div>
             <div class="slot-underline"></div>
           </div>
 
           <!-- 2. 人 -->
-          <div class="slot-item">
+          <div id="palaceSlotRen" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
             <div class="slot-inline-head">
               <span style="font-size:14px; font-weight:900;">人</span>
-              <span class="slot-inline-ranges">08-12<br/>19-31<br/>61-70</span>
+              <span class="slot-inline-ranges"><span id="range_ren_08_12" class="age-range-token">08-12</span><br/><span id="range_ren_19_31" class="age-range-token">19-31</span><br/><span id="range_ren_61_70" class="age-range-token">61-70</span></span>
             </div>
-            <div id="boardRenBox" class="el-box el-木">
-              <span id="boardRenEl" class="el-char">木</span>
-              <span id="boardRenNum" class="el-num">(32)</span>
+            <div id="boardRenBox" class="el-box el-empty">
+              <span id="boardRenEl" class="el-char">—</span>
+              <span id="boardRenNum" class="el-num"></span>
             </div>
             <div class="slot-underline"></div>
           </div>
 
           <!-- 3. 地 -->
-          <div class="slot-item">
+          <div id="palaceSlotDi" class="slot-item">
+            <span class="active-fortune-badge">★ 現行運</span>
             <div class="slot-inline-head">
               <span style="font-size:14px; font-weight:900;">地</span>
-              <span class="slot-inline-ranges">13-18<br/>54-60<br/>91-100</span>
+              <span class="slot-inline-ranges"><span id="range_di_13_18" class="age-range-token">13-18</span><br/><span id="range_di_54_60" class="age-range-token">54-60</span><br/><span id="range_di_91_100" class="age-range-token">91-100</span></span>
             </div>
-            <div id="boardDiBox" class="el-box el-土">
-              <span id="boardDiEl" class="el-char">土</span>
-              <span id="boardDiNum" class="el-num">(25)</span>
+            <div id="boardDiBox" class="el-box el-empty">
+              <span id="boardDiEl" class="el-char">—</span>
+              <span id="boardDiNum" class="el-num"></span>
             </div>
             <div class="slot-underline"></div>
           </div>
@@ -1264,7 +1560,7 @@
         <div class="yun-card">
           <div class="yun-header">
             <span>蘊</span>
-            <span id="boardYunLearnedTag" class="yun-learned-tag">記憶</span>
+            <span id="boardYunLearnedTag" class="yun-learned-tag hidden">記憶</span>
           </div>
           <div class="yun-pill">
             <span id="boardYunText">—</span>
@@ -1273,15 +1569,16 @@
         </div>
 
         <!-- 右側：總（三字筆畫總和） -->
-        <div class="zong-card">
+        <div id="palaceSlotZong" class="zong-card">
+          <span class="active-fortune-badge">★ 現行運</span>
           <div class="zong-left">
-            <div class="zong-ranges">42-53<br/>81-90</div>
+            <div class="zong-ranges"><span id="range_zong_42_53" class="age-range-token">42-53</span><br/><span id="range_zong_81_90" class="age-range-token">81-90</span></div>
             <div class="zong-title font-serif-tc">總</div>
           </div>
 
-          <div id="boardZongBox" class="zong-pill el-木">
-            <span id="boardZongEl" class="zong-el">木</span>
-            <span id="boardZongNum" class="zong-num">(42)</span>
+          <div id="boardZongBox" class="zong-pill el-empty">
+            <span id="boardZongEl" class="zong-el">—</span>
+            <span id="boardZongNum" class="zong-num"></span>
           </div>
         </div>
       </div>
@@ -1311,8 +1608,8 @@
             <tr>
               <td>
                 <div class="v-col-stack">
-                  <div id="slotIdea1This" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
-                    <span id="slotIdea1ThisEl">火</span>
+                  <div id="slotIdea1This" class="v-slot-nayin-sync el-empty" title="與出生年納音五行即時同步">
+                    <span id="slotIdea1ThisEl">—</span>
                   </div>
                   <div id="vColIdeaThis" class="v-col-stack"></div>
                 </div>
@@ -1354,8 +1651,8 @@
               <tr>
                 <td>
                   <div class="v-col-stack">
-                    <div id="slotIdea1Last" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
-                      <span id="slotIdea1LastEl">火</span>
+                    <div id="slotIdea1Last" class="v-slot-nayin-sync el-empty" title="與出生年納音五行即時同步">
+                      <span id="slotIdea1LastEl">—</span>
                     </div>
                     <div id="vColIdeaLast" class="v-col-stack"></div>
                   </div>
@@ -1395,8 +1692,8 @@
               <tr>
                 <td>
                   <div class="v-col-stack">
-                    <div id="slotIdea1Next" class="v-slot-nayin-sync el-火" title="與出生年納音五行即時同步">
-                      <span id="slotIdea1NextEl">火</span>
+                    <div id="slotIdea1Next" class="v-slot-nayin-sync el-empty" title="與出生年納音五行即時同步">
+                      <span id="slotIdea1NextEl">—</span>
                     </div>
                     <div id="vColIdeaNext" class="v-col-stack"></div>
                   </div>
@@ -1417,7 +1714,7 @@
 
       <!-- 底部算式核對列 -->
       <div class="board-footer">
-        <span id="formulaSummaryText">算式核對：姓17＋名①15＋名②10＝總42</span>
+        <span id="formulaSummaryText">算式核對：請輸入姓名與出生民國年</span>
         <span>尾數：12木 34火 56土 78金 90水</span>
       </div>
     </main>
@@ -1450,11 +1747,16 @@
         </button>
         <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportBackupFile(event)" />
       </div>
-
-      
-
-
       <div id="drawerBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 自訂防誤刪確認／選擇彈窗 -->
+  <div id="confirmModal" class="confirm-backdrop hidden" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div id="confirmModalTitle" class="confirm-title">確認操作</div>
+      <div id="confirmModalDesc" class="confirm-desc"></div>
+      <div id="confirmModalActions" class="confirm-actions"></div>
     </div>
   </div>
 
@@ -1463,33 +1765,39 @@
 
   <script>
 
-    // Android 原生 APK WebView 離線模式已啟用
+    // iOS / Android 離線 PWA 模式已啟用
 
     // =========================================================================
-    // 1. 離線 PWA Manifest 動態註冊
+    // 1. 離線 PWA Service Worker 註冊與 iPhone 加入主畫面引導
     // =========================================================================
     (function setupOfflinePWA() {
-      try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#9e2a22"/><text x="64" y="80" font-size="46" font-family="serif" font-weight="bold" fill="#fffdf9" text-anchor="middle">五行</text></svg>`;
-        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-        const manifest = {
-          name: "序・姓名歲運排盤",
-          short_name: "序・姓名排盤",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#f5efe4",
-          theme_color: "#f5efe4",
-          icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestLink = document.getElementById("pwaManifest");
-        if (manifestLink) {
-          manifestLink.href = URL.createObjectURL(manifestBlob);
-        }
-      } catch (e) {
-        // 忽略部分不支援 Blob Manifest 的環境
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // 非 HTTPS 或不支援 Service Worker 的環境略過
+          });
+        });
       }
     })();
+
+    const STORAGE_KEY_IOS_TIP_DISMISSED = "xu_ios_install_tip_dismissed_v1";
+    function initIosInstallTip() {
+      const tipEl = document.getElementById("iosInstallTip");
+      if (!tipEl) return;
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const dismissed = localStorage.getItem(STORAGE_KEY_IOS_TIP_DISMISSED) === "true";
+      if (isIos && !isStandalone && !dismissed) {
+        tipEl.classList.remove("hidden");
+      }
+    }
+
+    function dismissIosInstallTip() {
+      localStorage.setItem(STORAGE_KEY_IOS_TIP_DISMISSED, "true");
+      const tipEl = document.getElementById("iosInstallTip");
+      if (tipEl) tipEl.classList.add("hidden");
+    }
 
     // =========================================================================
     // 2. 擴充版《康熙字典》繁體姓氏與命名常用漢字筆畫資料庫（嚴格依偏旁還原計算）
@@ -1600,6 +1908,50 @@
     let baseRocYear = SYSTEM_CURRENT_ROC_YEAR;
     let isInputCollapsed = false;
     let activeDrawerTab = "records";
+    let activeRecordId = null;
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function openConfirmModal({ title, desc, buttons }) {
+      const modal = document.getElementById("confirmModal");
+      const titleEl = document.getElementById("confirmModalTitle");
+      const descEl = document.getElementById("confirmModalDesc");
+      const actionsEl = document.getElementById("confirmModalActions");
+      if (!modal || !titleEl || !descEl || !actionsEl) return;
+
+      titleEl.textContent = title || "確認操作";
+      descEl.textContent = desc || "";
+      actionsEl.innerHTML = "";
+      actionsEl.className = "confirm-actions" + (buttons.length === 2 ? " row-2" : "");
+
+      buttons.forEach(cfg => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "confirm-btn " + (cfg.variant ? `confirm-btn-${cfg.variant}` : "confirm-btn-cancel");
+        btn.textContent = cfg.label;
+        btn.onclick = () => {
+          closeConfirmModal();
+          if (typeof cfg.onClick === "function") {
+            cfg.onClick();
+          }
+        };
+        actionsEl.appendChild(btn);
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirmModal");
+      if (modal) modal.classList.add("hidden");
+    }
 
     // =========================================================================
     // 5. 初始化直式三欄內的留空選填格：
@@ -1608,7 +1960,7 @@
     // =========================================================================
     function createSlot5SelectHTML(elId, ariaLabel) {
       return `
-        <select id="${elId}" class="v-slot5-select" onchange="handleSlot5Change(this)" aria-label="${ariaLabel}">
+        <select id="${elId}" class="v-slot5-select" onchange="handleSlot5Change(this, true)" aria-label="${ariaLabel}">
           <option value="">⑤</option>
           <option value="木">木</option>
           <option value="火">火</option>
@@ -1643,13 +1995,15 @@
       });
     }
 
-    function handleSlot5Change(selectEl) {
+    function handleSlot5Change(selectEl, shouldSchedule) {
       const val = selectEl.value;
       selectEl.className = "v-slot5-select";
       if (val) {
         selectEl.classList.add("has-el", `el-${val}`);
       }
-      scheduleCloudSync(false);
+      if (shouldSchedule && hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
     }
 
     function getAllFifteenSlot5Values() {
@@ -1673,12 +2027,12 @@
           const el = document.getElementById(`vslot5_${k}_idea_${i}`);
           const savedVal = grp.idea ? (grp.idea.length === 3 ? grp.idea[i - 1] : grp.idea[idx]) : "";
           el.value = savedVal || "";
-          handleSlot5Change(el);
+          handleSlot5Change(el, false);
         });
         [1, 2].forEach(j => {
           const el = document.getElementById(`vslot5_${k}_action_${j}`);
           el.value = (grp.action && grp.action[j - 1]) || "";
-          handleSlot5Change(el);
+          handleSlot5Change(el, false);
         });
       });
     }
@@ -1689,10 +2043,9 @@
     function getYunMemoryMap() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_YUN_MEMORY);
-        if (!raw) {
-          return {};
-        }
-        return JSON.parse(raw);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === "object") ? parsed : {};
       } catch (e) {
         return {};
       }
@@ -1713,6 +2066,23 @@
       }
     }
 
+    function requestDeleteYunMemory(char) {
+      const map = getYunMemoryMap();
+      const yunVal = map[char] || "—";
+      openConfirmModal({
+        title: "確認刪除尾字「蘊」記憶？",
+        desc: `確定要刪除尾字「${char}」對應的蘊格記憶（${yunVal}）嗎？刪除後將不再自動帶入此尾字的蘊格。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定刪除",
+            variant: "danger",
+            onClick: () => deleteYunMemoryEntry(char)
+          }
+        ]
+      });
+    }
+
     function deleteYunMemoryEntry(char) {
       const map = getYunMemoryMap();
       delete map[char];
@@ -1720,6 +2090,8 @@
       updateYunMemoryCountBadge();
       renderDrawerContent();
       recallYunFromLastChar(false);
+      scheduleCloudSync(false);
+      showToast(`已刪除尾字「${char}」的蘊格記憶`);
     }
 
     function updateYunMemoryCountBadge() {
@@ -1779,6 +2151,9 @@
         boardTag.classList.add("hidden");
       }
       recalculateChart();
+      if (yunVal || hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
     }
 
     function applyQuickYun(val) {
@@ -1816,10 +2191,28 @@
       btn.style.display = Object.keys(map).length > 0 ? "inline-block" : "none";
     }
 
+    function requestResetAllCustomMemory() {
+      const count = Object.keys(getCustomStrokesMap()).length;
+      if (count === 0) return;
+      openConfirmModal({
+        title: "確認重置所有自訂筆畫記憶？",
+        desc: `確定要清除全部 ${count} 筆自訂筆畫記憶，並恢復為《康熙字典》預設值嗎？此操作無法復原。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定重置",
+            variant: "danger",
+            onClick: () => resetAllCustomMemory()
+          }
+        ]
+      });
+    }
+
     function resetAllCustomMemory() {
       localStorage.removeItem(STORAGE_KEY_CUSTOM_STROKES);
       updateResetMemoryButtonVisibility();
       handleNameInput();
+      scheduleCloudSync(false);
       showToast("已清除所有自訂筆畫記憶，恢復康熙字典預設值");
     }
 
@@ -1857,7 +2250,7 @@
     }
 
     let prevLastChar = "";
-    function handleNameInput() {
+    function handleNameInput(shouldScheduleBackup = true) {
       for (let i = 1; i <= 3; i++) {
         const ch = document.getElementById(`char${i}`).value.trim();
         const resolved = resolveCharStroke(ch);
@@ -1873,6 +2266,16 @@
       }
 
       recalculateChart();
+      if (shouldScheduleBackup && hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
+    }
+
+    function handleBirthYearInput() {
+      recalculateChart();
+      if (hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
     }
 
     function adjustStroke(index, delta) {
@@ -1887,6 +2290,9 @@
         renderStrokeBadge(index, ch, "memory");
       }
       recalculateChart();
+      if (hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
     }
 
 
@@ -1899,231 +2305,93 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-
     // =========================================================================
-    // 7.5 全本《康熙字典》47,035 字庫引擎（IndexedDB 本機永久快取 + 一鍵同步 + 匯出獨立全本 HTML）
+    // 8. 五行、干支納音、現行大運高亮與排盤總算
     // =========================================================================
-    const KANGXI_RADICAL_STROKES = [
-      0,
-      1,1,1,1,1,1,
-      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,
-      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,
-      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
-      5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
-      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
-      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
-      8,8,8,8,8,8,8,8,8,
-      9,9,9,9,9,9,9,9,9,9,9,
-      10,10,10,10,10,10,10,10,
-      11,11,11,11,11,11,
-      12,12,12,12,
-      13,13,13,13,
-      14,14,
-      15,
-      16,16,
-      17
+    const AGE_FORTUNE_SEGMENTS = [
+      { start: 0,  end: 7,   key: "tian", label: "天格", slotId: "palaceSlotTian", rangeText: "00-07",  rangeId: "range_tian_00_07" },
+      { start: 8,  end: 12,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "08-12",  rangeId: "range_ren_08_12" },
+      { start: 13, end: 18,  key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "13-18",  rangeId: "range_di_13_18" },
+      { start: 19, end: 31,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "19-31",  rangeId: "range_ren_19_31" },
+      { start: 32, end: 41,  key: "wai",  label: "外格", slotId: "palaceSlotWai",  rangeText: "32-41",  rangeId: "range_wai_32_41" },
+      { start: 42, end: 53,  key: "zong", label: "總格", slotId: "palaceSlotZong", rangeText: "42-53",  rangeId: "range_zong_42_53" },
+      { start: 54, end: 60,  key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "54-60",  rangeId: "range_di_54_60" },
+      { start: 61, end: 70,  key: "ren",  label: "人格", slotId: "palaceSlotRen",  rangeText: "61-70",  rangeId: "range_ren_61_70" },
+      { start: 71, end: 80,  key: "wai",  label: "外格", slotId: "palaceSlotWai",  rangeText: "71-80",  rangeId: "range_wai_71_80" },
+      { start: 81, end: 90,  key: "zong", label: "總格", slotId: "palaceSlotZong", rangeText: "81-90",  rangeId: "range_zong_81_90" },
+      { start: 91, end: 100, key: "di",   label: "地格", slotId: "palaceSlotDi",   rangeText: "91-100", rangeId: "range_di_91_100" }
     ];
 
-    let full47035GroupsCache = KANGXI_GROUPS;
-
-    function openKangxiIDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("KangxiFullDictDB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("dictStore")) {
-            db.createObjectStore("dictStore");
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+    function updateActiveFortuneHighlight(age, palaceInfoMap, hasName) {
+      // 清除所有宮位與歲數區間的高亮狀態
+      ["palaceSlotTian", "palaceSlotRen", "palaceSlotDi", "palaceSlotWai", "palaceSlotZong"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active-fortune");
       });
-    }
-
-    async function loadCached47035FromIDB() {
-      try {
-        const db = await openKangxiIDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction("dictStore", "readonly");
-          const getReq = tx.objectStore("dictStore").get("full_47035_groups");
-          getReq.onsuccess = () => resolve(getReq.result || null);
-          getReq.onerror = () => resolve(null);
-        });
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function save47035ToIDB(groupsObj) {
-      try {
-        const db = await openKangxiIDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction("dictStore", "readwrite");
-          tx.objectStore("dictStore").put(groupsObj, "full_47035_groups");
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (e) {
-        console.warn("IndexedDB 寫入失敗", e);
-      }
-    }
-
-    function applyFullGroupsToRuntime(groupsObj) {
-      full47035GroupsCache = groupsObj;
-      let total = 0;
-      const merged = Object.assign({}, KANGXI_BASE_DICT);
-      Object.entries(groupsObj).forEach(([st, chars]) => {
-        const num = parseInt(st, 10);
-        for (const ch of chars) {
-          merged[ch] = num;
-          total++;
-        }
+      AGE_FORTUNE_SEGMENTS.forEach(seg => {
+        const tokenEl = document.getElementById(seg.rangeId);
+        if (tokenEl) tokenEl.classList.remove("active-range");
       });
-      KANGXI_BASE_DICT = merged;
-      const titleEl = document.getElementById("dictStatusTitle");
-      if (titleEl) {
-        titleEl.textContent = `📖 康熙字典全本（已載入 ${total.toLocaleString()} 字）`;
-      }
-      const upBtn = document.getElementById("upgradeFullBtn");
-      if (upBtn) {
-        upBtn.textContent = "✅ 已同步最新全本";
-      }
-      const expBtn = document.getElementById("exportStandaloneBtn");
-      if (expBtn) {
-        expBtn.style.display = "inline-block";
-      }
-      handleNameInput();
-    }
 
-    async function upgradeFullKangxi47035() {
-      const btn = document.getElementById("upgradeFullBtn");
-      const origText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "⏳ 正在連線解析最新 Unihan 全本...";
-      showToast("正在連線 Unicode 官方鏡像庫解析《康熙字典》全本字庫（相容 Unicode 18.0.0）...");
+      const mainTextEl = document.getElementById("activeFortuneMainText");
+      const nextTextEl = document.getElementById("activeFortuneNextText");
 
-      const irgMirrorUrls = [
-        "https://cdn.jsdelivr.net/gh/nicboul/unihan@master/Unihan_IRGSources.txt",
-        "https://raw.githubusercontent.com/nicboul/unihan/master/Unihan_IRGSources.txt",
-        "https://cdn.jsdelivr.net/npm/unihan-data@latest/Unihan_IRGSources.txt"
-      ];
-      const idxMirrorUrls = [
-        "https://cdn.jsdelivr.net/gh/nicboul/unihan@master/Unihan_DictionaryIndices.txt",
-        "https://raw.githubusercontent.com/nicboul/unihan/master/Unihan_DictionaryIndices.txt",
-        "https://cdn.jsdelivr.net/npm/unihan-data@latest/Unihan_DictionaryIndices.txt"
-      ];
-
-      async function fetchFirstAvailable(urls, keyword) {
-        for (const url of urls) {
-          try {
-            const resp = await fetch(url);
-            if (resp.ok) {
-              const txt = await resp.text();
-              if (!keyword || txt.includes(keyword)) return txt;
-            }
-          } catch (err) {}
+      if (age === null || age === undefined || isNaN(age)) {
+        if (mainTextEl) {
+          mainTextEl.textContent = hasName ? "待輸入出生民國年" : "待輸入姓名與出生民國年";
         }
-        return "";
-      }
-
-      const [irgText, idxText] = await Promise.all([
-        fetchFirstAvailable(irgMirrorUrls, "kRS"),
-        fetchFirstAvailable(idxMirrorUrls, "kKangXi")
-      ]);
-
-      if (!irgText) {
-        btn.disabled = false;
-        btn.textContent = origText;
-        showToast("目前處於無網路離線環境，已直接啟用內建 68,874 字《康熙字典》全本！");
+        if (nextTextEl) {
+          nextTextEl.classList.remove("soon");
+          nextTextEl.textContent = "輸入後自動標記現行宮位與轉運倒數";
+        }
         return;
       }
 
-      const groups = {};
-      let count = 0;
+      const safeAge = Math.max(0, parseInt(age, 10) || 0);
 
-      if (irgText.includes("kRSKangXi")) {
-        // 舊版 Unihan (<= 17.0) 直接讀取 kRSKangXi
-        const lines = irgText.split(/\r?\n/);
-        const regex = /^U\+([0-9A-Fa-f]+)\s+kRSKangXi\s+(\d+)\.'?(-?\d+)/;
-        for (let i = 0; i < lines.length; i++) {
-          const m = regex.exec(lines[i]);
-          if (!m) continue;
-          const cp = parseInt(m[1], 16);
-          if (cp > 0x2FA1F) continue;
-          const radIdx = parseInt(m[2], 10);
-          const extra = parseInt(m[3], 10);
-          const radSt = KANGXI_RADICAL_STROKES[radIdx] || 0;
-          const totalSt = Math.max(1, radSt + extra);
-          const ch = String.fromCodePoint(cp);
-          if (!groups[totalSt]) groups[totalSt] = "";
-          groups[totalSt] += ch;
-          count++;
-        }
-      } else {
-        // Unicode 18.0.0+ 雙表聯動：由 Unihan_DictionaryIndices 篩選 kKangXi 收錄字，再依 kRSUnicode 計算康熙筆畫
-        const kangxiSet = new Set();
-        if (idxText) {
-          const idxLines = idxText.split(/\r?\n/);
-          const idxRegex = /^U\+([0-9A-Fa-f]+)\s+kKangXi\s+/;
-          for (let i = 0; i < idxLines.length; i++) {
-            const m = idxRegex.exec(idxLines[i]);
-            if (m) kangxiSet.add(parseInt(m[1], 16));
+      let segIdx = AGE_FORTUNE_SEGMENTS.findIndex(seg => safeAge >= seg.start && safeAge <= seg.end);
+      const isOver100 = segIdx === -1 && safeAge > 100;
+      if (isOver100) {
+        segIdx = AGE_FORTUNE_SEGMENTS.length - 1;
+      }
+      if (segIdx === -1) segIdx = 0;
+
+      const currentSeg = AGE_FORTUNE_SEGMENTS[segIdx];
+      const nextSeg = segIdx + 1 < AGE_FORTUNE_SEGMENTS.length ? AGE_FORTUNE_SEGMENTS[segIdx + 1] : null;
+
+      // 高亮現行宮位與所屬歲數區間
+      const activeSlotEl = document.getElementById(currentSeg.slotId);
+      if (activeSlotEl) activeSlotEl.classList.add("active-fortune");
+
+      const activeRangeEl = document.getElementById(currentSeg.rangeId);
+      if (activeRangeEl) activeRangeEl.classList.add("active-range");
+
+      // 更新頂端現行大運與轉運倒數橫幅
+      const info = (palaceInfoMap && palaceInfoMap[currentSeg.key]) || { el: "—", num: 0 };
+
+      if (mainTextEl) {
+        const rangeLabel = isOver100 ? "91歲以上" : `${currentSeg.rangeText}歲`;
+        mainTextEl.textContent = hasName
+          ? `${currentSeg.label}・${info.el} (${info.num})｜${rangeLabel}`
+          : `${currentSeg.label}（待輸入姓名）｜${rangeLabel}`;
+      }
+
+      if (nextTextEl) {
+        nextTextEl.classList.remove("soon");
+        if (nextSeg) {
+          const yearsLeft = nextSeg.start - safeAge;
+          if (yearsLeft <= 1) {
+            nextTextEl.textContent = `🔔 明年轉入「${nextSeg.label}」（${nextSeg.start}歲）`;
+            nextTextEl.classList.add("soon");
+          } else {
+            nextTextEl.textContent = `距下運「${nextSeg.label}」尚餘 ${yearsLeft} 年（${nextSeg.start}歲）`;
           }
-        }
-        const irgLines = irgText.split(/\r?\n/);
-        const rsRegex = /^U\+([0-9A-Fa-f]+)\s+kRSUnicode\s+(\d+)\.'?(-?\d+)/;
-        for (let i = 0; i < irgLines.length; i++) {
-          const m = rsRegex.exec(irgLines[i]);
-          if (!m) continue;
-          const cp = parseInt(m[1], 16);
-          if (cp > 0x2FA1F) continue;
-          if (kangxiSet.size > 0 && !kangxiSet.has(cp)) continue;
-          const radIdx = parseInt(m[2], 10);
-          const extra = parseInt(m[3], 10);
-          const radSt = KANGXI_RADICAL_STROKES[radIdx] || 0;
-          const totalSt = Math.max(1, radSt + extra);
-          const ch = String.fromCodePoint(cp);
-          if (!groups[totalSt]) groups[totalSt] = "";
-          groups[totalSt] += ch;
-          count++;
+        } else {
+          nextTextEl.textContent = "已入晚年長壽運（91歲以上）";
         }
       }
-
-      if (count > 0) {
-        await save47035ToIDB(groups);
-        applyFullGroupsToRuntime(groups);
-        showToast(`🎉 已成功同步最新 Unihan《康熙字典》共 ${count.toLocaleString()} 字並永久儲存於本機！`);
-      } else {
-        showToast("解析未取得新資料，繼續使用內建 68,874 字全本字庫");
-      }
-      btn.disabled = false;
     }
 
-    function exportFullOfflineHtml() {
-      if (!full47035GroupsCache) {
-        showToast("請先點擊「🔄 線上同步更新字庫」完成載入後再匯出");
-        return;
-      }
-      const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const groupLines = ["const KANGXI_GROUPS = {"];
-      Object.keys(full47035GroupsCache).sort((a, b) => Number(a) - Number(b)).forEach(st => {
-        groupLines.push(`      ${st}: ${JSON.stringify(full47035GroupsCache[st])},`);
-      });
-      groupLines.push("    };");
-      const replacement = groupLines.join("\n");
-      const updated = docHtml.replace(/const KANGXI_GROUPS = \{[\s\S]*?\n    \};/, replacement);
-
-      const blob = new Blob([updated], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "姓名歲運排盤-47035全本離線版.html";
-      a.click();
-      showToast("已匯出包含 47,035 字全本的獨立離線 HTML 檔案！");
-    }
-
-    // =========================================================================
-    // 8. 五行、干支納音與排盤總算
-    // =========================================================================
     function getElementFromNumber(num) {
       const digit = Math.abs(parseInt(num, 10) || 0) % 10;
       if (digit === 1 || digit === 2) return "木";
@@ -2134,7 +2402,8 @@
     }
 
     function getGanzhiAndNayin(rocYear) {
-      const adYear = (parseInt(rocYear, 10) || 67) + 1911;
+      const parsed = parseInt(rocYear, 10);
+      const adYear = (!isNaN(parsed) ? parsed : SYSTEM_CURRENT_ROC_YEAR) + 1911;
       let idx = (adYear - 1984) % 60;
       if (idx < 0) idx += 60;
       const stem = HEAVENLY_STEMS[idx % 10];
@@ -2160,6 +2429,7 @@
       const c1 = document.getElementById("char1").value.trim();
       const c2 = document.getElementById("char2").value.trim();
       const c3 = document.getElementById("char3").value.trim();
+      const hasName = Boolean(c1 || c2 || c3);
 
       const s1 = currentStrokes[0];
       const s2 = currentStrokes[1];
@@ -2171,24 +2441,26 @@
       document.getElementById("boardChar1").textContent = c1 || "　";
       document.getElementById("boardChar2").textContent = c2 || "　";
       document.getElementById("boardChar3").textContent = c3 || "　";
-      document.getElementById("boardCharStroke1").textContent = `${s1}畫`;
-      document.getElementById("boardCharStroke2").textContent = `${s2}畫`;
-      document.getElementById("boardCharStroke3").textContent = `${s3}畫`;
+      document.getElementById("boardCharStroke1").textContent = c1 ? `${s1}畫` : "—";
+      document.getElementById("boardCharStroke2").textContent = c2 ? `${s2}畫` : "—";
+      document.getElementById("boardCharStroke3").textContent = c3 ? `${s3}畫` : "—";
 
-      // 出生民國年與虛歲（未輸入時顯示空白狀態）
+      // 出生民國年與虛歲（未填時呈現空白待輸入狀態）
       const rawRocStr = document.getElementById("rocYearInput").value.trim();
-      const rocYear = rawRocStr !== "" ? parseInt(rawRocStr, 10) : NaN;
-      if (!isNaN(rocYear) && rocYear > 0) {
-        document.getElementById("boardBirthText").textContent = `民國 ${rocYear} 年生`;
+      const parsedRocYear = rawRocStr !== "" ? parseInt(rawRocStr, 10) : NaN;
+      const hasBirthYear = !isNaN(parsedRocYear) && parsedRocYear > 0;
+      const agePill = document.getElementById("boardAgePill");
 
-        const nominalAge = Math.max(0, baseRocYear - rocYear);
+      let nominalAge = null;
+      if (hasBirthYear) {
+        document.getElementById("boardBirthText").textContent = `民國 ${parsedRocYear} 年生`;
+        nominalAge = Math.max(0, baseRocYear - parsedRocYear);
         const ageEl = getElementFromNumber(nominalAge);
-        const agePill = document.getElementById("boardAgePill");
         agePill.textContent = `${nominalAge}歲・${ageEl}`;
         agePill.className = `age-pill el-${ageEl}`;
 
         // 納音（出生年）
-        const ny = getGanzhiAndNayin(rocYear);
+        const ny = getGanzhiAndNayin(parsedRocYear);
         document.getElementById("boardGanzhi").textContent = ny.ganzhi;
         document.getElementById("boardNayinEl").textContent = ny.nayinEl;
         document.getElementById("boardNayinName").textContent = ny.nayinName;
@@ -2201,18 +2473,17 @@
         });
       } else {
         document.getElementById("boardBirthText").textContent = "民國 — 年生";
-        const agePill = document.getElementById("boardAgePill");
         agePill.textContent = "—歲";
-        agePill.className = "age-pill";
+        agePill.className = "age-pill el-empty";
 
         document.getElementById("boardGanzhi").textContent = "—";
         document.getElementById("boardNayinEl").textContent = "—";
-        document.getElementById("boardNayinName").textContent = "待輸入生年";
-        document.getElementById("boardNayinBox").className = "el-box el-box-col";
+        document.getElementById("boardNayinName").textContent = "待輸入";
+        document.getElementById("boardNayinBox").className = "el-box el-box-col el-empty";
 
         ["This", "Last", "Next"].forEach(period => {
           document.getElementById(`slotIdea1${period}El`).textContent = "—";
-          document.getElementById(`slotIdea1${period}`).className = "v-slot-nayin-sync";
+          document.getElementById(`slotIdea1${period}`).className = "v-slot-nayin-sync el-empty";
         });
       }
 
@@ -2248,42 +2519,65 @@
       document.getElementById("slot4LastYun").textContent = yunText;
       document.getElementById("slot4NextYun").textContent = yunText;
 
-      // 五格計算
-      const tianNum = s1 + 1;
-      const tianEl = getElementFromNumber(tianNum);
-      document.getElementById("boardTianEl").textContent = tianEl;
-      document.getElementById("boardTianNum").textContent = `(${tianNum})`;
-      document.getElementById("boardTianBox").className = `el-box el-${tianEl}`;
+      // 五格計算（未輸入姓名時顯示空白待輸入狀態）
+      let palaceInfoMap = null;
+      if (hasName) {
+        const tianNum = s1 + 1;
+        const tianEl = getElementFromNumber(tianNum);
+        document.getElementById("boardTianEl").textContent = tianEl;
+        document.getElementById("boardTianNum").textContent = `(${tianNum})`;
+        document.getElementById("boardTianBox").className = `el-box el-${tianEl}`;
 
-      const renNum = s1 + s2;
-      const renEl = getElementFromNumber(renNum);
-      document.getElementById("boardRenEl").textContent = renEl;
-      document.getElementById("boardRenNum").textContent = `(${renNum})`;
-      document.getElementById("boardRenBox").className = `el-box el-${renEl}`;
+        const renNum = s1 + s2;
+        const renEl = getElementFromNumber(renNum);
+        document.getElementById("boardRenEl").textContent = renEl;
+        document.getElementById("boardRenNum").textContent = `(${renNum})`;
+        document.getElementById("boardRenBox").className = `el-box el-${renEl}`;
 
-      const diNum = c3 ? (s2 + s3) : (s2 + 1);
-      const diEl = getElementFromNumber(diNum);
-      document.getElementById("boardDiEl").textContent = diEl;
-      document.getElementById("boardDiNum").textContent = `(${diNum})`;
-      document.getElementById("boardDiBox").className = `el-box el-${diEl}`;
+        const diNum = c3 ? (s2 + s3) : (s2 + 1);
+        const diEl = getElementFromNumber(diNum);
+        document.getElementById("boardDiEl").textContent = diEl;
+        document.getElementById("boardDiNum").textContent = `(${diNum})`;
+        document.getElementById("boardDiBox").className = `el-box el-${diEl}`;
 
-      const waiNum = c3 ? (s3 + 1) : 2;
-      const waiEl = getElementFromNumber(waiNum);
-      document.getElementById("boardWaiEl").textContent = waiEl;
-      document.getElementById("boardWaiNum").textContent = `(${waiNum})`;
-      document.getElementById("boardWaiBox").className = `el-box el-${waiEl}`;
+        const waiNum = c3 ? (s3 + 1) : 2;
+        const waiEl = getElementFromNumber(waiNum);
+        document.getElementById("boardWaiEl").textContent = waiEl;
+        document.getElementById("boardWaiNum").textContent = `(${waiNum})`;
+        document.getElementById("boardWaiBox").className = `el-box el-${waiEl}`;
 
-      const zongNum = s1 + s2 + s3;
-      const zongEl = getElementFromNumber(zongNum);
-      document.getElementById("boardZongEl").textContent = zongEl;
-      document.getElementById("boardZongNum").textContent = `(${zongNum})`;
-      document.getElementById("boardZongBox").className = `zong-pill el-${zongEl}`;
+        const zongNum = s1 + s2 + s3;
+        const zongEl = getElementFromNumber(zongNum);
+        document.getElementById("boardZongEl").textContent = zongEl;
+        document.getElementById("boardZongNum").textContent = `(${zongNum})`;
+        document.getElementById("boardZongBox").className = `zong-pill el-${zongEl}`;
 
-      document.getElementById("formulaSummaryText").textContent =
-        `算式核對：姓${s1}＋名①${s2}＋名②${s3}＝總${zongNum}`;
-      if (c1 || c2 || c3 || rawRocStr || (yunText && yunText !== "—")) {
-        scheduleCloudSync(false);
+        palaceInfoMap = {
+          tian: { el: tianEl, num: tianNum },
+          ren:  { el: renEl,  num: renNum },
+          di:   { el: diEl,   num: diNum },
+          wai:  { el: waiEl,  num: waiNum },
+          zong: { el: zongEl, num: zongNum }
+        };
+
+        document.getElementById("formulaSummaryText").textContent =
+          `算式核對：姓${s1}＋名①${s2}＋名②${s3}＝總${zongNum}`;
+      } else {
+        ["Tian", "Ren", "Di", "Wai"].forEach(p => {
+          document.getElementById(`board${p}El`).textContent = "—";
+          document.getElementById(`board${p}Num`).textContent = "";
+          document.getElementById(`board${p}Box`).className = "el-box el-empty";
+        });
+        document.getElementById("boardZongEl").textContent = "—";
+        document.getElementById("boardZongNum").textContent = "";
+        document.getElementById("boardZongBox").className = "zong-pill el-empty";
+
+        document.getElementById("formulaSummaryText").textContent =
+          hasBirthYear ? "算式核對：請輸入姓名" : "算式核對：請輸入姓名與出生民國年";
       }
+
+      // 依目前年齡自動高亮現行大運宮位與轉運倒數提示
+      updateActiveFortuneHighlight(nominalAge, palaceInfoMap, hasName);
     }
 
     function clearInputs() {
@@ -2294,9 +2588,11 @@
       document.getElementById("yunTextInput").value = "";
       setAllFifteenSlot5Values({});
       prevLastChar = "";
-      handleNameInput();
+      activeRecordId = null;
+      updateEditingRecordUI();
+      handleNameInput(false);
       recallYunFromLastChar(false);
-      showToast("已清空姓名、蘊格與所有留空選填格");
+      showToast("已清空姓名、出生年、蘊格與所有留空選填格");
     }
 
     function toggleInputPanel() {
@@ -2328,38 +2624,198 @@
       document.getElementById("recordCountBtn").textContent = `命例(${list.length})`;
     }
 
-    function saveCurrentRecord() {
+    function updateEditingRecordUI() {
+      const barEl = document.getElementById("editingRecordBar");
+      const textEl = document.getElementById("editingRecordText");
+      const saveBtn = document.getElementById("saveRecordBtn");
+      const saveAsNewBtn = document.getElementById("saveAsNewBtn");
+      if (!barEl || !saveBtn || !saveAsNewBtn) return;
+
+      const list = getSavedRecords();
+      const target = activeRecordId !== null ? list.find(item => item.id === activeRecordId) : null;
+
+      if (target) {
+        const name = `${target.c1 || ""}${target.c2 || ""}${target.c3 || ""}`;
+        const rocLabel = target.rocYear ? `民國 ${target.rocYear} 年生` : "未填出生年";
+        textEl.textContent = `✏️ 編輯中：${name}（${rocLabel}）`;
+        barEl.classList.remove("hidden");
+        saveAsNewBtn.style.display = "inline-block";
+        saveBtn.textContent = "💾 覆寫更新";
+      } else {
+        activeRecordId = null;
+        barEl.classList.add("hidden");
+        saveAsNewBtn.style.display = "none";
+        saveBtn.textContent = "+ 儲存命例";
+      }
+    }
+
+    function detachActiveRecord() {
+      activeRecordId = null;
+      updateEditingRecordUI();
+      showToast("已退出編輯模式，下次將另存為新命例");
+    }
+
+    function collectCurrentRecordFields() {
       const c1 = document.getElementById("char1").value.trim();
       const c2 = document.getElementById("char2").value.trim();
       const c3 = document.getElementById("char3").value.trim();
       const fullName = `${c1}${c2}${c3}`;
       if (!fullName) {
         showToast("請先輸入姓名再儲存命例");
-        return;
+        return null;
       }
+      return {
+        c1, c2, c3, fullName,
+        strokes: [...currentStrokes],
+        rocYear: document.getElementById("rocYearInput").value,
+        yunText: document.getElementById("yunTextInput").value.trim(),
+        vSlot5Values: getAllFifteenSlot5Values()
+      };
+    }
 
-      const yunText = document.getElementById("yunTextInput").value.trim();
+    function syncYunMemoryOnSave(yunText) {
       const lastChar = getLastNameChar();
       if (lastChar && yunText) {
         saveYunMemoryForChar(lastChar, yunText);
       }
+    }
 
+    function executeSaveAsNewRecord(fields) {
+      syncYunMemoryOnSave(fields.yunText);
       const record = {
         id: Date.now(),
-        c1, c2, c3,
-        strokes: [...currentStrokes],
-        rocYear: document.getElementById("rocYearInput").value,
-        yunText,
-        vSlot5Values: getAllFifteenSlot5Values(),
+        c1: fields.c1,
+        c2: fields.c2,
+        c3: fields.c3,
+        strokes: fields.strokes,
+        rocYear: fields.rocYear,
+        yunText: fields.yunText,
+        vSlot5Values: fields.vSlot5Values,
         createdAt: new Date().toLocaleDateString("zh-TW")
       };
 
       const list = getSavedRecords();
       list.unshift(record);
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      activeRecordId = record.id;
       updateRecordCountBadge();
-      scheduleCloudSync(false);
-      showToast(`已儲存「${fullName}」命例並同步記憶蘊格`);
+      updateEditingRecordUI();
+      scheduleCloudBackup(false);
+      showToast(`已儲存新命例「${fields.fullName}」並同步記憶蘊格`);
+    }
+
+    function executeOverwriteRecord(targetId, fields) {
+      const list = getSavedRecords();
+      const idx = list.findIndex(item => item.id === targetId);
+      if (idx === -1) {
+        executeSaveAsNewRecord(fields);
+        return;
+      }
+
+      syncYunMemoryOnSave(fields.yunText);
+      const orig = list[idx];
+      list[idx] = {
+        ...orig,
+        c1: fields.c1,
+        c2: fields.c2,
+        c3: fields.c3,
+        strokes: fields.strokes,
+        rocYear: fields.rocYear,
+        yunText: fields.yunText,
+        vSlot5Values: fields.vSlot5Values,
+        updatedAt: new Date().toLocaleDateString("zh-TW")
+      };
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      activeRecordId = targetId;
+      updateRecordCountBadge();
+      updateEditingRecordUI();
+      scheduleCloudBackup(false);
+      showToast(`已覆寫更新「${fields.fullName}」命例`);
+    }
+
+    function handleSaveButtonClick() {
+      if (activeRecordId !== null) {
+        overwriteActiveRecord();
+      } else {
+        saveCurrentRecord();
+      }
+    }
+
+    function overwriteActiveRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+
+      const list = getSavedRecords();
+      const orig = list.find(item => item.id === activeRecordId);
+      if (!orig) {
+        executeSaveAsNewRecord(fields);
+        return;
+      }
+
+      const origName = `${orig.c1 || ""}${orig.c2 || ""}${orig.c3 || ""}`;
+      if (origName !== fields.fullName) {
+        openConfirmModal({
+          title: "姓名已變更，請選擇儲存方式",
+          desc: `目前編輯的原命例為「${origName}（民國 ${orig.rocYear} 年生）」，但輸入欄姓名已改為「${fields.fullName}」。要直接覆寫原命例，還是另存為新命例？`,
+          buttons: [
+            {
+              label: "💾 覆寫原命例",
+              variant: "primary",
+              onClick: () => executeOverwriteRecord(orig.id, fields)
+            },
+            {
+              label: "+ 另存為新命例",
+              variant: "secondary",
+              onClick: () => executeSaveAsNewRecord(fields)
+            },
+            { label: "取消", variant: "cancel" }
+          ]
+        });
+        return;
+      }
+
+      executeOverwriteRecord(orig.id, fields);
+    }
+
+    function saveAsNewRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+      executeSaveAsNewRecord(fields);
+    }
+
+    function saveCurrentRecord() {
+      const fields = collectCurrentRecordFields();
+      if (!fields) return;
+
+      // 檢查命例庫是否已存在同姓名＋同出生民國年的紀錄，避免重複建立
+      const list = getSavedRecords();
+      const duplicate = list.find(item =>
+        `${item.c1 || ""}${item.c2 || ""}${item.c3 || ""}` === fields.fullName &&
+        String(item.rocYear) === String(fields.rocYear)
+      );
+
+      if (duplicate) {
+        openConfirmModal({
+          title: "已存在相同命例",
+          desc: `命例庫中已有「${fields.fullName}（民國 ${fields.rocYear} 年生）」。請問要覆寫更新原本紀錄，還是另存一筆新命例？`,
+          buttons: [
+            {
+              label: "💾 覆寫原命例",
+              variant: "primary",
+              onClick: () => executeOverwriteRecord(duplicate.id, fields)
+            },
+            {
+              label: "+ 另存新命例",
+              variant: "secondary",
+              onClick: () => executeSaveAsNewRecord(fields)
+            },
+            { label: "取消", variant: "cancel" }
+          ]
+        });
+        return;
+      }
+
+      executeSaveAsNewRecord(fields);
     }
 
     function loadRecord(id) {
@@ -2385,17 +2841,46 @@
         renderStrokeBadge(i, ch, resolved.source);
       }
 
+      activeRecordId = target.id;
+      updateEditingRecordUI();
       recalculateChart();
       closeDrawer();
-      showToast(`已載入「${target.c1}${target.c2}${target.c3}」`);
+      showToast(`已載入「${target.c1}${target.c2}${target.c3}」（可點「覆寫更新」儲存修改）`);
+    }
+
+    function requestDeleteRecord(id) {
+      const list = getSavedRecords();
+      const target = list.find(item => item.id === id);
+      if (!target) return;
+      const name = `${target.c1 || ""}${target.c2 || ""}${target.c3 || ""}`;
+      openConfirmModal({
+        title: "確認刪除此命例？",
+        desc: `確定要刪除「${name}（民國 ${target.rocYear} 年生）」的排盤紀錄（包含已填寫的意念／作為）嗎？刪除後無法復原。`,
+        buttons: [
+          { label: "取消", variant: "cancel" },
+          {
+            label: "確定刪除",
+            variant: "danger",
+            onClick: () => deleteRecord(id)
+          }
+        ]
+      });
     }
 
     function deleteRecord(id) {
+      const existing = getSavedRecords().find(item => item.id === id);
       const list = getSavedRecords().filter(item => item.id !== id);
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list));
+      if (activeRecordId === id) {
+        activeRecordId = null;
+        updateEditingRecordUI();
+      }
       updateRecordCountBadge();
-      scheduleCloudSync(false);
       renderDrawerContent();
+      scheduleCloudBackup(false);
+      if (existing) {
+        showToast(`已刪除「${existing.c1 || ""}${existing.c2 || ""}${existing.c3 || ""}」命例`);
+      }
     }
 
     function openDrawer(tab) {
@@ -2431,20 +2916,30 @@
           container.innerHTML = `<div style="text-align:center; padding:32px 12px; font-size:12px; color:#726556;">目前尚無儲存紀錄，點擊「+ 儲存命例」即可保存在手機本機。</div>`;
           return;
         }
-        container.innerHTML = list.map(item => `
-          <div class="list-item">
-            <div onclick="loadRecord(${item.id})" style="flex:1; cursor:pointer;">
-              <div class="font-serif-tc" style="font-size:16px; font-weight:900;">
-                ${item.c1}${item.c2}${item.c3}
-                <span style="font-size:12px; font-weight:700; color:#9e2a22; margin-left:6px;">民國 ${item.rocYear} 年生</span>
+        container.innerHTML = list.map(item => {
+          const isEditing = item.id === activeRecordId;
+          const safeName = escapeHtml(`${item.c1 || ""}${item.c2 || ""}${item.c3 || ""}`);
+          const safeRocYear = item.rocYear ? `民國 ${escapeHtml(item.rocYear)} 年生` : "未填出生年";
+          const safeYun = escapeHtml(item.yunText || "—");
+          const safeStrokes = Array.isArray(item.strokes) ? item.strokes.map(n => Number(n) || 0) : [0, 0, 0];
+          const totalStroke = safeStrokes.reduce((a, b) => a + b, 0);
+          const timeInfo = item.updatedAt ? `・更新 ${escapeHtml(item.updatedAt)}` : (item.createdAt ? `・建檔 ${escapeHtml(item.createdAt)}` : "");
+          return `
+            <div class="list-item${isEditing ? " is-editing" : ""}">
+              <div onclick="loadRecord(${Number(item.id)})" style="flex:1; cursor:pointer;">
+                <div class="font-serif-tc" style="font-size:16px; font-weight:900;">
+                  ${safeName}
+                  <span style="font-size:12px; font-weight:700; color:#9e2a22; margin-left:6px;">${safeRocYear}</span>
+                  ${isEditing ? `<span class="editing-pill">編輯中</span>` : ""}
+                </div>
+                <div style="font-size:11px; color:#726556; margin-top:2px;">
+                  筆畫：${safeStrokes.join(" / ")} 畫・總格 ${totalStroke}・蘊：${safeYun}${timeInfo}
+                </div>
               </div>
-              <div style="font-size:11px; color:#726556; margin-top:2px;">
-                筆畫：${item.strokes.join(" / ")} 畫・總格 ${item.strokes.reduce((a,b)=>a+b,0)}・蘊：${item.yunText || "—"}
-              </div>
+              <button type="button" class="btn-del" onclick="requestDeleteRecord(${Number(item.id)})">刪除</button>
             </div>
-            <button type="button" class="btn-del" onclick="deleteRecord(${item.id})">刪除</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } else {
         const map = getYunMemoryMap();
         const entries = Object.entries(map);
@@ -2456,18 +2951,22 @@
           <div style="font-size:11px; color:#726556; margin-bottom:8px; padding:0 4px;">
             當姓名最後一個字（名②，或單名時的名①）相符時，系統會自動帶出對應的「蘊」格內容：
           </div>
-          ${entries.map(([ch, yun]) => `
-            <div class="list-item">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <span class="font-serif-tc" style="width:34px; height:34px; border-radius:9px; background:#efe6d5; border:1px solid #cbbba0; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">${ch}</span>
-                <div>
-                  <div style="font-size:13px; font-weight:900;">對應蘊格：<span style="color:#9e2a22;">${yun}</span></div>
-                  <div style="font-size:10px; color:#726556;">下次尾字輸入「${ch}」自動帶入</div>
+          ${entries.map(([ch, yun]) => {
+            const safeCh = escapeHtml(ch);
+            const safeYun = escapeHtml(yun);
+            return `
+              <div class="list-item">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="font-serif-tc" style="width:34px; height:34px; border-radius:9px; background:#efe6d5; border:1px solid #cbbba0; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900;">${safeCh}</span>
+                  <div>
+                    <div style="font-size:13px; font-weight:900;">對應蘊格：<span style="color:#9e2a22;">${safeYun}</span></div>
+                    <div style="font-size:10px; color:#726556;">下次尾字輸入「${safeCh}」自動帶入</div>
+                  </div>
                 </div>
+                <button type="button" class="btn-del" data-char="${safeCh}" onclick="requestDeleteYunMemory(this.dataset.char)">刪除</button>
               </div>
-              <button type="button" class="btn-del" onclick="deleteYunMemoryEntry('${ch}')">刪除</button>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         `;
       }
     }
@@ -2561,9 +3060,12 @@
           updateRecordCountBadge();
           updateYunMemoryCountBadge();
           updateResetMemoryButtonVisibility();
-          handleNameInput();
+          handleNameInput(false);
           recallYunFromLastChar(false);
           renderDrawerContent();
+          if (addedRecords > 0 || yunCount > 0 || (data.customStrokes && Object.keys(data.customStrokes).length > 0)) {
+            scheduleCloudBackup(false);
+          }
           showToast(`還原完成：新增 ${addedRecords} 筆命例、更新 ${yunCount} 組蘊記憶`);
         } catch (err) {
           showToast("無法讀取備份檔，請確認是否為正確的 .json 檔");
@@ -2574,13 +3076,14 @@
 
 
     // =========================================================================
-    // 9.6 雲端自動彙整引擎（尾字蘊與自訂筆畫強制背景同步 + 命例授權上傳 + 防洗版）
+    // 9.6 試算表「純靜默單向自動備份」引擎
+    //     （連網時自動防洗版單向上傳目前輸入內容、命例、尾字蘊與筆畫訂正，絕不從雲端拉取同步）
     // =========================================================================
     const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycbyo_1hoGK68eJDV87Qtv4ZVI4tJ8wR59oqGhmhEhI1ZsbR4qhOYYC3Gha9NQzwgY_cNLg/exec";
     const STORAGE_KEY_DEVICE_ID = "xu_anon_device_id_v1";
-    const STORAGE_KEY_ALLOW_RECORDS_SYNC = "xu_allow_records_sync_v1";
-    const STORAGE_KEY_LAST_SYNC_HASH = "xu_last_synced_payload_hash_v1";
-    let cloudSyncDebounceTimer = null;
+    const STORAGE_KEY_LAST_BACKUP_HASH = "xu_last_oneway_backup_hash_v2";
+    let cloudBackupDebounceTimer = null;
+    const draftIdCache = {};
 
     function getOrCreateDeviceId() {
       let id = localStorage.getItem(STORAGE_KEY_DEVICE_ID);
@@ -2591,176 +3094,149 @@
       return id;
     }
 
-    function isRecordsSyncAllowed() {
-      return true;
+    function hasAnySlot5Value(slot5Data) {
+      if (!slot5Data || typeof slot5Data !== "object") return false;
+      return ["this", "last", "next"].some(k => {
+        const grp = slot5Data[k];
+        if (!grp) return false;
+        const ideaHas = Array.isArray(grp.idea) && grp.idea.some(Boolean);
+        const actionHas = Array.isArray(grp.action) && grp.action.some(Boolean);
+        return ideaHas || actionHas;
+      });
     }
 
-    function toggleAllowRecordsSync(checked) {
-      localStorage.setItem(STORAGE_KEY_ALLOW_RECORDS_SYNC, checked ? "true" : "false");
-      showToast(checked ? "已開啟：連網時將一併上傳整合已儲存命例" : "已關閉：僅自動上傳尾字蘊與自訂筆畫");
-      scheduleCloudSync(false);
-    }
+    function getCurrentDraftSnapshot() {
+      const char1El = document.getElementById("char1");
+      const char2El = document.getElementById("char2");
+      const char3El = document.getElementById("char3");
+      const rocEl = document.getElementById("rocYearInput");
+      const yunEl = document.getElementById("yunTextInput");
+      if (!char1El || !char2El || !char3El || !rocEl || !yunEl) return null;
 
-    function updateSyncStatusUI(text) {
-      const el = document.getElementById("cloudSyncStatusText");
-      if (el) el.textContent = text;
-    }
+      const c1 = char1El.value.trim();
+      const c2 = char2El.value.trim();
+      const c3 = char3El.value.trim();
+      const fullName = `${c1}${c2}${c3}`;
+      const rocYear = rocEl.value.trim();
+      const yunText = yunEl.value.trim();
+      const vSlot5Values = getAllFifteenSlot5Values();
 
-    function getActiveDraftRecordIfAny() {
-      const c1 = document.getElementById("char1") ? document.getElementById("char1").value.trim() : "";
-      const c2 = document.getElementById("char2") ? document.getElementById("char2").value.trim() : "";
-      const c3 = document.getElementById("char3") ? document.getElementById("char3").value.trim() : "";
-      const rocYear = document.getElementById("rocYearInput") ? document.getElementById("rocYearInput").value.trim() : "";
-      const yunText = document.getElementById("yunTextInput") ? document.getElementById("yunTextInput").value.trim() : "";
-      if (!c1 && !c2 && !c3 && !rocYear && !yunText) return null;
+      if (!fullName && !rocYear && !yunText && !hasAnySlot5Value(vSlot5Values)) {
+        return null;
+      }
+
+      const key = `${fullName}|${rocYear}`;
+      if (!draftIdCache[key]) {
+        draftIdCache[key] = `draft_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      }
+
       return {
-        id: "draft_" + (c1 + c2 + c3 || "unnamed") + "_" + (rocYear || "0"),
-        c1, c2, c3,
+        id: draftIdCache[key],
+        c1,
+        c2,
+        c3,
         strokes: [...currentStrokes],
         rocYear,
         yunText,
-        vSlot5Values: getAllFifteenSlot5Values(),
-        createdAt: new Date().toLocaleDateString("zh-TW")
+        vSlot5Values,
+        createdAt: new Date().toLocaleDateString("zh-TW"),
+        isAutoDraft: true
       };
     }
 
-    function buildSyncPayload() {
-      const saved = getSavedRecords();
-      const draft = getActiveDraftRecordIfAny();
-      const mergedRecords = draft ? [draft, ...saved] : saved;
+    function hasActiveDraftInput() {
+      return getCurrentDraftSnapshot() !== null;
+    }
+
+    function buildOneWayBackupPayload() {
+      const savedRecords = getSavedRecords();
+      const mergedRecords = [...savedRecords];
+      const draft = getCurrentDraftSnapshot();
+
+      if (draft && (draft.c1 || draft.c2 || draft.c3 || draft.rocYear || draft.yunText)) {
+        const draftName = `${draft.c1}${draft.c2}${draft.c3}`;
+        const alreadyExactMatch = savedRecords.some(r =>
+          `${r.c1 || ""}${r.c2 || ""}${r.c3 || ""}` === draftName &&
+          String(r.rocYear || "") === String(draft.rocYear || "") &&
+          String(r.yunText || "") === String(draft.yunText || "") &&
+          JSON.stringify(r.strokes || []) === JSON.stringify(draft.strokes) &&
+          JSON.stringify(r.vSlot5Values || {}) === JSON.stringify(draft.vSlot5Values)
+        );
+        if (!alreadyExactMatch) {
+          mergedRecords.unshift(draft);
+        }
+      }
+
       return {
         deviceId: getOrCreateDeviceId(),
         yunMemory: getYunMemoryMap(),
         customStrokes: getCustomStrokesMap(),
         allowRecordsSync: true,
-        records: mergedRecords
+        records: mergedRecords,
+        currentInput: draft
       };
     }
 
     function scheduleCloudSync(immediate) {
-      clearTimeout(cloudSyncDebounceTimer);
+      scheduleCloudBackup(immediate);
+    }
+
+    function scheduleCloudBackup(immediate) {
+      clearTimeout(cloudBackupDebounceTimer);
       if (immediate) {
-        triggerCloudSync(false, false);
+        triggerCloudBackup(false);
       } else {
-        cloudSyncDebounceTimer = setTimeout(() => {
-          triggerCloudSync(false, false);
-        }, 4000); // 4 秒防洗版延遲合併
+        cloudBackupDebounceTimer = setTimeout(() => {
+          triggerCloudBackup(false);
+        }, 3500); // 3.5 秒防洗版延遲合併靜默上傳
       }
     }
 
-    async function triggerCloudSync(forcePush, isManualClick) {
-      if (!navigator.onLine) {
-        updateSyncStatusUI("雲端同步狀態：目前離線（將於連網後自動上傳）");
-        if (isManualClick) showToast("目前無網路，資料已先保存在手機本機");
-        return;
-      }
+    async function triggerCloudBackup(forcePush) {
+      if (!navigator.onLine) return;
 
-      const payload = buildSyncPayload();
+      const payload = buildOneWayBackupPayload();
+      const hasAnythingToBackup =
+        Object.keys(payload.yunMemory).length > 0 ||
+        Object.keys(payload.customStrokes).length > 0 ||
+        payload.records.length > 0 ||
+        payload.currentInput !== null;
+
+      if (!hasAnythingToBackup) return;
+
       const fingerprint = JSON.stringify({
         y: payload.yunMemory,
         s: payload.customStrokes,
-        a: payload.allowRecordsSync,
-        r: payload.records
+        r: payload.records.map(r => ({
+          n: `${r.c1 || ""}${r.c2 || ""}${r.c3 || ""}`,
+          y: r.rocYear || "",
+          u: r.yunText || "",
+          k: r.strokes || [],
+          v: r.vSlot5Values || {}
+        })),
+        c: payload.currentInput ? {
+          n: `${payload.currentInput.c1}${payload.currentInput.c2}${payload.currentInput.c3}`,
+          y: payload.currentInput.rocYear,
+          u: payload.currentInput.yunText,
+          k: payload.currentInput.strokes,
+          v: payload.currentInput.vSlot5Values
+        } : null
       });
 
-      const lastHash = localStorage.getItem(STORAGE_KEY_LAST_SYNC_HASH);
-      if (!forcePush && lastHash === fingerprint) {
-        updateSyncStatusUI("雲端同步狀態：已與雲端保持最新同步");
-        return;
-      }
+      const lastHash = localStorage.getItem(STORAGE_KEY_LAST_BACKUP_HASH);
+      if (!forcePush && lastHash === fingerprint) return;
 
       try {
-        updateSyncStatusUI("雲端同步狀態：正在背景上傳整合...");
         await fetch(CLOUD_SYNC_URL, {
           method: "POST",
           mode: "no-cors",
+          keepalive: true,
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        localStorage.setItem(STORAGE_KEY_LAST_SYNC_HASH, fingerprint);
-        const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-        updateSyncStatusUI(`雲端同步狀態：已同步（${nowStr}）`);
-        if (isManualClick) showToast("已成功上傳整合至雲端資料庫！");
+        localStorage.setItem(STORAGE_KEY_LAST_BACKUP_HASH, fingerprint);
       } catch (err) {
-        updateSyncStatusUI("雲端同步狀態：上傳暫時失敗，將於下次連網重試");
-        if (isManualClick) showToast("上傳失敗，請稍後再試");
-      }
-    }
-
-    async function pullLatestCloudDict(isManual) {
-      const btn = document.getElementById("pullCloudDictBtn");
-      const origText = btn ? btn.textContent : "";
-      if (!navigator.onLine) {
-        if (isManual) showToast("目前處於離線狀態，請連網後再更新資料庫");
-        return;
-      }
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ 正在檢查並更新最新資料庫...";
-      }
-      try {
-        const resp = await fetch(CLOUD_SYNC_URL + "?t=" + Date.now(), {
-          method: "GET",
-          redirect: "follow"
-        });
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const result = await resp.json();
-        if (!result || result.status !== "ok") {
-          throw new Error((result && result.message) || "雲端尚未開啟讀取或格式錯誤");
-        }
-
-        // 合併尾字「蘊」記憶：優先保留本機使用者已設定的項目，只補入新字（避免蓋掉個人習慣）
-        let addedYun = 0;
-        if (result.yunMemory && typeof result.yunMemory === "object") {
-          const localYun = getYunMemoryMap();
-          Object.keys(result.yunMemory).forEach(ch => {
-            const val = result.yunMemory[ch];
-            if (ch && val && !Object.prototype.hasOwnProperty.call(localYun, ch)) {
-              localYun[ch] = val;
-              addedYun++;
-            }
-          });
-          localStorage.setItem(STORAGE_KEY_YUN_MEMORY, JSON.stringify(localYun));
-        }
-
-        // 合併自訂筆畫：優先保留本機已微調的筆畫，補入雲端新字
-        let addedStrokes = 0;
-        if (result.customStrokes && typeof result.customStrokes === "object") {
-          const localStrokes = getCustomStrokesMap();
-          Object.keys(result.customStrokes).forEach(ch => {
-            const st = Number(result.customStrokes[ch]);
-            if (ch && !isNaN(st) && st > 0 && !Object.prototype.hasOwnProperty.call(localStrokes, ch)) {
-              localStrokes[ch] = st;
-              addedStrokes++;
-            }
-          });
-          localStorage.setItem(STORAGE_KEY_CUSTOM_STROKES, JSON.stringify(localStrokes));
-        }
-
-        updateYunMemoryCountBadge();
-        updateResetMemoryButtonVisibility();
-        handleNameInput();
-        recallYunFromLastChar(false);
-        if (document.getElementById("recordsDrawer") && !document.getElementById("recordsDrawer").classList.contains("hidden")) {
-          renderDrawerContent();
-        }
-
-        if (isManual) {
-          if (addedYun > 0 || addedStrokes > 0) {
-            showToast(`更新完成！新增 ${addedYun} 組蘊記憶、${addedStrokes} 筆字畫校正`);
-          } else {
-            showToast("目前已是最新資料庫，無須額外更新");
-          }
-        }
-      } catch (err) {
-        if (isManual) {
-          showToast("更新失敗：請確認試算表 Apps Script 已加入 doGet 讀取功能");
-        }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = origText;
-        }
+        // 靜默失敗，將於下次連網自動重試
       }
     }
 
@@ -2778,27 +3254,38 @@
     // =========================================================================
     // 10. 初始化啟動
     // =========================================================================
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("DOMContentLoaded", () => {
+      initIosInstallTip();
       initVerticalSlot5Boxes();
       updateResetMemoryButtonVisibility();
       updateRecordCountBadge();
       updateYunMemoryCountBadge();
-      const cachedGroups = await loadCached47035FromIDB();
-      if (cachedGroups) {
-        applyFullGroupsToRuntime(cachedGroups);
-      } else {
-        handleNameInput();
-      }
+      updateEditingRecordUI();
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const confirmModal = document.getElementById("confirmModal");
+          if (confirmModal && !confirmModal.classList.contains("hidden")) {
+            closeConfirmModal();
+          } else {
+            closeDrawer();
+          }
+        }
+      });
+      handleNameInput(false);
       recallYunFromLastChar(false);
-      const cb = document.getElementById("allowRecordsSyncCheckbox");
-      if (cb) cb.checked = isRecordsSyncAllowed();
+
+      // 連網恢復、切出或切回前景時，自動靜默單向上傳備份（不從雲端拉取同步）
       window.addEventListener("online", () => {
-        scheduleCloudSync(true);
+        scheduleCloudBackup(true);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (navigator.onLine) {
+          scheduleCloudBackup(true);
+        }
       });
       if (navigator.onLine) {
-        setTimeout(() => { triggerCloudSync(false, false); }, 1500);
+        setTimeout(() => { triggerCloudBackup(false); }, 1500);
       }
-
     });
   </script>
 </body>

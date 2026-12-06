@@ -1,4 +1,4 @@
-const CACHE_NAME = "xu-name-destiny-pwa-v4";
+const CACHE_NAME = "xu-name-destiny-pwa-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // 跨網域請求（例如試算表、線上康熙字典、Unihan）不快取、不攔截
+  // 跨網域請求（例如試算表、線上康熙字典）不快取、不攔截
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
