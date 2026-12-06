@@ -1019,7 +1019,7 @@
         </button>
         <button type="button" class="btn-pill" onclick="openDrawer('yunMemory')">
           <span>🧠</span>
-          <span id="yunMemoryCountBtn">蘊記憶(0)</span>
+          <span id="yunMemoryCountBtn">蘊記憶(1)</span>
         </button>
         <button type="button" id="toggleInputBtn" class="btn-pill btn-dark" onclick="toggleInputPanel()">
           收合
@@ -1056,7 +1056,7 @@
         </div>
         <div class="field-col">
           <label class="field-label" for="rocYearInput">⑩ 民國年</label>
-          <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="民國" oninput="recalculateChart()" class="char-input" style="font-size:18px;" />
+          <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="如 67" oninput="recalculateChart()" class="char-input" style="font-size:18px;" />
         </div>
       </div>
 
@@ -1091,9 +1091,6 @@
         <div class="stroke-header" style="flex-wrap:wrap; gap:4px;">
           <span id="dictStatusTitle" class="stroke-header-title">📖 康熙字典全本（內建 68,874 字）</span>
           <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <button type="button" id="upgradeFullBtn" class="btn-sm" style="font-size:10px; padding:2px 6px; background:#dcfce7; color:#166534; border-color:#86efac;" onclick="upgradeFullKangxi47035()" title="一鍵從 Unicode 官方同步 47,035 字全本康熙字典並永久儲存">
-              🔄 線上同步更新字庫
-            </button>
 
             <button type="button" class="btn-sm" style="font-size:10px; padding:2px 6px; background:#fffdf9;" onclick="lookupKangxiOnline()" title="開啟康熙字典網上版核對生僻字筆畫">
               🔍 查康熙網
@@ -1108,11 +1105,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel1" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge1" class="badge-src src-empty">無字</span>
+              <span id="strokeBadge1" class="badge-src src-kangxi">康熙</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(1, -1)">−</button>
-              <span id="strokeVal1" class="step-val">0</span>
+              <span id="strokeVal1" class="step-val">17</span>
               <button type="button" class="step-btn" onclick="adjustStroke(1, 1)">+</button>
             </div>
           </div>
@@ -1120,11 +1117,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel2" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge2" class="badge-src src-empty">無字</span>
+              <span id="strokeBadge2" class="badge-src src-kangxi">康熙</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(2, -1)">−</button>
-              <span id="strokeVal2" class="step-val">0</span>
+              <span id="strokeVal2" class="step-val">15</span>
               <button type="button" class="step-btn" onclick="adjustStroke(2, 1)">+</button>
             </div>
           </div>
@@ -1132,11 +1129,11 @@
           <div class="stroke-card">
             <div class="stroke-top">
               <strong id="strokeCharLabel3" class="font-serif-tc" style="font-size:14px;">—</strong>
-              <span id="strokeBadge3" class="badge-src src-empty">無字</span>
+              <span id="strokeBadge3" class="badge-src src-kangxi">康熙</span>
             </div>
             <div class="stepper">
               <button type="button" class="step-btn" onclick="adjustStroke(3, -1)">−</button>
-              <span id="strokeVal3" class="step-val">0</span>
+              <span id="strokeVal3" class="step-val">10</span>
               <button type="button" class="step-btn" onclick="adjustStroke(3, 1)">+</button>
             </div>
           </div>
@@ -1152,7 +1149,7 @@
 
         <div class="age-wrap">
           <span class="age-title">歲</span>
-          <span id="boardAgePill" class="age-pill">—歲・—</span>
+          <span id="boardAgePill" class="age-pill">—歲</span>
         </div>
 
         <button type="button" class="base-year-btn" onclick="changeBaseYear()" title="點擊切換基準民國年（自動換算納音五行）">
@@ -1167,11 +1164,11 @@
           <!-- 1. 納 -->
           <div class="slot-item">
             <div class="slot-label">
-              納 <span id="boardGanzhi" style="color:var(--accent-crimson); font-weight:900;">—</span>
+              納 <span id="boardGanzhi" style="color:var(--accent-crimson); font-weight:900;">戊午</span>
             </div>
-            <div id="boardNayinBox" class="el-box el-box-col">
-              <span id="boardNayinEl" class="el-char">—</span>
-              <span id="boardNayinName" class="nayin-sub">—</span>
+            <div id="boardNayinBox" class="el-box el-box-col el-火">
+              <span id="boardNayinEl" class="el-char">火</span>
+              <span id="boardNayinName" class="nayin-sub">天上火</span>
             </div>
             <div class="slot-underline"></div>
           </div>
@@ -1205,19 +1202,19 @@
           <div class="char-grid-box">
             <span class="char-idx">①</span>
             <span id="boardChar1" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke1" class="char-stroke">0畫</span>
+            <span id="boardCharStroke1" class="char-stroke">17畫</span>
           </div>
 
           <div class="char-grid-box">
             <span class="char-idx">②</span>
             <span id="boardChar2" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke2" class="char-stroke">0畫</span>
+            <span id="boardCharStroke2" class="char-stroke">15畫</span>
           </div>
 
           <div class="char-grid-box">
             <span class="char-idx">③</span>
             <span id="boardChar3" class="char-main font-serif-tc">　</span>
-            <span id="boardCharStroke3" class="char-stroke">0畫</span>
+            <span id="boardCharStroke3" class="char-stroke">10畫</span>
           </div>
         </div>
 
@@ -1456,11 +1453,7 @@
 
       
 
-      <div style="margin-top:8px;">
-        <button type="button" id="pullCloudDictBtn" class="btn-sm" style="width:100%; background:#dbeafe; color:#1e40af; border-color:#93c5fd; font-weight:800; padding:7px 10px;" onclick="pullLatestCloudDict(true)">
-          🔄 更新至最新資料庫（同步雲端蘊記憶與筆畫）
-        </button>
-      </div>
+
       <div id="drawerBody" class="modal-body"></div>
     </div>
   </div>
@@ -1656,9 +1649,7 @@
       if (val) {
         selectEl.classList.add("has-el", `el-${val}`);
       }
-      if (navigator.onLine) {
-        scheduleCloudSync(false);
-      }
+      scheduleCloudSync(false);
     }
 
     function getAllFifteenSlot5Values() {
@@ -2184,12 +2175,10 @@
       document.getElementById("boardCharStroke2").textContent = `${s2}畫`;
       document.getElementById("boardCharStroke3").textContent = `${s3}畫`;
 
-      // 出生民國年與虛歲（未輸入時保持空白顯示）
+      // 出生民國年與虛歲（未輸入時顯示空白狀態）
       const rawRocStr = document.getElementById("rocYearInput").value.trim();
-      const rocYear = parseInt(rawRocStr, 10);
-      const hasValidRoc = rawRocStr !== "" && !isNaN(rocYear) && rocYear > 0;
-
-      if (hasValidRoc) {
+      const rocYear = rawRocStr !== "" ? parseInt(rawRocStr, 10) : NaN;
+      if (!isNaN(rocYear) && rocYear > 0) {
         document.getElementById("boardBirthText").textContent = `民國 ${rocYear} 年生`;
 
         const nominalAge = Math.max(0, baseRocYear - rocYear);
@@ -2213,12 +2202,12 @@
       } else {
         document.getElementById("boardBirthText").textContent = "民國 — 年生";
         const agePill = document.getElementById("boardAgePill");
-        agePill.textContent = "—歲・—";
+        agePill.textContent = "—歲";
         agePill.className = "age-pill";
 
         document.getElementById("boardGanzhi").textContent = "—";
         document.getElementById("boardNayinEl").textContent = "—";
-        document.getElementById("boardNayinName").textContent = "—";
+        document.getElementById("boardNayinName").textContent = "待輸入生年";
         document.getElementById("boardNayinBox").className = "el-box el-box-col";
 
         ["This", "Last", "Next"].forEach(period => {
@@ -2292,7 +2281,7 @@
 
       document.getElementById("formulaSummaryText").textContent =
         `算式核對：姓${s1}＋名①${s2}＋名②${s3}＝總${zongNum}`;
-      if (navigator.onLine && (c1 || c2 || c3 || rawRocStr || yunText !== "—")) {
+      if (c1 || c2 || c3 || rawRocStr || (yunText && yunText !== "—")) {
         scheduleCloudSync(false);
       }
     }
@@ -2606,53 +2595,45 @@
       return true;
     }
 
-    function updateSyncStatusUI(text) {
-      // 靜默背景同步，不在介面顯示任何狀態文字
+    function toggleAllowRecordsSync(checked) {
+      localStorage.setItem(STORAGE_KEY_ALLOW_RECORDS_SYNC, checked ? "true" : "false");
+      showToast(checked ? "已開啟：連網時將一併上傳整合已儲存命例" : "已關閉：僅自動上傳尾字蘊與自訂筆畫");
+      scheduleCloudSync(false);
     }
 
-    function getCurrentDraftSnapshot() {
-      const c1 = (document.getElementById("char1")?.value || "").trim();
-      const c2 = (document.getElementById("char2")?.value || "").trim();
-      const c3 = (document.getElementById("char3")?.value || "").trim();
-      const rocYear = (document.getElementById("rocYearInput")?.value || "").trim();
-      const yunText = (document.getElementById("yunTextInput")?.value || "").trim();
+    function updateSyncStatusUI(text) {
+      const el = document.getElementById("cloudSyncStatusText");
+      if (el) el.textContent = text;
+    }
+
+    function getActiveDraftRecordIfAny() {
+      const c1 = document.getElementById("char1") ? document.getElementById("char1").value.trim() : "";
+      const c2 = document.getElementById("char2") ? document.getElementById("char2").value.trim() : "";
+      const c3 = document.getElementById("char3") ? document.getElementById("char3").value.trim() : "";
+      const rocYear = document.getElementById("rocYearInput") ? document.getElementById("rocYearInput").value.trim() : "";
+      const yunText = document.getElementById("yunTextInput") ? document.getElementById("yunTextInput").value.trim() : "";
       if (!c1 && !c2 && !c3 && !rocYear && !yunText) return null;
       return {
+        id: "draft_" + (c1 + c2 + c3 || "unnamed") + "_" + (rocYear || "0"),
         c1, c2, c3,
         strokes: [...currentStrokes],
         rocYear,
         yunText,
         vSlot5Values: getAllFifteenSlot5Values(),
-        updatedAt: new Date().toISOString()
+        createdAt: new Date().toLocaleDateString("zh-TW")
       };
     }
 
     function buildSyncPayload() {
-      const records = [...getSavedRecords()];
-      const draft = getCurrentDraftSnapshot();
-      if (draft && (draft.c1 || draft.c2 || draft.c3)) {
-        const draftName = `${draft.c1}${draft.c2}${draft.c3}`;
-        const alreadySaved = records.some(r => `${r.c1}${r.c2}${r.c3}` === draftName && String(r.rocYear || "") === draft.rocYear && (r.yunText || "") === draft.yunText);
-        if (!alreadySaved) {
-          records.unshift({
-            id: "live_" + draftName + "_" + (draft.rocYear || ""),
-            c1: draft.c1,
-            c2: draft.c2,
-            c3: draft.c3,
-            strokes: draft.strokes,
-            rocYear: draft.rocYear,
-            yunText: draft.yunText,
-            vSlot5Values: draft.vSlot5Values,
-            createdAt: new Date().toLocaleDateString("zh-TW")
-          });
-        }
-      }
+      const saved = getSavedRecords();
+      const draft = getActiveDraftRecordIfAny();
+      const mergedRecords = draft ? [draft, ...saved] : saved;
       return {
         deviceId: getOrCreateDeviceId(),
         yunMemory: getYunMemoryMap(),
         customStrokes: getCustomStrokesMap(),
         allowRecordsSync: true,
-        records: records
+        records: mergedRecords
       };
     }
 
@@ -2817,9 +2798,7 @@
       if (navigator.onLine) {
         setTimeout(() => { triggerCloudSync(false, false); }, 1500);
       }
-      if (navigator.onLine) {
-        setTimeout(() => { pullLatestCloudDict(false); }, 2500);
-      }
+
     });
   </script>
 </body>
