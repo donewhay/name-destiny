@@ -2498,15 +2498,15 @@
       <div class="grid-3" style="margin-bottom:8px;">
         <div class="field-col">
           <label class="field-label" for="char1">① 姓氏</label>
-          <input id="char1" type="text" maxlength="1" value="" placeholder="姓" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char1" type="text" maxlength="1" value="" placeholder="姓" autocomplete="off" oninput="handleNameInput()" onchange="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char2">② 名①</label>
-          <input id="char2" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char2" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" onchange="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char3">③ 名②</label>
-          <input id="char3" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char3" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" onchange="handleNameInput()" class="char-input font-serif-tc" />
         </div>
       </div>
 
@@ -2596,7 +2596,7 @@
       <!-- 尾字自動學習「蘊」狀態提示與快捷選單 -->
       <div class="yun-helper-bar">
         <div id="yunMemoryStatus" class="yun-status-text">
-          💡 輸入姓名尾字與「蘊」後將自動學習記憶
+          💡 輸入姓名尾字將自動帶出蘊格（記憶優先，無記憶依康熙部首公式推算）
         </div>
         <div class="yun-quick-chips">
           <button type="button" class="chip-btn" onclick="applyQuickYun('火／土')">火／土</button>
@@ -3022,7 +3022,7 @@
   <script src="./bazi-wuxing.js"></script>
   <script src="./ziwei-north.js"></script>
   <script src="./chart-views.js"></script>
-  <script src="./yun-formula.js"></script>
+  <script src="./yun-formula.js?v=11"></script>
 
   <script>
 
@@ -3033,8 +3033,20 @@
     // =========================================================================
     (function setupOfflinePWA() {
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        let hadController = Boolean(navigator.serviceWorker.controller);
+        let reloadedForUpdate = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController && !reloadedForUpdate) {
+            reloadedForUpdate = true;
+            window.location.reload();
+          }
+        });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+            if (reg && typeof reg.update === "function") {
+              reg.update().catch(() => {});
+            }
+          }).catch(() => {
             // 非 HTTPS 或不支援 Service Worker 的環境略過
           });
         });
@@ -3567,9 +3579,12 @@
       }
 
       const currentLastChar = getLastNameChar();
+      const currentYunVal = document.getElementById("yunTextInput").value.trim();
       if (currentLastChar !== prevLastChar) {
         prevLastChar = currentLastChar;
         recallYunFromLastChar(true);
+      } else if (currentLastChar && !currentYunVal && lastYunSource === "none") {
+        recallYunFromLastChar(false);
       }
 
       recalculateChart();
@@ -4286,6 +4301,9 @@
             setBoardYunBadge("none");
           }
         }
+      } else if (prevLastChar && !target.yunText) {
+        lastYunSource = "none";
+        recallYunFromLastChar(false);
       } else {
         setBoardYunBadge("none");
       }
@@ -4779,6 +4797,14 @@
     window.addEventListener("DOMContentLoaded", () => {
       initIosInstallTip();
       initVerticalSlot5Boxes();
+      ["char1", "char2", "char3"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("compositionend", () => {
+            setTimeout(() => handleNameInput(), 0);
+          });
+        }
+      });
       resetFormToBlankState();
       updateResetMemoryButtonVisibility();
       updateRecordCountBadge();

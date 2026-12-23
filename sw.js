@@ -1,4 +1,4 @@
-const CACHE_NAME = "xu-name-destiny-pwa-v10";
+const CACHE_NAME = "xu-name-destiny-pwa-v11";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -42,20 +42,35 @@ self.addEventListener("fetch", (event) => {
   // 跨網域請求（例如試算表、線上康熙字典）不快取、不攔截
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
+  // 圖示等靜態圖片採快取優先（Cache-First）
+  if (/\.(png|jpg|jpeg|svg|ico|webp)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
-        })
-        .catch(() => cached || caches.match("./index.html"));
+        });
+      })
+    );
+    return;
+  }
 
-      // 優先回傳本機快取以達秒開與完全離線可用，同時背景更新最新檔案
-      return cached || networkFetch;
-    })
+  // HTML / JS / manifest 採網路優先（Network-First），確保更新後立即可見最新功能，離線時自動退回本機快取
+  event.respondWith(
+    fetch(req, { cache: "no-cache" })
+      .then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match("./index.html"))
+      )
   );
 });
