@@ -1,7 +1,12 @@
-const CACHE_NAME = "xu-name-destiny-pwa-v6";
+const CACHE_NAME = "xu-name-destiny-pwa-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./calendar-engine.js",
+  "./bazi-wuxing.js",
+  "./ziwei-north.js",
+  "./chart-views.js",
+  "./yun-formula.js",
   "./manifest.json",
   "./icon-180.png",
   "./icon-192.png",

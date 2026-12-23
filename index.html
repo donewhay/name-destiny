@@ -107,24 +107,27 @@
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 900;
       margin: 0;
-      line-height: 1.2;
+      line-height: 1.25;
       color: var(--ink-dark);
+      white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--ink-muted);
-      margin: 0;
-      font-weight: 500;
+      margin: 2px 0 0;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0.2px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -132,14 +135,15 @@
       border: 1px solid var(--border-tan);
       background: var(--card-bg);
       color: var(--ink-dark);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 6px 9px;
+      padding: 5px 7px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      white-space: nowrap;
       transition: transform 0.1s;
     }
 
@@ -178,9 +182,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #5a4e41;
+      white-space: nowrap;
     }
 
     .title-bar {
@@ -188,22 +193,25 @@
       height: 14px;
       border-radius: 4px;
       background: var(--accent-crimson);
+      flex-shrink: 0;
     }
 
     .btn-group {
       display: flex;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .btn-sm {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 8px;
       border: 1px solid var(--border-tan);
       background: #f3ece0;
       color: #5a4e41;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-primary {
@@ -827,6 +835,12 @@
       border: 1px solid #f59e0b;
     }
 
+    .yun-learned-tag.is-formula {
+      background: #e8f1fb;
+      color: #164e87;
+      border-color: #8cb7e3;
+    }
+
     .yun-learned-tag.hidden {
       display: none;
     }
@@ -1267,6 +1281,1162 @@
     .toast.show {
       opacity: 1;
     }
+
+    /* ==================== 出生年月日／時辰／性別擴充輸入區 ==================== */
+    .birth-ext-box {
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: #faf6ee;
+      border: 1px solid #dfd2bc;
+    }
+
+    .birth-ext-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .cal-switch-group {
+      display: inline-flex;
+      background: #efe6d5;
+      border: 1px solid var(--border-tan);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .cal-seg-btn {
+      border: none;
+      background: transparent;
+      color: #5a4e41;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .cal-seg-btn.active {
+      background: var(--ink-dark);
+      color: #fffdf9;
+    }
+
+    .leap-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c2d12;
+      cursor: pointer;
+    }
+
+    .leap-check-wrap.hidden {
+      display: none;
+    }
+
+    .birth-ymd-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 6px;
+      align-items: end;
+      margin-bottom: 6px;
+    }
+
+    .birth-hg-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .birth-mini-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 9px;
+      border: 1.3px solid var(--border-tan);
+      background-color: #fffdf9;
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      padding: 0 6px;
+      outline: none;
+    }
+
+    .birth-mini-input:focus {
+      border-color: var(--accent-crimson);
+    }
+
+    .hour-select-wrap {
+      position: relative;
+      width: 100%;
+      height: 40px;
+      border-radius: 9px;
+      border: 1.3px solid var(--border-tan);
+      background-color: #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+    }
+
+    .hour-select-wrap:focus-within {
+      border-color: var(--accent-crimson);
+    }
+
+    .hour-select-display {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      text-align: center;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .hour-select-display.is-placeholder {
+      color: #6b5b49;
+    }
+
+    .hour-select-caret {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: #726556;
+      pointer-events: none;
+    }
+
+    .birth-hour-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .gender-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      width: 100%;
+      height: 40px;
+    }
+
+    .gender-btn {
+      width: 100%;
+      border-radius: 9px;
+      border: 1.3px solid var(--border-tan);
+      background: #fffdf9;
+      color: #5a4e41;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gender-btn.active-m {
+      background: #e6f0fa;
+      color: #135296;
+      border-color: #6ea4db;
+    }
+
+    .gender-btn.active-f {
+      background: #fbe9e7;
+      color: #9e2a22;
+      border-color: #e08a83;
+    }
+
+    .birth-sync-note {
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6b5b49;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    /* ==================== 三盤分頁切換列 ==================== */
+    .chart-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #eadfce;
+      border: 1.5px solid var(--border-tan);
+    }
+
+    .chart-tab-btn {
+      border: none;
+      background: transparent;
+      color: #5a4e41;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chart-tab-btn.active {
+      background: linear-gradient(135deg, #2c241d 0%, #433428 100%);
+      color: #f8e3b0;
+      box-shadow: 0 2px 6px rgba(44, 36, 29, 0.22);
+    }
+
+    .board.hidden {
+      display: none;
+    }
+
+    /* ==================== 共用擴充排盤元件 ==================== */
+    .empty-chart-guide {
+      text-align: center;
+      padding: 28px 14px;
+    }
+
+    .empty-chart-icon {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .empty-chart-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .empty-chart-desc {
+      font-size: 12px;
+      color: #5a4e41;
+      line-height: 1.65;
+    }
+
+    .chart-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+      border-bottom: 1px solid var(--border-tan);
+    }
+
+    .chart-main-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chart-sub-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .year-stepper-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f3ece0;
+      border: 1px solid #d5c6ae;
+      border-radius: 9px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .year-stepper-pill button {
+      border: none;
+      background: #fffdf9;
+      color: var(--ink-dark);
+      font-size: 10px;
+      font-weight: 900;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .year-stepper-pill span {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent-crimson);
+      padding: 0 2px;
+      white-space: nowrap;
+    }
+
+    /* ==================== 五行派八字專屬樣式 ==================== */
+    .dm-status-banner {
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border: 1.5px solid;
+    }
+
+    .dm-banner-safe {
+      background: #f2f9f2;
+      border-color: #93c997;
+      color: #1f5c24;
+    }
+
+    .dm-banner-warn {
+      background: #fff9eb;
+      border-color: #e2b857;
+      color: #7c4d00;
+    }
+
+    .dm-banner-danger {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .dm-status-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      margin-bottom: 2px;
+    }
+
+    .dm-status-desc {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .bz-grid-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bz-group-box {
+      background: #faf6ee;
+      border: 1.2px solid #dfd2bc;
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .bz-group-fortune {
+      background: #fcf8ef;
+      border-color: #d9bd82;
+    }
+
+    .bz-group-caption {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #6b5b49;
+      margin-bottom: 6px;
+    }
+
+    .bz-pillars-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bz-pillars-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .bz-pillar {
+      background: #fffdf9;
+      border: 1px solid #dfd2bc;
+      border-radius: 10px;
+      padding: 5px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bz-pillar-day {
+      border: 1.8px solid var(--accent-crimson);
+      background: #fffaf5;
+    }
+
+    .bz-pillar-empty {
+      opacity: 0.72;
+    }
+
+    .bz-col-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .bz-tg-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #5a4e41;
+    }
+
+    .bz-tg-dm {
+      color: var(--accent-crimson);
+      font-weight: 900;
+    }
+
+    .bz-tg-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .bz-gz-box {
+      border-radius: 9px;
+      padding: 5px 2px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .bz-char {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .bz-el-mini {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .bz-section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .bz-sub-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #5a4e41;
+    }
+
+    .dayun-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dayun-chip {
+      flex: 0 0 auto;
+      min-width: 62px;
+      background: #fffdf9;
+      border: 1.2px solid #d5c6ae;
+      border-radius: 10px;
+      padding: 5px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dayun-chip.active {
+      border: 2px solid var(--accent-crimson);
+      background: #fff7eb;
+      box-shadow: 0 2px 6px rgba(158, 42, 34, 0.16);
+    }
+
+    .dayun-age {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .dayun-gz {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin: 3px 0;
+    }
+
+    .dy-dot {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 5px;
+    }
+
+    .dayun-yr {
+      font-size: 9px;
+      font-weight: 700;
+      color: #7a6b5b;
+    }
+
+    .bz-hint-box {
+      background: #f7f1e6;
+      border: 1px dashed #cbbba0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5a4e41;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .flow-month-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #5a4e41;
+    }
+
+    .flow-month-row select {
+      flex: 1;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.2px solid var(--border-tan);
+      background: #fffdf9;
+      color: var(--ink-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .wx-section-head {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin: 10px 0 6px;
+      padding-left: 7px;
+      border-left: 3.5px solid var(--accent-crimson);
+    }
+
+    .wx-dual-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .wx-flow-box {
+      background: #faf6ee;
+      border: 1px solid #dfd2bc;
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .wx-flow-combined {
+      background: #fffaf0;
+      border: 1.3px solid #d4a84e;
+    }
+
+    .wx-flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 5px;
+    }
+
+    .wx-count-row {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .wx-mini-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .wx-mini-zero {
+      background: #eee7db;
+      color: #a69987;
+      border: 1px solid #dfd5c5;
+    }
+
+    .wx-mini-hurt {
+      text-decoration: line-through;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+
+    .wx-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wx-step-line {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-dark);
+    }
+
+    .wx-muted {
+      color: var(--ink-muted);
+    }
+
+    .wx-danger-text {
+      color: #b91c1c;
+    }
+
+    .wx-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 5px;
+      margin-right: 4px;
+    }
+
+    .wx-tag-combine { background: #fef3c7; color: #92400e; }
+    .wx-tag-gen     { background: #dcfce7; color: #166534; }
+    .wx-tag-bridge  { background: #dbeafe; color: #1e40af; }
+    .wx-tag-ctrl    { background: #fee2e2; color: #b91c1c; }
+    .wx-tag-safe    { background: #e7f3e8; color: #236b28; }
+    .wx-tag-none    { background: #ece4d7; color: #726556; }
+
+    .delta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 11px;
+      background: #fffdf9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #dfd2bc;
+    }
+
+    .delta-table th {
+      background: #f1e8d9;
+      color: #5a4e41;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-bottom: 1px solid #dfd2bc;
+      font-size: 10.5px;
+    }
+
+    .delta-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #ede4d5;
+      text-align: center;
+    }
+
+    .delta-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tg-name-cell {
+      text-align: left !important;
+      white-space: nowrap;
+    }
+
+    .delta-sym {
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .delta-note {
+      font-size: 9.5px;
+      color: var(--ink-muted);
+    }
+
+    .delta-up .delta-sym   { color: #15803d; }
+    .delta-down .delta-sym { color: #b91c1c; }
+    .delta-flat .delta-sym { color: #726556; }
+
+    /* ==================== 北派紫微斗數專屬樣式 ==================== */
+    .zw-settings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .zw-settings-row select {
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.2px solid var(--border-tan);
+      background: #faf6ee;
+      color: var(--ink-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 0 5px;
+    }
+
+    .zw-sh-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .zw-sh-row {
+      background: #faf6ee;
+      border: 1px solid #dfd2bc;
+      border-radius: 9px;
+      padding: 5px 8px;
+    }
+
+    .zw-sh-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #5a4e41;
+      margin-bottom: 3px;
+    }
+
+    .zw-sh-stem {
+      color: var(--accent-crimson);
+      margin-left: 3px;
+    }
+
+    .zw-sh-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .zw-sh-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .sh-badge,
+    .sh-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-weight: 900;
+      border-radius: 4px;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .sh-badge {
+      font-size: 10px;
+      padding: 2px 4px;
+    }
+
+    .sh-dot {
+      font-size: 8.5px;
+      padding: 1px 2.5px;
+      margin-left: 1px;
+      vertical-align: top;
+    }
+
+    .sh-lu   { background: #15803d; }
+    .sh-quan { background: #dc2626; }
+    .sh-ke   { background: #1d4ed8; }
+    .sh-ji   { background: #7e22ce; }
+
+    /* 4×4 經典方形十二宮 */
+    .zw-grid-12 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(96px, auto));
+      align-items: stretch;
+      gap: 3px;
+      background: #c7b69b;
+      border: 1.8px solid #3b3127;
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 8px;
+    }
+
+    .zw-center-box {
+      grid-column: 2 / span 2;
+      grid-row: 2 / span 2;
+      min-width: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fffdf8 0%, #f7efe0 100%);
+      border-radius: 6px;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .zw-center-brand {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent-crimson);
+      letter-spacing: 1px;
+    }
+
+    .zw-center-meta {
+      font-size: 10px;
+      line-height: 1.5;
+      color: #4a3f34;
+      font-weight: 700;
+    }
+
+    .zw-center-fly-tip {
+      background: #fff3d6;
+      border: 1px solid #ddb55e;
+      border-radius: 7px;
+      padding: 4px 5px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #6b4300;
+      line-height: 1.35;
+    }
+
+    .zw-cell {
+      background: #fffdf9;
+      border-radius: 5px;
+      padding: 4px 3px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      min-width: 0;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .zw-cell.is-ming {
+      background: #fffaf0;
+    }
+
+    .zw-cell.is-fly-src {
+      border-color: #9e2a22;
+      background: #fff5f2;
+      box-shadow: inset 0 0 0 1px rgba(158, 42, 34, 0.25);
+    }
+
+    .zw-cell.is-fly-target {
+      border-color: #d4a33b;
+      background: #fffbeb;
+    }
+
+    .zw-stars-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .zw-star-major {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #8c1d18;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .zw-star-assist {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1e40af;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .zw-empty-palace {
+      font-size: 9.5px;
+      color: #a89985;
+      font-weight: 700;
+    }
+
+    .zw-stars-minor {
+      font-size: 8.5px;
+      color: #726556;
+      line-height: 1.2;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .zw-self-row,
+    .zw-fly-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .zw-self-tag {
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 0 3px;
+      border-radius: 3px;
+      line-height: 1.3;
+    }
+
+    .zw-self-out {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .zw-self-in {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .zw-fly-land {
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #fff;
+      padding: 0.5px 3px;
+      border-radius: 3px;
+      line-height: 1.3;
+    }
+
+    .zw-cell-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2px;
+      margin-top: 3px;
+      padding-top: 2px;
+      border-top: 1px dashed #e6dac6;
+    }
+
+    .zw-foot-left,
+    .zw-foot-right {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .zw-foot-right {
+      align-items: flex-end;
+    }
+
+    .zw-gz-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #5a4e41;
+    }
+
+    .zw-dx-age {
+      font-size: 8px;
+      font-weight: 700;
+      color: #8c7b65;
+    }
+
+    .zw-palace-name {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .zw-mini-flag {
+      font-size: 7.5px;
+      font-weight: 900;
+      padding: 0 2.5px;
+      border-radius: 3px;
+      margin-bottom: 1px;
+    }
+
+    .flag-laiyin { background: #9e2a22; color: #ffe9a8; }
+    .flag-shen   { background: #e0f2fe; color: #0369a1; }
+    .flag-daxian { background: #fef3c7; color: #92400e; }
+    .flag-flow   { background: #dcfce7; color: #166534; }
+
+    .zw-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 9px;
+    }
+
+    .zw-fly-panel,
+    .zw-self-summary {
+      background: #faf6ee;
+      border: 1.2px solid #dfd2bc;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .zw-fly-panel-head {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .zw-fly-btn-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+
+    .zw-fly-btn {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border-tan);
+      background: #fffdf9;
+      color: #5a4e41;
+      cursor: pointer;
+    }
+
+    .zw-fly-btn.active {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .zw-fly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .zw-fly-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .zw-fly-rel {
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-left: 3px;
+    }
+
+    .zw-clash-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 900;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 0 5px;
+      border-radius: 5px;
+      margin-left: 4px;
+    }
+
+    .zw-self-ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #4a3f34;
+    }
+
+    /* ==================== 可折疊運算公式面板 ==================== */
+    .formula-details {
+      margin-top: 8px;
+      background: #f7f1e6;
+      border: 1.2px solid #d5c6ae;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .formula-details summary {
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #5c3a00;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .formula-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .formula-details[open] summary {
+      border-bottom: 1px solid #dfd2bc;
+      background: #efe5d2;
+    }
+
+    .formula-body {
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #3d332a;
+    }
+
+    .formula-item {
+      margin-bottom: 8px;
+    }
+
+    .formula-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .formula-item ul {
+      margin: 4px 0 0;
+      padding-left: 16px;
+    }
+
+    .formula-item p {
+      margin: 4px 0 0;
+    }
+
+    .formula-item code {
+      background: #ece2d0;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .sihua-ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 5px;
+      font-size: 10.5px;
+      background: #fffdf9;
+      border: 1px solid #dfd2bc;
+    }
+
+    .sihua-ref-table th,
+    .sihua-ref-table td {
+      border: 1px solid #e6dac6;
+      padding: 3px 4px;
+      text-align: center;
+    }
+
+    .sihua-ref-table th {
+      background: #efe6d5;
+      color: #5a4e41;
+    }
   </style>
 </head>
 <body>
@@ -1285,7 +2455,7 @@
         </div>
         <div>
           <h1 class="brand-title">序・姓名歲運排盤</h1>
-          <p class="brand-sub">循序有常・康熙字典與五格納音</p>
+          <p class="brand-sub"><span style="white-space:nowrap;">因勢不逆 安命不憂</span> <span style="white-space:nowrap;">虛己遊世 順天立命</span></p>
         </div>
       </div>
 
@@ -1324,23 +2494,90 @@
         <button type="button" class="chip-btn" onclick="detachActiveRecord()">退出編輯</button>
       </div>
 
-      <!-- 姓名三字 + 出生民國年 -->
-      <div class="grid-4">
+      <!-- 姓名三字 -->
+      <div class="grid-3" style="margin-bottom:8px;">
         <div class="field-col">
           <label class="field-label" for="char1">① 姓氏</label>
-          <input id="char1" type="text" maxlength="1" value="" placeholder="姓" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char1" type="text" maxlength="1" value="" placeholder="姓" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char2">② 名①</label>
-          <input id="char2" type="text" maxlength="1" value="" placeholder="名" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char2" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
         <div class="field-col">
           <label class="field-label" for="char3">③ 名②</label>
-          <input id="char3" type="text" maxlength="1" value="" placeholder="名" oninput="handleNameInput()" class="char-input font-serif-tc" />
+          <input id="char3" type="text" maxlength="1" value="" placeholder="名" autocomplete="off" oninput="handleNameInput()" class="char-input font-serif-tc" />
         </div>
-        <div class="field-col">
-          <label class="field-label" for="rocYearInput">⑩ 民國年</label>
-          <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="年" oninput="handleBirthYearInput()" class="char-input" style="font-size:18px;" />
+      </div>
+
+      <!-- 擴充生辰輸入列：國曆／農曆＋民國年／月／日＋時辰／性別（同步八字與北派紫微） -->
+      <div class="birth-ext-box">
+        <div class="birth-ext-top">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="cal-switch-group" role="group" aria-label="曆法切換">
+              <button type="button" id="calSolarBtn" class="cal-seg-btn active" onclick="setCalendarType('solar')">國曆</button>
+              <button type="button" id="calLunarBtn" class="cal-seg-btn" onclick="setCalendarType('lunar')">農曆</button>
+            </div>
+            <input type="hidden" id="calendarTypeInput" value="solar" />
+            <label id="birthLeapWrap" class="leap-check-wrap hidden">
+              <input type="checkbox" id="birthLeapInput" onchange="handleBirthDetailInput()" />
+              <span id="birthLeapLabel">閏月</span>
+            </label>
+          </div>
+          <span style="font-size:10px; font-weight:800; color:#8c7b65;">同步排盤：五行八字・北派紫微</span>
+        </div>
+
+        <div class="birth-ymd-grid">
+          <div class="field-col">
+            <label class="field-label" for="rocYearInput">⑩ 民國年</label>
+            <input id="rocYearInput" type="number" inputmode="numeric" value="" placeholder="年" autocomplete="off" oninput="handleBirthYearInput()" class="birth-mini-input" />
+          </div>
+          <div class="field-col">
+            <label class="field-label" for="birthMonthInput">出生月</label>
+            <input id="birthMonthInput" type="number" inputmode="numeric" min="1" max="12" value="" placeholder="月" autocomplete="off" oninput="handleBirthDetailInput()" class="birth-mini-input" />
+          </div>
+          <div class="field-col">
+            <label class="field-label" for="birthDayInput">出生日</label>
+            <input id="birthDayInput" type="number" inputmode="numeric" min="1" max="31" value="" placeholder="日" autocomplete="off" oninput="handleBirthDetailInput()" class="birth-mini-input" />
+          </div>
+        </div>
+
+        <div class="birth-hg-grid">
+          <div class="field-col">
+            <label class="field-label" for="birthHourSelect">出生時辰</label>
+            <div class="hour-select-wrap">
+              <span id="birthHourDisplay" class="hour-select-display is-placeholder">未知時辰</span>
+              <span class="hour-select-caret" aria-hidden="true">▾</span>
+              <select id="birthHourSelect" class="birth-hour-native" autocomplete="off" onchange="handleBirthDetailInput()">
+                <option value="">未知時辰</option>
+                <option value="0">早子 00-01</option>
+                <option value="1">丑時 01-03</option>
+                <option value="2">寅時 03-05</option>
+                <option value="3">卯時 05-07</option>
+                <option value="4">辰時 07-09</option>
+                <option value="5">巳時 09-11</option>
+                <option value="6">午時 11-13</option>
+                <option value="7">未時 13-15</option>
+                <option value="8">申時 15-17</option>
+                <option value="9">酉時 17-19</option>
+                <option value="10">戌時 19-21</option>
+                <option value="11">亥時 21-23</option>
+                <option value="12">晚子 23-24</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-col">
+            <label class="field-label">性別</label>
+            <div class="gender-switch">
+              <button type="button" id="genderBtnM" class="gender-btn" onclick="toggleGender('M')">男</button>
+              <button type="button" id="genderBtnF" class="gender-btn" onclick="toggleGender('F')">女</button>
+            </div>
+            <input type="hidden" id="genderInput" value="" />
+          </div>
+        </div>
+
+        <div id="birthDateSyncPreview" class="birth-sync-note">
+          輸入民國年／月／日可同步排盤（八字・紫微）
         </div>
       </div>
 
@@ -1352,7 +2589,7 @@
         </div>
         <div class="inline-box">
           <label for="yunTextInput">⑬ 蘊：</label>
-          <input id="yunTextInput" type="text" value="" oninput="handleYunInput()" placeholder="如 火／土" />
+          <input id="yunTextInput" type="text" value="" autocomplete="off" oninput="handleYunInput()" placeholder="如 火／土" />
         </div>
       </div>
 
@@ -1424,8 +2661,15 @@
       </div>
     </section>
 
-    <!-- 3. 主排盤區 -->
-    <main class="board">
+    <!-- 三盤分頁切換列：姓名歲運 ｜ 五行八字 ｜ 北派紫微 -->
+    <nav class="chart-tabs" role="tablist" aria-label="命盤切換">
+      <button type="button" id="chartTabName" class="chart-tab-btn active" role="tab" onclick="window.XuChartViews && window.XuChartViews.switchChartTab('name')">🏷️ 姓名歲運</button>
+      <button type="button" id="chartTabBazi" class="chart-tab-btn" role="tab" onclick="window.XuChartViews && window.XuChartViews.switchChartTab('bazi')">☯️ 五行八字</button>
+      <button type="button" id="chartTabZiwei" class="chart-tab-btn" role="tab" onclick="window.XuChartViews && window.XuChartViews.switchChartTab('ziwei')">✨ 北派紫微</button>
+    </nav>
+
+    <!-- 3. 主排盤區（姓名歲運） -->
+    <main id="nameBoardSection" class="board">
       <!-- 頂端橫列：左側出生年、中央歲+五行膠囊、右側基準年 -->
       <div class="board-top">
         <div id="boardBirthText" class="birth-label">民國 — 年生</div>
@@ -1718,6 +2962,16 @@
         <span>尾數：12木 34火 56土 78金 90水</span>
       </div>
     </main>
+
+    <!-- 3B. 五行派八字排盤區 -->
+    <section id="baziBoardSection" class="board hidden" aria-label="五行派八字排盤">
+      <div id="baziBoardContent"></div>
+    </section>
+
+    <!-- 3C. 北派紫微斗數排盤區 -->
+    <section id="ziweiBoardSection" class="board hidden" aria-label="北派紫微斗數排盤">
+      <div id="ziweiBoardContent"></div>
+    </section>
   </div>
 
   <!-- 命例與「蘊格學習記憶」抽屜 Modal -->
@@ -1762,6 +3016,13 @@
 
   <!-- 輕量提示 Toast -->
   <div id="toastMsg" class="toast">提示訊息</div>
+
+  <!-- 離線萬年曆、五行派八字、北派紫微、蘊格部首公式與三盤介面渲染模組 -->
+  <script src="./calendar-engine.js"></script>
+  <script src="./bazi-wuxing.js"></script>
+  <script src="./ziwei-north.js"></script>
+  <script src="./chart-views.js"></script>
+  <script src="./yun-formula.js"></script>
 
   <script>
 
@@ -2090,6 +3351,7 @@
       updateYunMemoryCountBadge();
       renderDrawerContent();
       recallYunFromLastChar(false);
+      recalculateChart();
       scheduleCloudSync(false);
       showToast(`已刪除尾字「${char}」的蘊格記憶`);
     }
@@ -2107,48 +3369,93 @@
       return "";
     }
 
+    let lastYunSource = "none"; // "memory" | "formula" | "manual" | "none"
+
+    function setBoardYunBadge(mode) {
+      const boardTag = document.getElementById("boardYunLearnedTag");
+      if (!boardTag) return;
+      boardTag.classList.remove("hidden", "is-formula");
+      if (mode === "memory") {
+        boardTag.textContent = "記憶";
+      } else if (mode === "formula") {
+        boardTag.textContent = "公式";
+        boardTag.classList.add("is-formula");
+      } else {
+        boardTag.classList.add("hidden");
+      }
+    }
+
     function recallYunFromLastChar(shouldNotify = true) {
       const lastChar = getLastNameChar();
       const statusEl = document.getElementById("yunMemoryStatus");
-      const boardTag = document.getElementById("boardYunLearnedTag");
+      const yunInput = document.getElementById("yunTextInput");
 
       if (!lastChar) {
-        statusEl.textContent = "💡 輸入姓名尾字與「蘊」後將自動學習記憶";
-        boardTag.classList.add("hidden");
+        if (lastYunSource === "formula" || lastYunSource === "memory") {
+          yunInput.value = "";
+        }
+        lastYunSource = "none";
+        statusEl.textContent = "💡 輸入姓名尾字將自動帶出蘊格（記憶優先，無記憶依康熙部首公式推算）";
+        setBoardYunBadge("none");
         return;
       }
 
+      // 1. 優先讀取本機「尾字蘊記憶」
       const map = getYunMemoryMap();
       if (Object.prototype.hasOwnProperty.call(map, lastChar) && map[lastChar]) {
         const learnedYun = map[lastChar];
-        document.getElementById("yunTextInput").value = learnedYun;
-        statusEl.textContent = `✨ 已依尾字「${lastChar}」自動帶出蘊格（${learnedYun}）`;
-        boardTag.classList.remove("hidden");
+        yunInput.value = learnedYun;
+        lastYunSource = "memory";
+        statusEl.textContent = `✨ 已依尾字「${lastChar}」記憶帶出蘊格（${learnedYun}）`;
+        setBoardYunBadge("memory");
         if (shouldNotify) {
-          showToast(`已依尾字「${lastChar}」自動帶出蘊格：${learnedYun}`);
+          showToast(`已依尾字「${lastChar}」記憶帶出蘊格：${learnedYun}`);
         }
-      } else {
-        statusEl.textContent = `📝 尾字「${lastChar}」尚未有蘊格紀錄，輸入後自動記憶`;
-        boardTag.classList.add("hidden");
+        return;
       }
+
+      // 2. 無記憶時，依《康熙字典》法定部首與拆件公式自動推算（不寫入記憶庫，手動修改後才記憶）
+      const formulaRes = (window.XuYunFormula && typeof window.XuYunFormula.lookup === "function")
+        ? window.XuYunFormula.lookup(lastChar)
+        : null;
+      if (formulaRes && formulaRes.yun) {
+        yunInput.value = formulaRes.yun;
+        lastYunSource = "formula";
+        const radHint = formulaRes.radChar ? `（${formulaRes.radChar}部）` : "";
+        statusEl.textContent = `🔮 公式推算${radHint}：尾字「${lastChar}」➔「${formulaRes.yun}」（手動修改即記憶）`;
+        setBoardYunBadge("formula");
+        if (shouldNotify) {
+          showToast(`依康熙部首公式推算「${lastChar}」蘊格：${formulaRes.yun}`);
+        }
+        return;
+      }
+
+      if (lastYunSource === "formula" || lastYunSource === "memory") {
+        yunInput.value = "";
+      }
+      lastYunSource = "none";
+      statusEl.textContent = `📝 尾字「${lastChar}」尚未有蘊格紀錄，輸入後自動記憶`;
+      setBoardYunBadge("none");
     }
 
     function handleYunInput() {
       const lastChar = getLastNameChar();
       const yunVal = document.getElementById("yunTextInput").value.trim();
       const statusEl = document.getElementById("yunMemoryStatus");
-      const boardTag = document.getElementById("boardYunLearnedTag");
 
       if (lastChar && yunVal) {
+        lastYunSource = "manual";
         saveYunMemoryForChar(lastChar, yunVal);
         statusEl.textContent = `✅ 已自動記憶：尾字「${lastChar}」➔「${yunVal}」`;
-        boardTag.classList.remove("hidden");
+        setBoardYunBadge("memory");
       } else if (!lastChar) {
+        lastYunSource = "none";
         statusEl.textContent = "💡 請輸入姓名，系統將自動記憶尾字對應的蘊格";
-        boardTag.classList.add("hidden");
+        setBoardYunBadge("none");
       } else {
+        lastYunSource = "none";
         statusEl.textContent = `📝 請輸入尾字「${lastChar}」對應的蘊格內容`;
-        boardTag.classList.add("hidden");
+        setBoardYunBadge("none");
       }
       recalculateChart();
       if (yunVal || hasActiveDraftInput()) {
@@ -2272,6 +3579,59 @@
     }
 
     function handleBirthYearInput() {
+      if (window.XuChartViews) {
+        window.XuChartViews.resetInteractiveSelections();
+      }
+      recalculateChart();
+      if (hasActiveDraftInput()) {
+        scheduleCloudBackup(false);
+      }
+    }
+
+    function updateCalendarToggleUI(calType) {
+      const solarBtn = document.getElementById("calSolarBtn");
+      const lunarBtn = document.getElementById("calLunarBtn");
+      if (solarBtn) solarBtn.classList.toggle("active", calType !== "lunar");
+      if (lunarBtn) lunarBtn.classList.toggle("active", calType === "lunar");
+    }
+
+    function setCalendarType(calType) {
+      const hidden = document.getElementById("calendarTypeInput");
+      if (hidden) hidden.value = calType === "lunar" ? "lunar" : "solar";
+      updateCalendarToggleUI(calType);
+      handleBirthDetailInput();
+    }
+
+    function updateGenderToggleUI(gender) {
+      const btnM = document.getElementById("genderBtnM");
+      const btnF = document.getElementById("genderBtnF");
+      if (btnM) btnM.className = "gender-btn" + (gender === "M" ? " active-m" : "");
+      if (btnF) btnF.className = "gender-btn" + (gender === "F" ? " active-f" : "");
+    }
+
+    function toggleGender(val) {
+      const hidden = document.getElementById("genderInput");
+      if (!hidden) return;
+      const nextVal = hidden.value === val ? "" : val;
+      hidden.value = nextVal;
+      updateGenderToggleUI(nextVal);
+      handleBirthDetailInput();
+    }
+
+    function syncBirthHourDisplay() {
+      const sel = document.getElementById("birthHourSelect");
+      const disp = document.getElementById("birthHourDisplay");
+      if (!sel || !disp) return;
+      const opt = sel.options[sel.selectedIndex];
+      disp.textContent = opt ? opt.textContent : "未知時辰";
+      disp.classList.toggle("is-placeholder", !sel.value);
+    }
+
+    function handleBirthDetailInput() {
+      syncBirthHourDisplay();
+      if (window.XuChartViews) {
+        window.XuChartViews.resetInteractiveSelections();
+      }
       recalculateChart();
       if (hasActiveDraftInput()) {
         scheduleCloudBackup(false);
@@ -2425,6 +3785,18 @@
       showToast(`基準年已切換為民國 ${baseRocYear} 年（${flowNy.ganzhi}・${flowNy.nayinName}）`);
     }
 
+    window.getBaseRocYear = function() {
+      return baseRocYear;
+    };
+
+    window.shiftBaseRocYear = function(delta) {
+      baseRocYear = Math.max(1, baseRocYear + (parseInt(delta, 10) || 0));
+      document.getElementById("baseYearText").textContent = baseRocYear;
+      recalculateChart();
+      const flowNy = getGanzhiAndNayin(baseRocYear);
+      showToast(`基準流年切換為民國 ${baseRocYear} 年（${flowNy.ganzhi}・${flowNy.nayinName}）`);
+    };
+
     function recalculateChart() {
       const c1 = document.getElementById("char1").value.trim();
       const c2 = document.getElementById("char2").value.trim();
@@ -2445,9 +3817,10 @@
       document.getElementById("boardCharStroke2").textContent = c2 ? `${s2}畫` : "—";
       document.getElementById("boardCharStroke3").textContent = c3 ? `${s3}畫` : "—";
 
-      // 出生民國年與虛歲（未填時呈現空白待輸入狀態）
+      // 出生民國年與虛歲（未填時呈現空白待輸入狀態；自動相容輸入西元 4 位數年份）
       const rawRocStr = document.getElementById("rocYearInput").value.trim();
-      const parsedRocYear = rawRocStr !== "" ? parseInt(rawRocStr, 10) : NaN;
+      const parsedRawYear = rawRocStr !== "" ? parseInt(rawRocStr, 10) : NaN;
+      const parsedRocYear = !isNaN(parsedRawYear) ? (parsedRawYear >= 1900 ? parsedRawYear - 1911 : parsedRawYear) : NaN;
       const hasBirthYear = !isNaN(parsedRocYear) && parsedRocYear > 0;
       const agePill = document.getElementById("boardAgePill");
 
@@ -2578,6 +3951,11 @@
 
       // 依目前年齡自動高亮現行大運宮位與轉運倒數提示
       updateActiveFortuneHighlight(nominalAge, palaceInfoMap, hasName);
+
+      // 同步更新五行派八字與北派紫微斗數排盤
+      if (window.XuChartViews) {
+        window.XuChartViews.refreshAllExtendedCharts();
+      }
     }
 
     function clearInputs() {
@@ -2585,14 +3963,33 @@
       document.getElementById("char2").value = "";
       document.getElementById("char3").value = "";
       document.getElementById("rocYearInput").value = "";
+      const mEl = document.getElementById("birthMonthInput");
+      const dEl = document.getElementById("birthDayInput");
+      const hEl = document.getElementById("birthHourSelect");
+      const lEl = document.getElementById("birthLeapInput");
+      const calEl = document.getElementById("calendarTypeInput");
+      const gEl = document.getElementById("genderInput");
+      if (mEl) mEl.value = "";
+      if (dEl) dEl.value = "";
+      if (hEl) hEl.value = "";
+      if (lEl) lEl.checked = false;
+      if (calEl) calEl.value = "solar";
+      if (gEl) gEl.value = "";
+      updateCalendarToggleUI("solar");
+      updateGenderToggleUI("");
+      syncBirthHourDisplay();
+      if (window.XuChartViews) {
+        window.XuChartViews.resetInteractiveSelections();
+      }
       document.getElementById("yunTextInput").value = "";
+      lastYunSource = "none";
       setAllFifteenSlot5Values({});
       prevLastChar = "";
       activeRecordId = null;
       updateEditingRecordUI();
       handleNameInput(false);
       recallYunFromLastChar(false);
-      showToast("已清空姓名、出生年、蘊格與所有留空選填格");
+      showToast("已清空姓名、生辰年月日、蘊格與所有留空選填格");
     }
 
     function toggleInputPanel() {
@@ -2668,6 +4065,12 @@
         c1, c2, c3, fullName,
         strokes: [...currentStrokes],
         rocYear: document.getElementById("rocYearInput").value,
+        calendarType: (document.getElementById("calendarTypeInput") && document.getElementById("calendarTypeInput").value) || "solar",
+        birthMonth: (document.getElementById("birthMonthInput") && document.getElementById("birthMonthInput").value.trim()) || "",
+        birthDay: (document.getElementById("birthDayInput") && document.getElementById("birthDayInput").value.trim()) || "",
+        isLeapMonth: Boolean(document.getElementById("birthLeapInput") && document.getElementById("birthLeapInput").checked),
+        birthHour: (document.getElementById("birthHourSelect") && document.getElementById("birthHourSelect").value) || "",
+        gender: (document.getElementById("genderInput") && document.getElementById("genderInput").value) || "",
         yunText: document.getElementById("yunTextInput").value.trim(),
         vSlot5Values: getAllFifteenSlot5Values()
       };
@@ -2689,6 +4092,12 @@
         c3: fields.c3,
         strokes: fields.strokes,
         rocYear: fields.rocYear,
+        calendarType: fields.calendarType,
+        birthMonth: fields.birthMonth,
+        birthDay: fields.birthDay,
+        isLeapMonth: fields.isLeapMonth,
+        birthHour: fields.birthHour,
+        gender: fields.gender,
         yunText: fields.yunText,
         vSlot5Values: fields.vSlot5Values,
         createdAt: new Date().toLocaleDateString("zh-TW")
@@ -2721,6 +4130,12 @@
         c3: fields.c3,
         strokes: fields.strokes,
         rocYear: fields.rocYear,
+        calendarType: fields.calendarType,
+        birthMonth: fields.birthMonth,
+        birthDay: fields.birthDay,
+        isLeapMonth: fields.isLeapMonth,
+        birthHour: fields.birthHour,
+        gender: fields.gender,
         yunText: fields.yunText,
         vSlot5Values: fields.vSlot5Values,
         updatedAt: new Date().toLocaleDateString("zh-TW")
@@ -2826,12 +4241,54 @@
       document.getElementById("char1").value = target.c1;
       document.getElementById("char2").value = target.c2;
       document.getElementById("char3").value = target.c3;
-      document.getElementById("rocYearInput").value = target.rocYear;
+      document.getElementById("rocYearInput").value = target.rocYear || "";
+      const calType = target.calendarType === "lunar" ? "lunar" : "solar";
+      const calEl = document.getElementById("calendarTypeInput");
+      const mEl = document.getElementById("birthMonthInput");
+      const dEl = document.getElementById("birthDayInput");
+      const lEl = document.getElementById("birthLeapInput");
+      const hEl = document.getElementById("birthHourSelect");
+      const gEl = document.getElementById("genderInput");
+      if (calEl) calEl.value = calType;
+      if (mEl) mEl.value = target.birthMonth || "";
+      if (dEl) dEl.value = target.birthDay || "";
+      if (lEl) lEl.checked = Boolean(target.isLeapMonth);
+      if (hEl) hEl.value = target.birthHour !== undefined && target.birthHour !== null ? String(target.birthHour) : "";
+      if (gEl) gEl.value = target.gender || "";
+      updateCalendarToggleUI(calType);
+      updateGenderToggleUI(target.gender || "");
+      syncBirthHourDisplay();
+      if (window.XuChartViews) {
+        window.XuChartViews.resetInteractiveSelections();
+      }
       document.getElementById("yunTextInput").value = target.yunText || "";
+      lastYunSource = "manual";
 
       setAllFifteenSlot5Values(target.vSlot5Values);
 
       prevLastChar = getLastNameChar();
+      const loadedYunMap = getYunMemoryMap();
+      const loadedStatusEl = document.getElementById("yunMemoryStatus");
+      if (prevLastChar && target.yunText) {
+        if (loadedYunMap[prevLastChar] === target.yunText) {
+          lastYunSource = "memory";
+          setBoardYunBadge("memory");
+          if (loadedStatusEl) loadedStatusEl.textContent = `✨ 已依尾字「${prevLastChar}」記憶帶出蘊格（${target.yunText}）`;
+        } else {
+          const fRes = (window.XuYunFormula && typeof window.XuYunFormula.lookup === "function")
+            ? window.XuYunFormula.lookup(prevLastChar)
+            : null;
+          if (fRes && fRes.yun === target.yunText) {
+            lastYunSource = "formula";
+            setBoardYunBadge("formula");
+            if (loadedStatusEl) loadedStatusEl.textContent = `🔮 公式推算${fRes.radChar ? `（${fRes.radChar}部）` : ""}：尾字「${prevLastChar}」➔「${target.yunText}」（手動修改即記憶）`;
+          } else {
+            setBoardYunBadge("none");
+          }
+        }
+      } else {
+        setBoardYunBadge("none");
+      }
 
       currentStrokes = [...target.strokes];
       for (let i = 1; i <= 3; i++) {
@@ -2919,7 +4376,20 @@
         container.innerHTML = list.map(item => {
           const isEditing = item.id === activeRecordId;
           const safeName = escapeHtml(`${item.c1 || ""}${item.c2 || ""}${item.c3 || ""}`);
-          const safeRocYear = item.rocYear ? `民國 ${escapeHtml(item.rocYear)} 年生` : "未填出生年";
+          const calTag = item.calendarType === "lunar" ? "農曆" : "";
+          const mdPart = (item.birthMonth && item.birthDay)
+            ? ` ${item.isLeapMonth ? "閏" : ""}${escapeHtml(item.birthMonth)}/${escapeHtml(item.birthDay)}`
+            : "";
+          const hourOpt = (item.birthHour !== undefined && item.birthHour !== "" && window.XuCalendar)
+            ? window.XuCalendar.HOUR_OPTIONS.find(h => h.code === String(item.birthHour))
+            : null;
+          const extraTag = [
+            hourOpt ? hourOpt.shortLabel : "",
+            item.gender === "M" ? "男" : (item.gender === "F" ? "女" : "")
+          ].filter(Boolean).join("・");
+          const safeRocYear = item.rocYear
+            ? `${calTag}民 ${escapeHtml(item.rocYear)} 年${mdPart}${extraTag ? "・" + escapeHtml(extraTag) : ""}`
+            : "未填出生年";
           const safeYun = escapeHtml(item.yunText || "—");
           const safeStrokes = Array.isArray(item.strokes) ? item.strokes.map(n => Number(n) || 0) : [0, 0, 0];
           const totalStroke = safeStrokes.reduce((a, b) => a + b, 0);
@@ -3118,14 +4588,20 @@
       const c3 = char3El.value.trim();
       const fullName = `${c1}${c2}${c3}`;
       const rocYear = rocEl.value.trim();
+      const calendarType = (document.getElementById("calendarTypeInput") && document.getElementById("calendarTypeInput").value) || "solar";
+      const birthMonth = (document.getElementById("birthMonthInput") && document.getElementById("birthMonthInput").value.trim()) || "";
+      const birthDay = (document.getElementById("birthDayInput") && document.getElementById("birthDayInput").value.trim()) || "";
+      const isLeapMonth = Boolean(document.getElementById("birthLeapInput") && document.getElementById("birthLeapInput").checked);
+      const birthHour = (document.getElementById("birthHourSelect") && document.getElementById("birthHourSelect").value) || "";
+      const gender = (document.getElementById("genderInput") && document.getElementById("genderInput").value) || "";
       const yunText = yunEl.value.trim();
       const vSlot5Values = getAllFifteenSlot5Values();
 
-      if (!fullName && !rocYear && !yunText && !hasAnySlot5Value(vSlot5Values)) {
+      if (!fullName && !rocYear && !birthMonth && !birthDay && !birthHour && !gender && !yunText && !hasAnySlot5Value(vSlot5Values)) {
         return null;
       }
 
-      const key = `${fullName}|${rocYear}`;
+      const key = `${fullName}|${rocYear}|${birthMonth}|${birthDay}|${birthHour}|${gender}`;
       if (!draftIdCache[key]) {
         draftIdCache[key] = `draft_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
       }
@@ -3137,6 +4613,12 @@
         c3,
         strokes: [...currentStrokes],
         rocYear,
+        calendarType,
+        birthMonth,
+        birthDay,
+        isLeapMonth,
+        birthHour,
+        gender,
         yunText,
         vSlot5Values,
         createdAt: new Date().toLocaleDateString("zh-TW"),
@@ -3153,11 +4635,15 @@
       const mergedRecords = [...savedRecords];
       const draft = getCurrentDraftSnapshot();
 
-      if (draft && (draft.c1 || draft.c2 || draft.c3 || draft.rocYear || draft.yunText)) {
+      if (draft && (draft.c1 || draft.c2 || draft.c3 || draft.rocYear || draft.birthMonth || draft.birthDay || draft.yunText)) {
         const draftName = `${draft.c1}${draft.c2}${draft.c3}`;
         const alreadyExactMatch = savedRecords.some(r =>
           `${r.c1 || ""}${r.c2 || ""}${r.c3 || ""}` === draftName &&
           String(r.rocYear || "") === String(draft.rocYear || "") &&
+          String(r.birthMonth || "") === String(draft.birthMonth || "") &&
+          String(r.birthDay || "") === String(draft.birthDay || "") &&
+          String(r.birthHour || "") === String(draft.birthHour || "") &&
+          String(r.gender || "") === String(draft.gender || "") &&
           String(r.yunText || "") === String(draft.yunText || "") &&
           JSON.stringify(r.strokes || []) === JSON.stringify(draft.strokes) &&
           JSON.stringify(r.vSlot5Values || {}) === JSON.stringify(draft.vSlot5Values)
@@ -3210,6 +4696,12 @@
         r: payload.records.map(r => ({
           n: `${r.c1 || ""}${r.c2 || ""}${r.c3 || ""}`,
           y: r.rocYear || "",
+          m: r.birthMonth || "",
+          d: r.birthDay || "",
+          h: r.birthHour || "",
+          g: r.gender || "",
+          ct: r.calendarType || "solar",
+          lp: Boolean(r.isLeapMonth),
           u: r.yunText || "",
           k: r.strokes || [],
           v: r.vSlot5Values || {}
@@ -3217,6 +4709,12 @@
         c: payload.currentInput ? {
           n: `${payload.currentInput.c1}${payload.currentInput.c2}${payload.currentInput.c3}`,
           y: payload.currentInput.rocYear,
+          m: payload.currentInput.birthMonth || "",
+          d: payload.currentInput.birthDay || "",
+          h: payload.currentInput.birthHour || "",
+          g: payload.currentInput.gender || "",
+          ct: payload.currentInput.calendarType || "solar",
+          lp: Boolean(payload.currentInput.isLeapMonth),
           u: payload.currentInput.yunText,
           k: payload.currentInput.strokes,
           v: payload.currentInput.vSlot5Values
@@ -3252,15 +4750,39 @@
     }
 
     // =========================================================================
-    // 10. 初始化啟動
+    // 10. 初始化啟動（確保剛開啟與返回快取時皆維持全空起始狀態）
     // =========================================================================
+    function resetFormToBlankState() {
+      ["char1", "char2", "char3", "rocYearInput", "birthMonthInput", "birthDayInput", "yunTextInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const hEl = document.getElementById("birthHourSelect");
+      const lEl = document.getElementById("birthLeapInput");
+      const calEl = document.getElementById("calendarTypeInput");
+      const gEl = document.getElementById("genderInput");
+      if (hEl) hEl.value = "";
+      if (lEl) lEl.checked = false;
+      if (calEl) calEl.value = "solar";
+      if (gEl) gEl.value = "";
+      updateCalendarToggleUI("solar");
+      updateGenderToggleUI("");
+      setAllFifteenSlot5Values({});
+      prevLastChar = "";
+      activeRecordId = null;
+      if (window.XuChartViews) {
+        window.XuChartViews.resetInteractiveSelections();
+      }
+      updateEditingRecordUI();
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       initIosInstallTip();
       initVerticalSlot5Boxes();
+      resetFormToBlankState();
       updateResetMemoryButtonVisibility();
       updateRecordCountBadge();
       updateYunMemoryCountBadge();
-      updateEditingRecordUI();
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           const confirmModal = document.getElementById("confirmModal");
@@ -3273,6 +4795,15 @@
       });
       handleNameInput(false);
       recallYunFromLastChar(false);
+
+      // iOS Safari bfcache 返回還原時同樣確保空白起始狀態
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) {
+          resetFormToBlankState();
+          handleNameInput(false);
+          recallYunFromLastChar(false);
+        }
+      });
 
       // 連網恢復、切出或切回前景時，自動靜默單向上傳備份（不從雲端拉取同步）
       window.addEventListener("online", () => {
