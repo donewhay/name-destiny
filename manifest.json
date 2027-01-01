@@ -1,6 +1,6 @@
 {
-  "name": "序・姓名歲運排盤",
-  "short_name": "序・姓名排盤",
+  "name": "姓名歲運排盤",
+  "short_name": "姓名排盤",
   "description": "循序有常・康熙字典與五格納音歲運排盤",
   "lang": "zh-Hant",
   "start_url": "./index.html",
